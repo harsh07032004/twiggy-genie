@@ -1,0 +1,224 @@
+import { and, eq, gte, ilike, lte } from "drizzle-orm";
+import { type DishRow, dishes, orders, type RestaurantRow, restaurants, type UserRow } from "@/db/schema";
+import type { Allergen } from "@/domain/diet";
+import { DomainError } from "@/domain/errors";
+import { distanceKm, etaMinutes, travelMinutes } from "@/domain/geo";
+import { parseQuery } from "@/domain/query";
+import { baseDishName, type Candidate, matchCandidates, rank, trigramSimilarity } from "@/domain/ranking";
+import { reasonsFor, vetoesFor } from "@/domain/safety";
+import { summarise } from "@/domain/untrusted";
+import { type Ctx, hourInIndia, loadUser } from "./context";
+
+export type SearchInput = {
+  query?: string;
+  restaurant_name?: string;
+  cuisine?: string;
+  veg_only?: boolean;
+  max_price?: number;
+  min_rating?: number;
+  max_eta_minutes?: number;
+  min_spice?: number;
+  max_spice?: number;
+  include_closed?: boolean;
+  limit?: number;
+};
+
+type Row = { dish: DishRow; restaurant: RestaurantRow };
+
+export function dishView(dish: DishRow, eta: number) {
+  return {
+    dish_id: dish.id,
+    name: dish.name,
+    price: dish.price,
+    veg_type: dish.vegType,
+    jain_friendly: dish.jainFriendly,
+    spice_level: dish.spiceLevel,
+    allergens: dish.allergens,
+    rating: dish.rating,
+    eta_minutes: eta,
+  };
+}
+
+export function restaurantView(r: RestaurantRow, user: UserRow) {
+  return {
+    restaurant_id: r.id,
+    name: r.name,
+    cuisine: r.cuisine,
+    city: r.city,
+    rating: r.rating,
+    is_open: r.isOpen,
+    open_hours: r.openHours,
+    price_band: r.priceBand,
+    distance_km: Number(distanceKm(r, user).toFixed(1)),
+    travel_minutes: travelMinutes(r, user),
+    /** Written by us from typed fields. The vendor's own description is never passed on. */
+    summary: summarise(r),
+  };
+}
+
+/** Preference memory: what this user ordered before, by dish and by cuisine. */
+export async function tasteOf(ctx: Ctx, userId: string): Promise<Map<string, number>> {
+  const past = await ctx.db
+    .select({ items: orders.items, cuisine: restaurants.cuisine, cancelledAt: orders.cancelledAt })
+    .from(orders)
+    .innerJoin(restaurants, eq(restaurants.id, orders.restaurantId))
+    .where(eq(orders.userId, userId))
+    .limit(50);
+  const taste = new Map<string, number>();
+  const bump = (key: string) => taste.set(key, (taste.get(key) ?? 0) + 1);
+  for (const order of past) {
+    if (order.cancelledAt) continue;
+    bump(order.cuisine);
+    order.items.forEach((item) => bump(baseDishName(item.name)));
+  }
+  return taste;
+}
+
+/** "Did you mean": rare words count for more, so the 7 in "Spice House 7" beats the common "House". */
+function nearestRestaurants(name: string, all: readonly RestaurantRow[]) {
+  const wordsIn = (text: string) => new Set(text.toLowerCase().split(/\W+/).filter(Boolean));
+  const names = all.map((r) => wordsIn(r.name));
+  const rarity = (word: string) => Math.log(1 + all.length / (1 + names.filter((n) => n.has(word)).length));
+  const sum = (words: Iterable<string>) => [...words].reduce((total, w) => total + rarity(w), 0);
+  const asked = wordsIn(name);
+  return all
+    .map((r, i) => {
+      const shared = sum([...names[i]!].filter((w) => asked.has(w))) / sum(new Set([...names[i]!, ...asked]));
+      return { r, score: shared + 0.5 * trigramSimilarity(name.toLowerCase(), r.name.toLowerCase()) };
+    })
+    .filter((x) => x.score > 0.2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(({ r }) => ({ restaurant_id: r.id, name: r.name, cuisine: r.cuisine, is_open: r.isOpen }));
+}
+
+export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchInput) {
+  const user = await loadUser(ctx, userId);
+  const parsed = parseQuery(input.query ?? "");
+  const notes: string[] = [];
+
+  // The tightest limit wins, whether it came as a parameter, inside the text, or from the profile.
+  const smallest = (...values: (number | null | undefined)[]) => {
+    const set = values.filter((v): v is number => v != null);
+    return set.length ? Math.min(...set) : null;
+  };
+  const askedPrice = smallest(input.max_price, parsed.maxPrice);
+  const maxPrice = askedPrice ?? user.budget;
+  if (askedPrice === null && user.budget !== null) notes.push(`Only showing dishes within your default budget of ₹${user.budget}.`);
+  const maxEta = smallest(input.max_eta_minutes, parsed.maxEta);
+  const allergens: Allergen[] = [...new Set([...user.allergens, ...parsed.avoid])];
+  const limit = input.limit ?? 5;
+
+  const cityRestaurants = await ctx.db.select().from(restaurants).where(eq(restaurants.city, user.city));
+
+  let onlyRestaurant: RestaurantRow | undefined;
+  const wanted = input.restaurant_name ?? cityRestaurants.find((r) => (input.query ?? "").toLowerCase().includes(r.name.toLowerCase()))?.name;
+  if (wanted) {
+    onlyRestaurant = cityRestaurants.find((r) => r.name.toLowerCase() === wanted.trim().toLowerCase());
+    if (!onlyRestaurant) {
+      return {
+        applied: { city: user.city, diet: user.diet, avoiding_allergens: allergens, max_price: maxPrice, max_eta_minutes: maxEta },
+        exact_match: false,
+        total_matching_dishes: 0,
+        restaurants: [],
+        did_you_mean: nearestRestaurants(wanted, cityRestaurants),
+        hidden_for_safety: [],
+        notes: [`There is no restaurant called "${wanted.slice(0, 60)}" in ${user.city}. Ask the user before switching to another one.`],
+      };
+    }
+  }
+
+  const rows: Row[] = await ctx.db
+    .select({ dish: dishes, restaurant: restaurants })
+    .from(dishes)
+    .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId))
+    .where(
+      and(
+        eq(restaurants.city, user.city),
+        input.include_closed ? undefined : eq(restaurants.isOpen, true),
+        onlyRestaurant ? eq(restaurants.id, onlyRestaurant.id) : undefined,
+        input.cuisine ? ilike(restaurants.cuisine, input.cuisine.replace(/[%_\\]/g, "")) : undefined,
+        input.veg_only ? eq(dishes.vegType, "veg") : undefined,
+        maxPrice !== null ? lte(dishes.price, maxPrice) : undefined,
+        input.min_rating !== undefined ? gte(restaurants.rating, input.min_rating) : undefined,
+        input.min_spice !== undefined ? gte(dishes.spiceLevel, input.min_spice) : undefined,
+        input.max_spice !== undefined ? lte(dishes.spiceLevel, input.max_spice) : undefined,
+      ),
+    );
+
+  const byId = new Map<string, Row & { eta: number }>();
+  const candidates: Candidate[] = [];
+  for (const row of rows) {
+    const eta = etaMinutes([row.dish.prepMinutes], travelMinutes(row.restaurant, user));
+    if (maxEta !== null && eta > maxEta) continue;
+    byId.set(row.dish.id, { ...row, eta });
+    candidates.push({
+      dishId: row.dish.id, dishName: row.dish.name, vegType: row.dish.vegType, jainFriendly: row.dish.jainFriendly,
+      spiceLevel: row.dish.spiceLevel, price: row.dish.price, dishRating: row.dish.rating,
+      cuisine: row.restaurant.cuisine, restaurantRating: row.restaurant.rating, eta,
+    });
+  }
+
+  const vetoes = new Map(candidates.map((c) => [c.dishId, vetoesFor(byId.get(c.dishId)!.dish, { diet: user.diet, allergens })]));
+  const safe = candidates.filter((c) => vetoes.get(c.dishId)!.length === 0);
+
+  // What the user asked for but can't have, so the assistant can say why instead of "not found".
+  const terms = onlyRestaurant && !input.restaurant_name ? [] : parsed.terms;
+  const hidden = new Map<string, Set<string>>();
+  if (terms.length || input.cuisine) {
+    const { exact } = matchCandidates(candidates.filter((c) => vetoes.get(c.dishId)!.length > 0), terms);
+    for (const { candidate } of exact) {
+      const name = baseDishName(candidate.dishName);
+      const reasons = hidden.get(name) ?? new Set();
+      reasonsFor(vetoes.get(candidate.dishId)!).forEach((r) => reasons.add(r));
+      hidden.set(name, reasons);
+    }
+  }
+
+  const { exact, closest } = matchCandidates(safe, terms);
+  const taste = await tasteOf(ctx, userId);
+  const ranked = rank(exact.length ? exact : closest, { terms, taste, hour: hourInIndia(ctx.now()) });
+  if (!exact.length && closest.length) notes.push("Nothing matches the whole request. These are the closest safe alternatives: say so, and ask before adding one.");
+  if (!exact.length && !closest.length) notes.push("No safe dish matches these limits. Tell the user, and offer to relax the price, time or dish.");
+
+  const groups = new Map<string, { row: Row; dishes: ReturnType<typeof dishView>[] }>();
+  for (const { candidate } of ranked) {
+    const row = byId.get(candidate.dishId)!;
+    const group = groups.get(row.restaurant.id);
+    if (!group && groups.size >= limit) continue;
+    const list = group?.dishes ?? [];
+    if (!group) groups.set(row.restaurant.id, { row, dishes: list });
+    if (list.length < (onlyRestaurant ? 10 : 4)) list.push(dishView(row.dish, row.eta));
+  }
+
+  return {
+    applied: { city: user.city, diet: user.diet, avoiding_allergens: allergens, max_price: maxPrice, max_eta_minutes: maxEta },
+    exact_match: exact.length > 0,
+    total_matching_dishes: exact.length,
+    restaurants: [...groups.values()].map(({ row, dishes: list }) => ({ ...restaurantView(row.restaurant, user), dishes: list })),
+    did_you_mean: [],
+    hidden_for_safety: [...hidden].slice(0, 8).map(([name, reasons]) => ({ name, reasons: [...reasons] })),
+    notes,
+  };
+}
+
+export async function getMenu(ctx: Ctx, userId: string, restaurantId: string) {
+  const user = await loadUser(ctx, userId);
+  const [restaurant] = await ctx.db.select().from(restaurants).where(eq(restaurants.id, restaurantId.trim().toUpperCase()));
+  if (!restaurant) throw new DomainError("NOT_FOUND", `There is no restaurant with id ${restaurantId.slice(0, 20)}.`);
+  const rows = await ctx.db.select().from(dishes).where(eq(dishes.restaurantId, restaurant.id)).orderBy(dishes.id);
+
+  const travel = travelMinutes(restaurant, user);
+  const judged = rows.map((dish) => ({ dish, vetoes: vetoesFor(dish, user) }));
+  const notes: string[] = [];
+  if (!restaurant.isOpen) notes.push("This restaurant is closed and can't take orders right now.");
+  if (restaurant.city !== user.city) notes.push(`This restaurant is in ${restaurant.city} and can't deliver to ${user.city}.`);
+  return {
+    restaurant: restaurantView(restaurant, user),
+    dishes: judged.filter((j) => j.vetoes.length === 0).map((j) => dishView(j.dish, etaMinutes([j.dish.prepMinutes], travel))),
+    not_suitable_for_you: judged
+      .filter((j) => j.vetoes.length > 0)
+      .map((j) => ({ dish_id: j.dish.id, name: j.dish.name, reasons: reasonsFor(j.vetoes) })),
+    notes,
+  };
+}
