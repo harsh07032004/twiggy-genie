@@ -12,6 +12,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import type { ChatMessage } from "../agent/types";
 import type { Allergen, Diet, VegType } from "../domain/diet";
 
 const createdAt = timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -209,3 +210,44 @@ export type UserRow = typeof users.$inferSelect;
 export type RestaurantRow = typeof restaurants.$inferSelect;
 export type DishRow = typeof dishes.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
+
+/** Genie's memory of the current conversation, kept on the server so a browser can't forge tool results. */
+export const chats = pgTable("chats", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  messages: jsonb("messages").$type<ChatMessage[]>().notNull().default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Group order: friends open a link and add dishes to the host's cart. */
+export const groupOrders = pgTable(
+  "group_orders",
+  {
+    id: text("id").primaryKey(),
+    hostId: text("host_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt,
+  },
+  (t) => [uniqueIndex("group_orders_host_uq").on(t.hostId)],
+);
+
+export const groupGuests = pgTable(
+  "group_guests",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groupOrders.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    name: text("name").notNull(),
+    diet: text("diet").$type<Diet>().notNull(),
+    allergens: jsonb("allergens").$type<Allergen[]>().notNull(),
+    /** What this guest added, for the "Riya added 2 × Masala Dosa" list. */
+    added: jsonb("added").$type<{ dish_id: string; name: string; quantity: number }[]>().notNull().default([]),
+    createdAt,
+  },
+  (t) => [index("group_guests_group_idx").on(t.groupId), uniqueIndex("group_guests_token_uq").on(t.tokenHash)],
+);
