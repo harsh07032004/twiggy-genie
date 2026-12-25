@@ -1,0 +1,1 @@
+ALTER TABLE "dishes" ADD COLUMN "peer_allergens" jsonb NOT NULL;

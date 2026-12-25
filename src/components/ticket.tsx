@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { type Cart, type Order, type Profile, rupees } from "./api";
+import type { Allergen, Diet } from "@/domain/diet";
+import { type Cart, type Order, rupees } from "./api";
 import { VegMark } from "./bits";
 
 const STEPS = [
@@ -13,8 +14,8 @@ const STEPS = [
 ] as const;
 
 /** The live cart, drawn as the paper ticket a kitchen would print. */
-export function CartTicket({ cart, profile, busy, onQuantity, onOrder }: {
-  cart: Cart; profile: Profile; busy: boolean; onQuantity: (dishId: string, quantity: number) => void; onOrder: () => void;
+export function CartTicket({ cart, diet, allergens, busy, onQuantity, onOrder }: {
+  cart: Cart; diet: Diet; allergens: readonly Allergen[]; busy: boolean; onQuantity: (dishId: string, quantity: number) => void; onOrder: () => void;
 }) {
   if (!cart.items.length) {
     return (
@@ -55,7 +56,7 @@ export function CartTicket({ cart, profile, busy, onQuantity, onOrder }: {
       {cart.problems.length ? (
         <p className="stamp bad" role="alert">{cart.problems.join(". ")}</p>
       ) : (
-        <p className="stamp">Checked: {profile.diet === "nonveg" ? "" : `${profile.diet}, `}{profile.allergens.length ? `no ${profile.allergens.map((a) => a.replace("_", " ")).join(", no ")}` : "no allergies listed"}</p>
+        <p className="stamp">Checked: {[...(diet === "nonveg" ? [] : [diet]), ...(allergens.length ? allergens.map((a) => `no ${a.replace("_", " ")}`) : ["no allergies listed"])].join(", ")}</p>
       )}
       <button type="button" className="primary" disabled={busy || cart.problems.length > 0} onClick={onOrder}>Review order</button>
     </section>

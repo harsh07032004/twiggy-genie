@@ -15,6 +15,13 @@
       "when": 1798194068754,
       "tag": "0001_chat_and_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798211525013,
+      "tag": "0002_peer_allergens",
+      "breakpoints": true
     }
   ]
 }

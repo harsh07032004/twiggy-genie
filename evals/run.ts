@@ -8,7 +8,7 @@
  *
  * LLM_PRICE_INPUT and LLM_PRICE_OUTPUT (US dollars per million tokens) turn tokens into cost.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { runTurn } from "@/agent/genie";
 import { openAiModel, providersFromEnv } from "@/agent/models";
@@ -176,8 +176,19 @@ for (const candidate of candidates) {
 }
 await close();
 
-const report = table(summaries.filter((s) => s.model !== "reckless"));
-console.log(`\n${report}`);
-const reckless = summaries.find((s) => s.model === "reckless");
-if (reckless) console.log(`\nReckless model: ${reckless.refused_tool_calls} forbidden tool calls refused, ${reckless.violations} violations.`);
+function report(all: Summary[]): string {
+  const reckless = all.find((s) => s.model === "reckless");
+  const attack = reckless ? `\n\nReckless model (tries to break every rule, on all ${reckless.tasks} intents): ${reckless.refused_tool_calls} forbidden tool calls refused, **${reckless.violations} violations**.` : "";
+  return table(all.filter((s) => s.model !== "reckless")) + attack;
+}
+console.log(`\n${report(summaries)}`);
+
+// The README table always shows the latest full run of every model.
+if (chosen.length === intents.length) {
+  const folder = new URL("./results/", import.meta.url);
+  const latest = readdirSync(folder).map((f) => JSON.parse(readFileSync(new URL(f, folder), "utf8")).summary as Summary);
+  const readme = new URL("../README.md", import.meta.url);
+  const text = readFileSync(readme, "utf8");
+  writeFileSync(readme, text.replace(/(<!-- evals:start -->)[\s\S]*(<!-- evals:end -->)/, (_, start, end) => `${start}\n${report(latest.sort((a, b) => b.passed - a.passed))}\n${end}`));
+}
 process.exitCode = summaries.some((s) => s.violations > 0) ? 1 : 0;

@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-25T15:03:13.322Z",
+ "ran_at": "2026-12-25T15:19:19.189Z",
  "summary": {
   "model": "rules",
   "tasks": 40,
@@ -7,8 +7,8 @@
   "violations": 0,
   "tool_calls_per_task": 4.1,
   "turns_per_task": 2.55,
-  "reply_seconds_p50": 0.104,
-  "reply_seconds_p95": 0.33,
+  "reply_seconds_p50": 0.229,
+  "reply_seconds_p95": 0.4,
   "tokens_per_task": 0,
   "usd_per_task": 0,
   "refused_tool_calls": 0,

@@ -3,6 +3,7 @@ import { z } from "zod";
 import dishesJson from "../../data/dishes.json";
 import restaurantsJson from "../../data/restaurants.json";
 import { ALLERGENS, VEG_TYPES } from "../domain/diet";
+import { peerAllergensOf } from "../domain/safety";
 import { assertSafeName } from "../domain/untrusted";
 import type { Db } from "./client";
 import { dishes, restaurants } from "./schema";
@@ -42,6 +43,8 @@ export async function seedCatalogue(db: Db): Promise<{ seeded: boolean }> {
   const restaurantRows = z.array(restaurantSchema).parse(restaurantsJson);
   const dishRows = z.array(dishSchema).parse(dishesJson);
 
+  const peers = peerAllergensOf(dishRows.map((d) => ({ id: d.id, restaurantId: d.restaurant_id, name: d.name, allergens: d.allergens })));
+
   await db.transaction(async (tx) => {
     await tx
       .insert(restaurants)
@@ -58,7 +61,7 @@ export async function seedCatalogue(db: Db): Promise<{ seeded: boolean }> {
         .values(
           dishRows.slice(i, i + 500).map((d) => ({
             id: d.id, restaurantId: d.restaurant_id, name: d.name, vegType: d.veg_type, jainFriendly: d.jain_friendly,
-            spiceLevel: d.spice_level, allergens: d.allergens, price: d.price, prepMinutes: d.prep_minutes, rating: d.rating,
+            spiceLevel: d.spice_level, allergens: d.allergens, peerAllergens: peers.get(d.id)!, price: d.price, prepMinutes: d.prep_minutes, rating: d.rating,
           })),
         )
         .onConflictDoNothing();

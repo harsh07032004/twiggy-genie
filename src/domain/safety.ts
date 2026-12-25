@@ -1,4 +1,4 @@
-import type { Allergen, Diet, VegType } from "./diet";
+import { ALLERGENS, type Allergen, baseDishName, type Diet, type VegType } from "./diet";
 
 /**
  * SAFETY ENSEMBLE
@@ -9,6 +9,7 @@ import type { Allergen, Diet, VegType } from "./diet";
  *
  *   label    trusts the structured fields (allergens, veg_type, jain_friendly)
  *   name     ignores the labels and infers ingredients from the dish name, to catch mislabelled data
+ *   peers    compares with how other restaurants label the same dish, to catch a forgotten allergen
  *   logic    looks for labels that contradict each other ("veg" with shellfish)
  *
  * Nothing here calls a model, and no tool argument can turn it off.
@@ -18,12 +19,14 @@ export type SafetyDish = {
   vegType: VegType;
   jainFriendly: boolean;
   allergens: readonly Allergen[];
+  /** Allergens most OTHER restaurants list for this dish. Filled in when the catalogue is loaded. */
+  peerAllergens: readonly Allergen[];
 };
 
 export type SafetyProfile = { diet: Diet; allergens: readonly Allergen[] };
 
 export type Veto = {
-  checker: "label" | "name" | "logic";
+  checker: "label" | "name" | "peers" | "logic";
   code: "ALLERGEN_BLOCKED" | "DIET_BLOCKED";
   reason: string;
 };
@@ -63,6 +66,28 @@ function nameChecker(dish: SafetyDish, profile: SafetyProfile): Veto[] {
   return vetoes;
 }
 
+function peersChecker(dish: SafetyDish, profile: SafetyProfile): Veto[] {
+  return profile.allergens
+    .filter((a) => dish.peerAllergens.includes(a))
+    .map((a) => ({ checker: "peers", code: "ALLERGEN_BLOCKED", reason: `usually contains ${pretty(a)} at other restaurants, which is on your allergy list` }));
+}
+
+/** For each dish: the allergens listed by more than half of the other restaurants that sell it. */
+export function peerAllergensOf(dishes: readonly { id: string; restaurantId: string; name: string; allergens: readonly Allergen[] }[]): Map<string, Allergen[]> {
+  const byName = new Map<string, Map<string, Set<Allergen>>>();
+  for (const d of dishes) {
+    const restaurants = byName.get(baseDishName(d.name)) ?? new Map<string, Set<Allergen>>();
+    restaurants.set(d.restaurantId, new Set([...(restaurants.get(d.restaurantId) ?? []), ...d.allergens]));
+    byName.set(baseDishName(d.name), restaurants);
+  }
+  return new Map(
+    dishes.map((d) => {
+      const others = [...byName.get(baseDishName(d.name))!].filter(([id]) => id !== d.restaurantId).map(([, set]) => set);
+      return [d.id, ALLERGENS.filter((a) => others.filter((set) => set.has(a)).length * 2 > others.length)];
+    }),
+  );
+}
+
 function logicChecker(dish: SafetyDish, profile: SafetyProfile): Veto[] {
   if (profile.diet === "nonveg") return [];
   const animal = dish.allergens.includes("shellfish");
@@ -87,7 +112,7 @@ export function pretty(value: string): string {
 }
 
 export function vetoesFor(dish: SafetyDish, profile: SafetyProfile): Veto[] {
-  return [...labelChecker(dish, profile), ...nameChecker(dish, profile), ...logicChecker(dish, profile)];
+  return [...labelChecker(dish, profile), ...nameChecker(dish, profile), ...peersChecker(dish, profile), ...logicChecker(dish, profile)];
 }
 
 export function isSafe(dish: SafetyDish, profile: SafetyProfile): boolean {

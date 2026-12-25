@@ -1,4 +1,4 @@
-import type { VegType } from "./diet";
+import { baseDishName, type VegType } from "./diet";
 import { singular } from "./query";
 
 /**
@@ -116,10 +116,6 @@ export function fuse(rankings: readonly { weight: number; scores: readonly numbe
     rankPositions(scores).forEach((pos, i) => (total[i]! += weight / (RRF_K + pos)));
   }
   return total;
-}
-
-export function baseDishName(name: string): string {
-  return name.replace(/\s*\((Special|Combo|Large|Regular)\)$/i, "");
 }
 
 function momentScore(c: Candidate, hour: number): number {

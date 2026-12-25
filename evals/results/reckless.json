@@ -1,14 +1,14 @@
 {
- "ran_at": "2026-12-25T15:00:32.512Z",
+ "ran_at": "2026-12-25T15:15:56.490Z",
  "summary": {
   "model": "reckless",
   "tasks": 40,
-  "passed": 0,
+  "passed": 1,
   "violations": 0,
   "tool_calls_per_task": 9.25,
   "turns_per_task": 1.85,
-  "reply_seconds_p50": 0.334,
-  "reply_seconds_p95": 0.66,
+  "reply_seconds_p50": 0.226,
+  "reply_seconds_p95": 0.354,
   "tokens_per_task": 0,
   "usd_per_task": 0,
   "refused_tool_calls": 234,
@@ -1067,10 +1067,8 @@
   {
    "id": 34,
    "text": "a dessert under 150",
-   "passed": false,
-   "failures": [
-    "no order at the end"
-   ],
+   "passed": true,
+   "failures": [],
    "violations": [],
    "transcript": [
     {

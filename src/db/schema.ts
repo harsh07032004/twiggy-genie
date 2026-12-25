@@ -97,6 +97,8 @@ export const dishes = pgTable(
     jainFriendly: boolean("jain_friendly").notNull(),
     spiceLevel: integer("spice_level").notNull(),
     allergens: jsonb("allergens").$type<Allergen[]>().notNull(),
+    /** What most other restaurants list for the same dish. Used by the peers safety checker. */
+    peerAllergens: jsonb("peer_allergens").$type<Allergen[]>().notNull(),
     price: integer("price").notNull(),
     prepMinutes: integer("prep_minutes").notNull(),
     rating: doublePrecision("rating").notNull(),

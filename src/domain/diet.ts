@@ -61,3 +61,8 @@ export function parseAllergens(values: readonly string[]): Allergen[] {
   }
   return ALLERGENS.filter((a) => found.has(a));
 }
+
+/** "Masala Dosa (Large)" and "Masala Dosa" are the same dish. */
+export function baseDishName(name: string): string {
+  return name.replace(/\s*\((Special|Combo|Large|Regular)\)$/i, "");
+}

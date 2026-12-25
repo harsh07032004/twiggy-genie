@@ -57,7 +57,11 @@ export function GuestPage({ groupId }: { groupId: string }) {
   }
   function add(dish_id: string) {
     setError("");
-    api<View>(`/api/g/${groupId}/items`, { body: { dish_id }, headers: auth(token!) }).then(setView, fail);
+    api<View>(`/api/g/${groupId}/items`, { body: { dish_id }, headers: auth(token!) }).then((v) => {
+      setView(v);
+      // One restaurant per order, so other restaurants' dishes can't be added any more.
+      setFound((f) => f && { ...f, restaurants: f.restaurants.filter((r) => r.name === v.restaurant?.name) });
+    }, fail);
   }
 
   return (

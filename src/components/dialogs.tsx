@@ -114,7 +114,7 @@ export function GroupDialog({ group, onChange, onClose }: { group: Group; onChan
             <ul className="guests">
               {group.guests.map((g, i) => (
                 <li key={i}>
-                  <b>{g.name}</b> {g.diet !== "nonveg" && `(${g.diet})`}{g.allergens.length > 0 && `, no ${g.allergens.map((a) => a.replace("_", " ")).join(", no ")}`}
+                  <b>{[g.name, ...(g.diet === "nonveg" ? [] : [g.diet]), ...g.allergens.map((a) => `no ${a.replace("_", " ")}`)].join(", ")}</b>
                   <span className="small">{g.added.length ? g.added.map((a) => `${a.quantity} × ${a.name}`).join(", ") : "Hasn't added anything yet"}</span>
                 </li>
               ))}

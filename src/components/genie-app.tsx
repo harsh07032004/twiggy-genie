@@ -165,6 +165,8 @@ export function GenieApp({ initial }: { initial: Initial }) {
 
   const active = order && (cart.items.length === 0 || orderId) ? order : null;
   const showCart = cart.items.length > 0 || !active;
+  // In a group order every guest's allergies apply to the whole ticket (the server enforces it).
+  const everyonesAllergens = [...new Set([...profile.allergens, ...(group?.guests ?? []).flatMap((g) => g.allergens)])];
   const itemCount = cart.items.reduce((n, i) => n + i.quantity, 0);
   const lastGenie = messages.findLast((m) => m.role !== "update")?.id;
 
@@ -221,7 +223,7 @@ export function GenieApp({ initial }: { initial: Initial }) {
       </button>
       <aside className={`rail ${sheet ? "open" : ""}`}>
         {active && <OrderTicket order={active} onCancel={() => { setSheet(false); void say("Cancel my order"); }} />}
-        {showCart && <CartTicket cart={cart} profile={profile} busy={busy} onQuantity={changeQuantity} onOrder={() => { setSheet(false); void say("Show me the order preview"); }} />}
+        {showCart && <CartTicket cart={cart} diet={profile.diet} allergens={everyonesAllergens} busy={busy} onQuantity={changeQuantity} onOrder={() => { setSheet(false); void say("Show me the order preview"); }} />}
       </aside>
 
       {dialog === "profile" && <ProfileDialog profile={profile} onClose={() => setDialog(null)} onLogout={logout} onSaved={(p) => { setProfile(p); void refreshCart(); }} />}

@@ -1,10 +1,10 @@
 import { and, eq, gte, ilike, lte } from "drizzle-orm";
 import { type DishRow, dishes, orders, type RestaurantRow, restaurants, type UserRow } from "@/db/schema";
-import type { Allergen, Diet } from "@/domain/diet";
+import { type Allergen, baseDishName, type Diet } from "@/domain/diet";
 import { DomainError } from "@/domain/errors";
 import { distanceKm, etaMinutes, travelMinutes } from "@/domain/geo";
 import { parseQuery } from "@/domain/query";
-import { baseDishName, type Candidate, matchCandidates, rank, trigramSimilarity } from "@/domain/ranking";
+import { type Candidate, matchCandidates, rank, trigramSimilarity } from "@/domain/ranking";
 import { reasonsFor, vetoesFor } from "@/domain/safety";
 import { summarise } from "@/domain/untrusted";
 import { type Ctx, hourInIndia, loadUser } from "./context";

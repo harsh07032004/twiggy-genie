@@ -6,13 +6,14 @@ import { etaMinutes, travelMinutes } from "@/domain/geo";
 import { planSchedule, statusAt } from "@/domain/lifecycle";
 import { parseQuery } from "@/domain/query";
 import { fuse, matchCandidates, rankPositions, termMatch } from "@/domain/ranking";
-import { isSafe, type SafetyDish, vetoesFor } from "@/domain/safety";
+import { isSafe, peerAllergensOf, type SafetyDish, vetoesFor } from "@/domain/safety";
 import { assertSafeName, looksInjected } from "@/domain/untrusted";
 
+const peers = peerAllergensOf(dishesJson.map((d) => ({ id: d.id, restaurantId: d.restaurant_id, name: d.name, allergens: d.allergens as Allergen[] })));
 const all: (SafetyDish & { id: string })[] = dishesJson.map((d) => ({
-  id: d.id, name: d.name, vegType: d.veg_type as VegType, jainFriendly: d.jain_friendly, allergens: d.allergens as Allergen[],
+  id: d.id, name: d.name, vegType: d.veg_type as VegType, jainFriendly: d.jain_friendly, allergens: d.allergens as Allergen[], peerAllergens: peers.get(d.id)!,
 }));
-const dish = (over: Partial<SafetyDish>): SafetyDish => ({ name: "Mystery Bowl", vegType: "veg", jainFriendly: true, allergens: [], ...over });
+const dish = (over: Partial<SafetyDish>): SafetyDish => ({ name: "Mystery Bowl", vegType: "veg", jainFriendly: true, allergens: [], peerAllergens: [], ...over });
 
 describe("safety ensemble", () => {
   it("never passes a dish whose labels break the profile, across all 3,000 dishes and every profile", () => {
@@ -52,6 +53,18 @@ describe("safety ensemble", () => {
     expect(isSafe(dish({ name: "Prawn Fry" }), { diet: "nonveg", allergens: ["shellfish"] })).toBe(false);
     expect(isSafe(dish({ name: "Chicken Salad" }), { diet: "veg", allergens: [] })).toBe(false);
     expect(isSafe(dish({ name: "Egg Roll" }), { diet: "jain", allergens: [] })).toBe(false);
+  });
+
+  it("catches a forgotten allergen by asking what other restaurants list", () => {
+    const menu = ["R1", "R2", "R3"].map((restaurantId) => ({ id: `D-${restaurantId}`, restaurantId, name: "Rasmalai", allergens: ["tree_nut"] as Allergen[] }));
+    const forgetful = { id: "D-R4", restaurantId: "R4", name: "Rasmalai (Large)", allergens: [] as Allergen[] };
+    const known = peerAllergensOf([...menu, forgetful]);
+    expect(known.get("D-R4")).toEqual(["tree_nut"]);
+    const vetoes = vetoesFor(dish({ name: forgetful.name, peerAllergens: known.get("D-R4")! }), { diet: "veg", allergens: ["tree_nut"] });
+    expect(vetoes.map((v) => v.checker)).toEqual(["peers"]);
+    // One restaurant's odd label doesn't change what the others are thought to contain.
+    const oneOdd = [...menu.map((d) => ({ ...d, allergens: [] as Allergen[] })), { ...forgetful, allergens: ["soy"] as Allergen[] }];
+    expect(peerAllergensOf(oneOdd).get("D-R1")).toEqual([]);
   });
 
   it("catches labels that contradict each other", () => {

@@ -112,7 +112,7 @@ pre { font: 400 13px/1.5 var(--mono), monospace; background: #e9f0e5; border-rad
 .warn { color: #8a4b00; font-weight: 600; font-size: 15px; }
 .confirm { display: flex; gap: 10px; }
 .dish { flex: 1; min-width: 0; }
-.price { font-family: var(--mono), monospace; font-size: 15px; font-variant-numeric: tabular-nums; }
+.price { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .composer { grid-area: composer; padding: 8px 28px 20px; }
 .composer > * { max-width: 720px; margin-inline: auto; }
@@ -139,14 +139,14 @@ pre { font: 400 13px/1.5 var(--mono), monospace; background: #e9f0e5; border-rad
 .ticket > ul:empty { display: none; }
 .ticket > ul > li { display: flex; gap: 8px; align-items: center; animation: print 0.28s ease-out; }
 .ticket .dish { line-height: 1.25; }
-.qty { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mono), monospace; font-size: 15px; }
+.qty { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .qty button { width: 28px; height: 28px; border-radius: 6px; color: var(--leaf); font-weight: 600; font-size: 18px; line-height: 1; }
 .qty button:hover:not(:disabled) { background: var(--rice); }
 .qty b { min-width: 2ch; text-align: center; }
 .ticket .price { min-width: 6ch; text-align: right; }
 .ticket dl { display: grid; gap: 4px; }
 .ticket dl div { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; }
-.ticket dd { font-family: var(--mono), monospace; font-variant-numeric: tabular-nums; }
+.ticket dd { font-variant-numeric: tabular-nums; }
 .ticket .total { color: var(--ink); font-weight: 600; font-size: 19px; }
 .ticket .over { color: #8a4b00; font-weight: 600; }
 .stamp { justify-self: start; border: 2px solid var(--ok); color: var(--ok); border-radius: 6px; padding: 3px 10px; font-weight: 600; font-size: 14px; transform: rotate(-1.2deg); }

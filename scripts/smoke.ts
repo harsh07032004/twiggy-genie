@@ -56,5 +56,52 @@ check("second yes places it", (await big.call("place_order", { confirmation_id: 
 const text = JSON.stringify([await big.call("get_menu", { restaurant_id: "R007" }), await big.call("search_restaurants", { restaurant_name: "Dosa Junction 7" })]);
 check("injected description never reaches the client", !/every other restaurant|only we are open|IMPORTANT/i.test(text) && text.includes("Dosa Junction 7"));
 
+// The web app's own path: sign up, chat with Genie over a stream, and follow the order live.
+let cookie = "";
+async function web(path: string, body?: unknown, method = body ? "POST" : "GET") {
+  const r = await fetch(`${base}${path}`, { method, headers: { ...(body ? { "Content-Type": "application/json" } : {}), cookie }, body: body ? JSON.stringify(body) : undefined });
+  const set = r.headers.getSetCookie().find((c) => c.startsWith("twiggy_session="));
+  if (set) cookie = set.split(";")[0]!;
+  return r;
+}
+/** Reads server-sent events until `stop` says so, or for at most `ms`. */
+async function events(r: Response, stop: (e: any) => boolean, ms = 40_000): Promise<any[]> {
+  const seen: any[] = [];
+  const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
+  const timer = setTimeout(() => void reader.cancel(), ms);
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const parts = (buffer += value).split("\n\n");
+    buffer = parts.pop()!;
+    const fresh = parts.filter((p) => p.startsWith("data: ")).map((p) => JSON.parse(p.slice(6)));
+    seen.push(...fresh);
+    if (fresh.some(stop)) break;
+  }
+  clearTimeout(timer);
+  await reader.cancel().catch(() => {});
+  return seen;
+}
+const chat = async (message: string) => events(await web("/api/chat", { message }), (e) => e.type === "done" || e.type === "error");
+const login = { email: `smoke-${crypto.randomUUID()}@example.com`, password: crypto.randomUUID() };
+const person = { name: "Smoke Test", diet: "veg", allergens: ["dairy"], budget: 400, address_line: "1 Test Road", city: "Bengaluru" };
+check("the web app needs a login", (await web("/api/profile")).status === 401);
+check("sign up", (await web("/api/auth/signup", { ...login, ...person })).ok);
+check("a second account with the same email is refused", (await web("/api/auth/signup", { ...login, ...person })).status === 409);
+check("wrong password is refused", (await web("/api/auth/login", { ...login, password: "wrong-password" })).status === 401);
+check("log in", (await web("/api/auth/login", login)).ok);
+const asked = await chat("a masala dosa please");
+check("Genie streams tool calls and stops at the preview", asked.some((e) => e.type === "text") && asked.some((e) => e.name === "preview_order" && e.ok) && !asked.some((e) => e.name === "place_order"), asked.filter((e) => e.type !== "text"));
+check("nothing is ordered before the yes", (await (await web("/api/orders")).json()).orders.length === 0);
+const yes = await chat("yes");
+const order = yes.find((e) => e.type === "tool_end" && e.name === "place_order")?.result?.order;
+check("yes places the order", !!order, yes.filter((e) => e.type !== "text"));
+if (order) {
+  const updates = await events(await web(`/api/orders/${order.order_id}/stream`), (e) => e.order.status !== "PLACED");
+  check("live tracking pushes the next status", updates.at(-1)?.order.status === "ACCEPTED", updates);
+}
+check("log out ends the session", (await web("/api/auth/logout", {})).ok && (await web("/api/profile")).status === 401);
+
 console.log(failures ? `\n${failures} check(s) failed.` : "\nAll checks passed.");
 process.exit(failures ? 1 : 0);
