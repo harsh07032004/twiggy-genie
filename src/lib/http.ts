@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import type { UserRow } from "@/db/schema";
 import { DomainError } from "@/domain/errors";
 import { userForToken } from "@/services/auth";
+import { bearerToken } from "./bearer";
 import type { Ctx } from "@/services/context";
 
 export const SESSION_COOKIE = "twiggy_session";
@@ -35,10 +36,6 @@ export async function readJson<T extends z.ZodType>(request: Request, schema: T)
     throw new DomainError("INVALID_INPUT", "The request body is not valid JSON.");
   }
   return schema.parse(body);
-}
-
-export function bearerToken(request: Request): string | null {
-  return /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1] ?? null;
 }
 
 /** Scripts send a bearer token; the web app uses its httpOnly session cookie. */

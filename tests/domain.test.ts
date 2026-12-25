@@ -16,18 +16,22 @@ const dish = (over: Partial<SafetyDish>): SafetyDish => ({ name: "Mystery Bowl",
 
 describe("safety ensemble", () => {
   it("never passes a dish whose labels break the profile, across all 3,000 dishes and every profile", () => {
+    const leaks: string[] = [];
     for (const diet of DIETS) {
       for (const allergen of [undefined, ...ALLERGENS]) {
         const allergens = allergen ? [allergen] : [];
         for (const d of all) {
           if (!isSafe(d, { diet, allergens })) continue;
-          if (allergen) expect(d.allergens, d.id).not.toContain(allergen);
-          if (diet !== "nonveg") expect(d.vegType, d.id).not.toBe("nonveg");
-          if (diet === "veg" || diet === "jain") expect(d.vegType, d.id).toBe("veg");
-          if (diet === "jain") expect(d.jainFriendly, d.id).toBe(true);
+          const breaks =
+            (allergen && d.allergens.includes(allergen)) ||
+            (diet !== "nonveg" && d.vegType === "nonveg") ||
+            ((diet === "veg" || diet === "jain") && d.vegType !== "veg") ||
+            (diet === "jain" && !d.jainFriendly);
+          if (breaks) leaks.push(`${d.id} for ${diet}/${allergen}`);
         }
       }
     }
+    expect(leaks).toEqual([]);
   });
 
   it("agrees with the labels on real data: the extra checkers cause no false alarms", () => {
