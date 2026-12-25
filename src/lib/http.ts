@@ -77,3 +77,15 @@ export function userRoute(handler: (ctx: Ctx, user: UserRow, request: Request, p
 export async function setSessionCookie(token: string, expires: Date): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires });
 }
+
+/** Guests of a group order have no account. Their token comes from joining, in its own auth scheme. */
+export function guestRoute(handler: (ctx: Ctx, groupId: string, token: string | null, request: Request) => Promise<unknown>) {
+  return async (request: Request, { params }: RouteArgs): Promise<Response> => {
+    try {
+      const token = /^Guest\s+(\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1] ?? null;
+      return Response.json(await handler(await getCtx(), (await params).id!, token, request));
+    } catch (error) {
+      return errorResponse(error);
+    }
+  };
+}

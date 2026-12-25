@@ -29,8 +29,11 @@ export const evalProfileInput = z.object({
   budget: z.coerce.number().int().positive().max(1_000_000).nullish().transform((v) => v ?? null),
 });
 
+export const joinInput = z.object({ name: z.string().trim().min(1).max(40), diet: z.string().max(40), allergens: z.array(z.string().max(40)).max(20) });
+export const chatInput = z.object({ message: z.string().trim().min(1).max(1000) });
+
 export const searchInput = z.object({
-  query: z.string().max(300).optional().describe("Dish, cuisine or craving in the user's words, e.g. 'spicy paneer', 'light lunch'. Limits such as 'under 300' or 'in 30 minutes' are understood."),
+  query: z.string().max(300).optional().describe("Dish, cuisine or craving in the user's words, e.g. 'spicy paneer', 'light lunch'. Limits such as 'under 300' or 'in 30 minutes' are understood. 'the usual' finds dishes this user ordered before."),
   restaurant_name: z.string().max(80).optional().describe("Only when the user names a restaurant."),
   cuisine: z.enum(["Biryani", "Chinese", "Desserts", "Healthy", "North Indian", "Seafood", "South Indian", "Street Food"]).optional(),
   veg_only: z.boolean().optional().describe("Only vegetarian dishes. The user's own diet is always applied, with or without this."),

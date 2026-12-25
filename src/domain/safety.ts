@@ -46,7 +46,7 @@ const NOT_JAIN = /\b(aloo|potato|onion|garlic|pyaaz|lehsun|vada pav|pav bhaji)\b
 function labelChecker(dish: SafetyDish, profile: SafetyProfile): Veto[] {
   const vetoes: Veto[] = profile.allergens
     .filter((a) => dish.allergens.includes(a))
-    .map((a) => ({ checker: "label", code: "ALLERGEN_BLOCKED", reason: `contains ${pretty(a)}, which you are allergic to` }));
+    .map((a) => ({ checker: "label", code: "ALLERGEN_BLOCKED", reason: `contains ${pretty(a)}, which is on your allergy list` }));
 
   const blocked = dietProblem(profile.diet, dish.vegType, dish.jainFriendly);
   if (blocked) vetoes.push({ checker: "label", code: "DIET_BLOCKED", reason: blocked });
@@ -55,7 +55,7 @@ function labelChecker(dish: SafetyDish, profile: SafetyProfile): Veto[] {
 
 function nameChecker(dish: SafetyDish, profile: SafetyProfile): Veto[] {
   const vetoes: Veto[] = NAME_ALLERGENS.filter(([re, a]) => profile.allergens.includes(a) && re.test(dish.name)).map(
-    ([, a]) => ({ checker: "name", code: "ALLERGEN_BLOCKED", reason: `the name suggests it contains ${pretty(a)}, which you are allergic to` }),
+    ([, a]) => ({ checker: "name", code: "ALLERGEN_BLOCKED", reason: `the name suggests it contains ${pretty(a)}, which is on your allergy list` }),
   );
   const inferred: VegType = MEAT.test(dish.name) ? "nonveg" : EGG.test(dish.name) ? "egg" : "veg";
   const blocked = dietProblem(profile.diet, inferred, !NOT_JAIN.test(dish.name));

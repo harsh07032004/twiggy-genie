@@ -112,7 +112,7 @@ export async function runTurn(
 
   const [user, cart, history, taste] = await Promise.all([loadUser(ctx, userId), loadCart(ctx, userId), loadChat(ctx, userId), tasteOf(ctx, userId)]);
   const pending = pendingConfirmation(history);
-  const gate = askOrAct(text, { cartIsEmpty: cart.lines.length === 0, hasHistory: history.length > 0, pendingConfirmation: pending !== null });
+  const gate = askOrAct(text, { cartIsEmpty: cart.lines.length === 0, hasHistory: history.length > 0, pendingConfirmation: pending !== null, hasPastOrders: taste.size > 0 });
 
   // Genie is an ordinary MCP client of our own server, connected in memory instead of over HTTP.
   const server = buildMcpServer(ctx, userId);

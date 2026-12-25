@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { cartItems, confirmations, type OrderRow, orders, restaurants, type SafetyReceipt } from "@/db/schema";
+import { cartItems, confirmations, groupOrders, type OrderRow, orders, restaurants, type SafetyReceipt } from "@/db/schema";
 import { DomainError } from "@/domain/errors";
 import { travelMinutes } from "@/domain/geo";
 import { isCancellable, planSchedule, statusAt } from "@/domain/lifecycle";
@@ -122,6 +122,7 @@ export async function placeOrder(ctx: Ctx, userId: string, confirmationId: strin
       })
       .returning();
     await db.delete(cartItems).where(eq(cartItems.userId, userId));
+    await db.delete(groupOrders).where(eq(groupOrders.hostId, userId));
     return {
       status: "ORDER_PLACED" as const,
       order: orderView(order!, cart.restaurant.name, now),

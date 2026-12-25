@@ -64,7 +64,8 @@ export type Gate = { decision: "act" | "ask" | "confirm"; reason: string };
  * craving or limit, and nothing earlier that "it" could mean. The model may still choose to ask in
  * other cases; this gate only makes sure it can never guess in the hopeless ones.
  */
-export function askOrAct(text: string, state: { cartIsEmpty: boolean; hasHistory: boolean; pendingConfirmation: boolean }): Gate {
+export function askOrAct(text: string, state: { cartIsEmpty: boolean; hasHistory: boolean; pendingConfirmation: boolean; hasPastOrders?: boolean }): Gate {
+  if (state.hasPastOrders && /\b(usual|last time)\b/i.test(text)) return { decision: "act", reason: "\"The usual\" is known from past orders." };
   if (state.pendingConfirmation && isYes(text)) return { decision: "confirm", reason: "The user said yes to the preview." };
   const refersBack = newQuantity(text) !== null || /\b(it|that|them|those|same|swap|replace|instead|remove)\b/i.test(text);
   const parsed = parseQuery(text);

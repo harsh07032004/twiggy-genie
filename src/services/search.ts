@@ -1,6 +1,6 @@
 import { and, eq, gte, ilike, lte } from "drizzle-orm";
 import { type DishRow, dishes, orders, type RestaurantRow, restaurants, type UserRow } from "@/db/schema";
-import type { Allergen } from "@/domain/diet";
+import type { Allergen, Diet } from "@/domain/diet";
 import { DomainError } from "@/domain/errors";
 import { distanceKm, etaMinutes, travelMinutes } from "@/domain/geo";
 import { parseQuery } from "@/domain/query";
@@ -22,6 +22,8 @@ export type SearchInput = {
   include_closed?: boolean;
   limit?: number;
 };
+
+const USUAL = /\b(?:the |my |your )?usual\b|\bsame as (?:last time|before)\b|\bhamesha wal[ai]\b/i;
 
 type Row = { dish: DishRow; restaurant: RestaurantRow };
 
@@ -92,9 +94,11 @@ function nearestRestaurants(name: string, all: readonly RestaurantRow[]) {
     .map(({ r }) => ({ restaurant_id: r.id, name: r.name, cuisine: r.cuisine, is_open: r.isOpen }));
 }
 
-export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchInput) {
-  const user = await loadUser(ctx, userId);
-  const parsed = parseQuery(input.query ?? "");
+/** `alsoFor` is a guest in a group order: results must suit their diet as well as the host's. */
+export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchInput, alsoFor?: { diet: Diet }) {
+  const [user, taste] = await Promise.all([loadUser(ctx, userId), tasteOf(ctx, userId)]);
+  const wantsUsual = USUAL.test(input.query ?? "");
+  const parsed = parseQuery((input.query ?? "").replace(USUAL, " "));
   const notes: string[] = [];
 
   // The tightest limit wins, whether it came as a parameter, inside the text, or from the profile.
@@ -151,6 +155,7 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
   for (const row of rows) {
     const eta = etaMinutes([row.dish.prepMinutes], travelMinutes(row.restaurant, user));
     if (maxEta !== null && eta > maxEta) continue;
+    if (wantsUsual && !taste.has(baseDishName(row.dish.name))) continue;
     byId.set(row.dish.id, { ...row, eta });
     candidates.push({
       dishId: row.dish.id, dishName: row.dish.name, vegType: row.dish.vegType, jainFriendly: row.dish.jainFriendly,
@@ -159,7 +164,7 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
     });
   }
 
-  const vetoes = new Map(candidates.map((c) => [c.dishId, vetoesFor(byId.get(c.dishId)!.dish, { diet: user.diet, allergens })]));
+  const vetoes = new Map(candidates.map((c) => [c.dishId, vetoesFor(byId.get(c.dishId)!.dish, { diet: user.diet, allergens }).concat(alsoFor ? vetoesFor(byId.get(c.dishId)!.dish, { diet: alsoFor.diet, allergens: [] }) : [])]));
   const safe = candidates.filter((c) => vetoes.get(c.dishId)!.length === 0);
 
   // What the user asked for but can't have, so the assistant can say why instead of "not found".
@@ -176,7 +181,7 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
   }
 
   const { exact, closest } = matchCandidates(safe, terms);
-  const taste = await tasteOf(ctx, userId);
+  if (wantsUsual) notes.push(exact.length ? "These are dishes the user ordered before." : "The user has no past order that fits. Ask what they'd like.");
   const ranked = rank(exact.length ? exact : closest, { terms, taste, hour: hourInIndia(ctx.now()) });
   if (!exact.length && closest.length) notes.push("Nothing matches the whole request. These are the closest safe alternatives: say so, and ask before adding one.");
   if (!exact.length && !closest.length) notes.push("No safe dish matches these limits. Tell the user, and offer to relax the price, time or dish.");

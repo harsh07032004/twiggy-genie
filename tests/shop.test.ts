@@ -47,7 +47,7 @@ describe("search", () => {
     const u = await shop.user({ city: "Chennai", allergens: ["shellfish"] });
     const r = await searchRestaurants(shop.ctx, u, { query: "prawn curry" });
     expect(r.exact_match).toBe(false);
-    expect(r.hidden_for_safety).toEqual([{ name: "Prawn Curry", reasons: ["contains shellfish, which you are allergic to"] }]);
+    expect(r.hidden_for_safety).toEqual([{ name: "Prawn Curry", reasons: ["contains shellfish, which is on your allergy list"] }]);
     r.restaurants.flatMap((x) => x.dishes).forEach((d) => expect(d.allergens).not.toContain("shellfish"));
   });
 
