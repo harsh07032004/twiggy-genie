@@ -1,0 +1,230 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import type { GenieEvent } from "@/agent/types";
+import { api, type Cart, type Group, type Order, type Preview, type Profile, rupees, type SearchResult, streamChat } from "./api";
+import { Logo } from "./bits";
+import { type Message, MessageView, optionsIn } from "./chat";
+import { ConnectDialog, GroupDialog, ProfileDialog } from "./dialogs";
+import { CartTicket, OrderTicket } from "./ticket";
+import { useVoice } from "./use-voice";
+
+type Genie = Extract<Message, { role: "genie" }>;
+export type Initial = { profile: Profile; cart: Cart; messages: { role: "user" | "assistant"; content: string }[]; order: Order | null; group: Group };
+
+const UPDATES: Record<string, (o: Order) => string> = {
+  ACCEPTED: (o) => `${o.restaurant.name} accepted your order.`,
+  PREPARING: () => "Your food is being cooked.",
+  OUT_FOR_DELIVERY: (o) => `On the way. About ${o.minutes_left} minutes to go.`,
+  DELIVERED: () => "Delivered. Enjoy your food!",
+};
+let nextId = 1;
+
+export function GenieApp({ initial }: { initial: Initial }) {
+  const router = useRouter();
+  const [profile, setProfile] = useState(initial.profile);
+  const [cart, setCart] = useState(initial.cart);
+  const [order, setOrder] = useState(initial.order);
+  const [group, setGroup] = useState(initial.group);
+  const [messages, setMessages] = useState<Message[]>(() =>
+    initial.messages.map((m) => (m.role === "user" ? { id: nextId++, role: "user", text: m.content } : { id: nextId++, role: "genie", text: m.content, steps: [], working: false })),
+  );
+  const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState("");
+  const [ideas, setIdeas] = useState<string[]>([]);
+  const [dialog, setDialog] = useState<"profile" | "connect" | "group" | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const refreshCart = useCallback(() => api<Cart>("/api/cart").then(setCart, () => {}), []);
+
+  const say = useCallback(async (text: string) => {
+    if (busy || !text.trim()) return;
+    setBusy(true);
+    setError("");
+    setDraft("");
+    const id = nextId++;
+    const blank: Genie = { id, role: "genie", text: "", steps: [], working: true };
+    setMessages((all) => [...all, { id: nextId++, role: "user", text }, blank]);
+    const patch = (change: (m: Genie) => Genie) => setMessages((all) => all.map((m) => (m.id === id ? change(m as Genie) : m)));
+    let spoken = "";
+
+    const onEvent = (e: GenieEvent) => {
+      if (e.type === "text") {
+        spoken += e.delta;
+        patch((m) => ({ ...m, text: m.text + e.delta }));
+      } else if (e.type === "replace") {
+        spoken = e.text;
+        patch((m) => ({ ...m, text: e.text }));
+      } else if (e.type === "tool_start") {
+        // Words said before a tool call are a draft; the reply comes after the tools.
+        spoken = "";
+        patch((m) => ({ ...m, text: "", steps: [...m.steps, { id: e.id, name: e.name, args: e.args, state: "running", summary: "" }] }));
+      } else if (e.type === "tool_end") {
+        patch((m) => {
+          const next: Genie = { ...m, steps: m.steps.map((s) => (s.id === e.id ? { ...s, state: e.ok ? "ok" : "refused", summary: e.summary, result: e.result, ms: e.ms } : s)) };
+          if (!e.ok) return next;
+          if (e.name === "search_restaurants") return { ...next, options: optionsIn(e.result as SearchResult) };
+          if (e.name === "preview_order") return { ...next, preview: e.result as Preview };
+          if (e.name === "place_order") return { ...next, again: (e.result as { status: string }).status === "SECOND_CONFIRMATION_REQUIRED" };
+          return next;
+        });
+        if (!e.ok) return;
+        if (["add_to_cart", "update_cart_item", "view_cart"].includes(e.name)) setCart(e.result as Cart);
+        if (e.name === "place_order" && (e.result as { order: Order | null }).order) setOrder((e.result as { order: Order }).order);
+        if (e.name === "cancel_order" || e.name === "track_order") setOrder(e.result as Order);
+      } else if (e.type === "done") {
+        patch((m) => ({ ...m, working: false, corrected: e.corrected, meta: `${e.model}, ${e.tool_calls} tool calls, ${(e.ms / 1000).toFixed(1)} s, ${e.usage.input + e.usage.output} tokens. Decision: ${e.gate}` }));
+      } else {
+        setError(e.message);
+      }
+    };
+    try {
+      await streamChat(text, onEvent);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    patch((m) => ({ ...m, working: false }));
+    setMessages((all) => all.filter((m) => m.id !== id || (m as Genie).text || (m as Genie).steps.length));
+    setBusy(false);
+    void refreshCart();
+    if (speaksRef.current && spoken) voice.speak(spoken);
+    input.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [busy, refreshCart]);
+
+  const voice = useVoice(say);
+  const speaksRef = useRef(false);
+  speaksRef.current = voice.speaks;
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [messages, voice.heard]);
+
+  useEffect(() => {
+    api<{ ideas: string[] }>("/api/suggestions").then((r) => setIdeas(r.ideas), () => {});
+  }, [profile, order?.order_id]);
+
+  // Live tracking: the server pushes each status change, and it also appears in the chat.
+  const orderId = order && order.status !== "DELIVERED" && order.status !== "CANCELLED" ? order.order_id : null;
+  const seen = useRef(order?.status ?? "");
+  useEffect(() => {
+    if (!orderId) return;
+    const source = new EventSource(`/api/orders/${orderId}/stream`);
+    source.onmessage = (e) => {
+      const { order: latest } = JSON.parse(e.data) as { order: Order };
+      setOrder(latest);
+      if (latest.status !== seen.current) {
+        seen.current = latest.status;
+        const words = UPDATES[latest.status]?.(latest);
+        if (words) setMessages((all) => [...all, { id: nextId++, role: "update", text: words }]);
+      }
+      if (latest.status === "DELIVERED" || latest.status === "CANCELLED") source.close();
+    };
+    return () => source.close();
+  }, [orderId]);
+
+  // While friends are adding dishes, keep the ticket and the guest list fresh.
+  useEffect(() => {
+    if (!group) return;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      void refreshCart();
+      api<{ group: Group }>("/api/group").then((r) => setGroup(r.group), () => {});
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [group, refreshCart]);
+
+  async function changeQuantity(dishId: string, quantity: number) {
+    setBusy(true);
+    setError("");
+    try {
+      setCart(await api<Cart>(`/api/cart/items/${dishId}`, { method: "PATCH", body: { quantity } }));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  }
+  async function newChat() {
+    await api("/api/chat", { method: "DELETE" }).catch(() => {});
+    setMessages([]);
+  }
+  async function logout() {
+    await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+    router.refresh();
+  }
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void say(draft);
+  };
+
+  const active = order && (cart.items.length === 0 || orderId) ? order : null;
+  const showCart = cart.items.length > 0 || !active;
+  const itemCount = cart.items.reduce((n, i) => n + i.quantity, 0);
+  const lastGenie = messages.findLast((m) => m.role !== "update")?.id;
+
+  return (
+    <div className="app">
+      <header className="bar">
+        <Logo />
+        <button type="button" className="who" onClick={() => setDialog("profile")}>
+          {profile.diet === "nonveg" ? "Eats everything" : profile.diet}
+          {profile.allergens.length > 0 && `, no ${profile.allergens.map((a) => a.replace("_", " ")).join(", no ")}`}, {profile.city}
+        </button>
+        <nav>
+          <button type="button" className="plain" onClick={() => setDialog("group")}>{group ? `Group (${group.guests.length})` : "Order with friends"}</button>
+          <button type="button" className="plain" onClick={() => setDialog("connect")}>Use in Claude</button>
+          {messages.length > 0 && <button type="button" className="plain" onClick={newChat} disabled={busy}>New chat</button>}
+        </nav>
+      </header>
+
+      <main className="chat">
+        <ol className="messages" aria-live="polite" aria-busy={busy}>
+          {messages.length === 0 && (
+            <li className="hello">
+              <h1>What are you hungry for?</h1>
+              <p>Say it however you like, in English or Hinglish. You&apos;ll always see the ticket before anything is ordered.</p>
+            </li>
+          )}
+          {messages.map((m) => <MessageView key={m.id} message={m} isLast={m.id === lastGenie} busy={busy} onSay={say} />)}
+        </ol>
+        <div ref={end} />
+      </main>
+
+      <footer className="composer">
+        {messages.length === 0 && ideas.length > 0 && (
+          <div className="ideas">{ideas.map((i) => <button key={i} type="button" className="chip" onClick={() => say(i)}>{i}</button>)}</div>
+        )}
+        {(error || voice.problem) && <p className="error" role="alert">{error || voice.problem}</p>}
+        <form onSubmit={submit}>
+          <input
+            ref={input} value={voice.listening ? voice.heard : draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} autoFocus
+            placeholder={voice.listening ? "Listening…" : "Something spicy under ₹300, in 30 minutes"} aria-label="Message Genie" readOnly={voice.listening}
+          />
+          {voice.supported && (
+            <button type="button" className={`mic ${voice.listening ? "on" : ""}`} aria-pressed={voice.listening} aria-label={voice.listening ? "Stop listening" : "Speak your order"} onClick={voice.toggle} disabled={busy}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+          )}
+          <button className="primary" disabled={busy || !draft.trim()}>Send</button>
+        </form>
+        {voice.speaks && <button type="button" className="plain small" onClick={voice.toggleSpeaks}>Genie is reading replies aloud. Turn off</button>}
+      </footer>
+
+      <button type="button" className="sheet-toggle" aria-expanded={sheet} onClick={() => setSheet(!sheet)}>
+        {sheet ? "Back to chat" : cart.items.length ? `Ticket: ${itemCount} ${itemCount === 1 ? "item" : "items"}, ${rupees(cart.total)}` : active ? `Order: ${active.status.replaceAll("_", " ").toLowerCase()}` : "Your ticket is blank"}
+      </button>
+      <aside className={`rail ${sheet ? "open" : ""}`}>
+        {active && <OrderTicket order={active} onCancel={() => { setSheet(false); void say("Cancel my order"); }} />}
+        {showCart && <CartTicket cart={cart} profile={profile} busy={busy} onQuantity={changeQuantity} onOrder={() => { setSheet(false); void say("Show me the order preview"); }} />}
+      </aside>
+
+      {dialog === "profile" && <ProfileDialog profile={profile} onClose={() => setDialog(null)} onLogout={logout} onSaved={(p) => { setProfile(p); void refreshCart(); }} />}
+      {dialog === "connect" && <ConnectDialog onClose={() => setDialog(null)} />}
+      {dialog === "group" && <GroupDialog group={group} onChange={(g) => { setGroup(g); void refreshCart(); }} onClose={() => setDialog(null)} />}
+    </div>
+  );
+}

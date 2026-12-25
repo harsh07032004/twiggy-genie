@@ -91,6 +91,16 @@ describe("a full conversation", () => {
     expect((await say(u, "cancel it")).reply).toMatch(/cancelled/);
   });
 
+  it("only takes a yes that directly answers the preview", async () => {
+    const u = await shop.user();
+    await say(u, "get me a masala dosa");
+    expect((await say(u, "not now")).reply).toMatch(/nothing was ordered/);
+    const later = await say(u, "yes");
+    expect(await listOrders(shop.ctx, u)).toEqual([]);
+    expect(later.reply).toMatch(/Shall I place it/);
+    expect((await say(u, "yes")).reply).toMatch(/Order placed/);
+  });
+
   it("needs two separate yeses above ₹2,000", async () => {
     const u = await shop.user({ city: "Chennai", budget: 400 });
     await say(u, "order 10 chicken biryanis for the office");

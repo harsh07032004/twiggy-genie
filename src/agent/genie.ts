@@ -41,9 +41,13 @@ How to work:
 This turn: ${gate.decision === "ask" ? `the request is too vague to act on. ${gate.reason} Ask one short, friendly question that helps them choose, and don't add anything.` : gate.decision === "confirm" ? "the user said yes. Place the order they were last shown." : "act on the request."}`;
 }
 
-/** The newest confirmation the user has actually seen, from an earlier turn. */
+/**
+ * The confirmation the user is answering right now: it must come from Genie's previous reply. A "yes"
+ * three messages later could be about something else, so then the preview has to be shown again.
+ */
 function pendingConfirmation(history: readonly ChatMessage[]): string | null {
-  const last = history.findLast((m) => m.role === "tool" && (m.name === "preview_order" || m.name === "place_order"));
+  const lastTurn = history.slice(history.findLastIndex((m) => m.role === "user"));
+  const last = lastTurn.findLast((m) => m.role === "tool" && (m.name === "preview_order" || m.name === "place_order"));
   return last ? (/"confirmation_id":"(cnf_[\w-]+)"/.exec(last.content)?.[1] ?? null) : null;
 }
 

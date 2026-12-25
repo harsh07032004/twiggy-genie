@@ -34,11 +34,14 @@ function describePreview(p: Preview): string {
   return `Here's your order from ${p.restaurant.name}: ${items}. Total ${rupees(p.total)}, arriving in about ${p.eta_minutes} minutes at ${p.deliver_to}.${warnings} Shall I place it? Say yes to confirm.`;
 }
 
+const ASKS_CART = /\b(?:what'?s|what is|show|see|view)\b.*\b(?:cart|ticket|basket)\b/i;
+
 export function plan(messages: readonly ChatMessage[]): Move {
   const turnStart = messages.findLastIndex((m) => m.role === "user");
   const text = messages[turnStart]!.content;
   const results = messages.slice(turnStart).filter((m) => m.role === "tool").map(read);
   const earlier = messages.slice(0, turnStart).filter((m) => m.role === "tool").map(read);
+  const previousTurn = messages.slice(messages.findLastIndex((m, i) => i < turnStart && m.role === "user"), turnStart).filter((m) => m.role === "tool").map(read);
   const last = results.at(-1);
   const done = (name: string) => results.find((r) => r.name === name && !r.error)?.data;
 
@@ -59,10 +62,17 @@ export function plan(messages: readonly ChatMessage[]): Move {
   }
   if (last?.name === "cancel_order") return { say: `Done, your order from ${(last.data as OrderView).restaurant.name} is cancelled.` };
 
-  const preview = earlier.findLast((r) => (r.name === "preview_order" || r.name === "place_order") && !r.error)?.data as Preview | Placed | undefined;
+  const preview = previousTurn.findLast((r) => (r.name === "preview_order" || r.name === "place_order") && !r.error)?.data as Preview | Placed | undefined;
   if (isYes(text) && preview?.confirmation_id && !results.length) return { call: "place_order", args: { confirmation_id: preview.confirmation_id } };
+  if (!results.length && (isYes(text) || /\b(preview|review|check ?out|that'?s all|bas itna)\b/i.test(text))) return { call: "preview_order" };
   if (isNo(text) && !results.length) return { say: "No problem, nothing was ordered. Your cart is still here if you want to change something." };
   if (wantsCancel(text) || /\b(where|track|status|kahan|kaha)\b.*\b(order|food|khana)\b|\btrack\b/i.test(text)) return { call: "track_order" };
+
+  if (last?.name === "view_cart" && ASKS_CART.test(text)) {
+    const cart = last.data as CartView;
+    return { say: cart.items.length ? `You have ${cart.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")} from ${cart.restaurant!.name}. Total ${rupees(cart.total)}.` : "Your cart is empty. What would you like to eat?" };
+  }
+  if (!results.length && ASKS_CART.test(text)) return { call: "view_cart" };
 
   // Changes to the cart: "make it two", "swap the paneer for something less spicy", "remove the dosa".
   const quantity = newQuantity(text);

@@ -101,12 +101,12 @@ export async function updateProfile(ctx: Ctx, userId: string, input: z.infer<typ
 export function profileView(user: UserRow) {
   return {
     email: user.email, name: user.name, diet: user.diet, allergens: user.allergens, budget: user.budget,
-    address_line: user.addressLine, city: user.city, lat: user.lat, lng: user.lng,
+    address_line: user.addressLine, city: user.city, lat: user.lat, lng: user.lng, is_guest: user.isEval,
   };
 }
 
-/** Contract endpoint for the contest's automated tests: a fresh, isolated user for each call. */
-export async function createEvalUser(ctx: Ctx, input: z.infer<typeof evalProfileInput>): Promise<{ token: string; user: UserRow }> {
+/** For the contest's automated tests and the "no sign-up" demo: a fresh, isolated user for each call. */
+export async function createEvalUser(ctx: Ctx, input: z.infer<typeof evalProfileInput>, name = "Eval user"): Promise<{ token: string; user: UserRow }> {
   const [recent] = await ctx.db
     .select({ n: count() })
     .from(users)
@@ -118,7 +118,7 @@ export async function createEvalUser(ctx: Ctx, input: z.infer<typeof evalProfile
   const [user] = await ctx.db
     .insert(users)
     .values({
-      id, email: `${id}@eval.invalid`, name: "Eval user", passwordHash: null, diet: parseDiet(input.diet), allergens: parseAllergens(input.allergens),
+      id, email: `${id}@eval.invalid`, name, passwordHash: null, diet: parseDiet(input.diet), allergens: parseAllergens(input.allergens),
       budget: input.budget, addressLine: "City centre", city, ...CITIES[city], isEval: true, createdAt: ctx.now(),
     })
     .returning();

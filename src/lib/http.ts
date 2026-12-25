@@ -46,6 +46,12 @@ export async function currentUser(ctx: Ctx, request: Request): Promise<UserRow |
   return session ? userForToken(ctx, session, "session") : null;
 }
 
+/** For server components, which read the session cookie but have no Request. */
+export async function sessionUser(ctx: Ctx): Promise<UserRow | null> {
+  const session = (await cookies()).get(SESSION_COOKIE)?.value;
+  return session ? userForToken(ctx, session, "session") : null;
+}
+
 type Params = Record<string, string>;
 type RouteArgs = { params: Promise<Params> };
 
