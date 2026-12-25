@@ -19,7 +19,6 @@ const UPDATES: Record<string, (o: Order) => string> = {
   OUT_FOR_DELIVERY: (o) => `On the way. About ${o.minutes_left} minutes to go.`,
   DELIVERED: () => "Delivered. Enjoy your food!",
 };
-let nextId = 1;
 
 export function GenieApp({ initial }: { initial: Initial }) {
   const router = useRouter();
@@ -28,8 +27,9 @@ export function GenieApp({ initial }: { initial: Initial }) {
   const [order, setOrder] = useState(initial.order);
   const [group, setGroup] = useState(initial.group);
   const [messages, setMessages] = useState<Message[]>(() =>
-    initial.messages.map((m) => (m.role === "user" ? { id: nextId++, role: "user", text: m.content } : { id: nextId++, role: "genie", text: m.content, steps: [], working: false })),
+    initial.messages.map((m, id) => (m.role === "user" ? { id, role: "user", text: m.content } : { id, role: "genie", text: m.content, steps: [], working: false })),
   );
+  const lastId = useRef(initial.messages.length);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -46,9 +46,10 @@ export function GenieApp({ initial }: { initial: Initial }) {
     setBusy(true);
     setError("");
     setDraft("");
-    const id = nextId++;
+    const question: Message = { id: ++lastId.current, role: "user", text };
+    const id = ++lastId.current;
     const blank: Genie = { id, role: "genie", text: "", steps: [], working: true };
-    setMessages((all) => [...all, { id: nextId++, role: "user", text }, blank]);
+    setMessages((all) => [...all, question, blank]);
     const patch = (change: (m: Genie) => Genie) => setMessages((all) => all.map((m) => (m.id === id ? change(m as Genie) : m)));
     let spoken = "";
 
@@ -120,7 +121,8 @@ export function GenieApp({ initial }: { initial: Initial }) {
       if (latest.status !== seen.current) {
         seen.current = latest.status;
         const words = UPDATES[latest.status]?.(latest);
-        if (words) setMessages((all) => [...all, { id: nextId++, role: "update", text: words }]);
+        const update: Message = { id: ++lastId.current, role: "update", text: words ?? "" };
+        if (words) setMessages((all) => [...all, update]);
       }
       if (latest.status === "DELIVERED" || latest.status === "CANCELLED") source.close();
     };

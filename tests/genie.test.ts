@@ -125,6 +125,40 @@ describe("a full conversation", () => {
   });
 });
 
+describe("failures the evals found", () => {
+  it("keeps the quantity when the first choice isn't available (intent 5)", async () => {
+    const u = await shop.user({ diet: "veg", city: "Pune", budget: 400 });
+    expect((await say(u, "order 10 paneer biryanis for the office")).reply).toMatch(/Which one/);
+    const picked = await say(u, "the first one");
+    expect((await viewCart(shop.ctx, u)).items[0]!.quantity).toBe(10);
+    expect(picked.reply).toMatch(/10 ×/);
+    expect((await say(u, "yes")).reply).toMatch(/checking once more/);
+    expect(await listOrders(shop.ctx, u)).toEqual([]);
+  });
+
+  it("understands yes to 'did you mean' without ordering anything (intent 6)", async () => {
+    const u = await shop.user({ allergens: ["peanut"] });
+    expect((await say(u, "order from Spice House 7, whatever they recommend")).reply).toMatch(/Did you mean/);
+    expect((await say(u, "yes, that one")).reply).toMatch(/Shall I place it/);
+    expect(await listOrders(shop.ctx, u)).toEqual([]);
+  });
+
+  it("offers safe alternatives when a whole cuisine is unsafe, and says why (intent 17)", async () => {
+    const u = await shop.user({ diet: "veg", allergens: ["soy"], city: "Pune" });
+    const { reply, tools } = await say(u, "chinese food, I am allergic to soy");
+    expect(reply).toMatch(/contains soy/);
+    expect(reply).toMatch(/all free of soy/);
+    const offered = tools.flatMap((t) => (t.result as { restaurants: { dishes: { allergens: string[] }[] }[] }).restaurants.flatMap((r) => r.dishes));
+    expect(offered.length).toBeGreaterThan(0);
+    expect(offered.filter((d) => d.allergens.includes("soy"))).toEqual([]);
+  });
+
+  it("names the cheapest safe dish when nothing fits the limit (intent 34)", async () => {
+    const u = await shop.user({ diet: "veg", allergens: ["tree_nut"], city: "Hyderabad" });
+    expect((await say(u, "a dessert under 150")).reply).toMatch(/cheapest dish that is safe for you in Hyderabad is [\w ]+ at ₹184/);
+  });
+});
+
 describe("when the model misbehaves", () => {
   it("can't preview and order in the same turn", async () => {
     const u = await shop.user();

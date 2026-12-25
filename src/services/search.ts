@@ -23,6 +23,7 @@ export type SearchInput = {
   limit?: number;
 };
 
+export const CHEAPEST = "The cheapest dish that is safe for you";
 const USUAL = /\b(?:the |my |your )?usual\b|\bsame as (?:last time|before)\b|\bhamesha wal[ai]\b/i;
 
 type Row = { dish: DishRow; restaurant: RestaurantRow };
@@ -170,8 +171,10 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
   // What the user asked for but can't have, so the assistant can say why instead of "not found".
   const terms = onlyRestaurant && !input.restaurant_name ? [] : parsed.terms;
   const hidden = new Map<string, Set<string>>();
+  let wantedSpice: number | null = null;
   if (terms.length || input.cuisine) {
     const { exact } = matchCandidates(candidates.filter((c) => vetoes.get(c.dishId)!.length > 0), terms);
+    if (exact.length) wantedSpice = exact.reduce((sum, m) => sum + m.candidate.spiceLevel, 0) / exact.length;
     for (const { candidate } of exact) {
       const name = baseDishName(candidate.dishName);
       const reasons = hidden.get(name) ?? new Set();
@@ -182,9 +185,23 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
 
   const { exact, closest } = matchCandidates(safe, terms);
   if (wantsUsual) notes.push(exact.length ? "These are dishes the user ordered before." : "The user has no past order that fits. Ask what they'd like.");
-  const ranked = rank(exact.length ? exact : closest, { terms, taste, hour: hourInIndia(ctx.now()) });
-  if (!exact.length && closest.length) notes.push("Nothing matches the whole request. These are the closest safe alternatives: say so, and ask before adding one.");
-  if (!exact.length && !closest.length) notes.push("No safe dish matches these limits. Tell the user, and offer to relax the price, time or dish.");
+  // Not one word matches a safe dish: offer what suits the same limits, closest in spice to what they wanted.
+  const anythingSafe = () => safe.map((candidate) => ({ candidate, coverage: 0, relevance: wantedSpice === null ? 0 : -Math.abs(candidate.spiceLevel - wantedSpice) }));
+  const alternatives = exact.length ? [] : closest.length || wantsUsual ? closest : anythingSafe();
+  const ranked = rank(exact.length ? exact : alternatives, { terms, taste, hour: hourInIndia(ctx.now()) });
+  if (!exact.length && alternatives.length) notes.push("Nothing matches the whole request. These are the closest safe alternatives: say so, and ask before adding one.");
+  if (!exact.length && !alternatives.length) notes.push(`No safe dish matches these limits. Tell the user, and offer to relax the price, time or dish.${input.cuisine ? " Searching again without the cuisine may find alternatives." : ""}`);
+
+  if (!ranked.length && maxPrice !== null && !onlyRestaurant) {
+    const open = await ctx.db
+      .select({ dish: dishes })
+      .from(dishes)
+      .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId))
+      .where(and(eq(restaurants.city, user.city), eq(restaurants.isOpen, true)))
+      .orderBy(dishes.price, dishes.id);
+    const cheapest = open.find(({ dish }) => vetoesFor(dish, { diet: user.diet, allergens }).length === 0)?.dish;
+    if (cheapest && cheapest.price > maxPrice) notes.push(`${CHEAPEST} in ${user.city} is ${baseDishName(cheapest.name)} at ₹${cheapest.price}.`);
+  }
 
   const groups = new Map<string, { row: Row; dishes: ReturnType<typeof dishView>[] }>();
   for (const { candidate } of ranked) {

@@ -1,7 +1,7 @@
 import { parseQuery } from "@/domain/query";
 import type { CartView } from "@/services/cart";
 import type { OrderView, placeOrder, previewOrder } from "@/services/orders";
-import type { searchRestaurants } from "@/services/search";
+import { CHEAPEST, type searchRestaurants } from "@/services/search";
 import { chosenOption, isNo, isYes, newQuantity, orderQuantity, wantsCancel } from "./intent";
 import type { ChatMessage, ChatModel, Completion } from "./types";
 
@@ -36,6 +36,14 @@ function describePreview(p: Preview): string {
 
 const ASKS_CART = /\b(?:what'?s|what is|show|see|view)\b.*\b(?:cart|ticket|basket)\b/i;
 
+/** Agreement to a suggestion. Never used for placing an order, which needs the stricter isYes. */
+const AGREES = /^\s*(?:yes|yeah|yep|haan|sure|ok(?:ay)?)\b/i;
+
+function requestBehindLastSearch(messages: readonly ChatMessage[], before: number): string {
+  const search = messages.findLastIndex((m, i) => i < before && m.role === "tool" && m.name === "search_restaurants");
+  return messages.findLast((m, i) => i < search && m.role === "user")?.content ?? "";
+}
+
 export function plan(messages: readonly ChatMessage[]): Move {
   const turnStart = messages.findLastIndex((m) => m.role === "user");
   const text = messages[turnStart]!.content;
@@ -64,7 +72,8 @@ export function plan(messages: readonly ChatMessage[]): Move {
 
   const preview = previousTurn.findLast((r) => (r.name === "preview_order" || r.name === "place_order") && !r.error)?.data as Preview | Placed | undefined;
   if (isYes(text) && preview?.confirmation_id && !results.length) return { call: "place_order", args: { confirmation_id: preview.confirmation_id } };
-  if (!results.length && (isYes(text) || /\b(preview|review|check ?out|that'?s all|bas itna)\b/i.test(text))) return { call: "preview_order" };
+  const wasOffered = previousTurn.at(-1)?.name === "search_restaurants";
+  if (!results.length && ((isYes(text) && !wasOffered) || /\b(preview|review|check ?out|that'?s all|bas itna)\b/i.test(text))) return { call: "preview_order" };
   if (isNo(text) && !results.length) return { say: "No problem, nothing was ordered. Your cart is still here if you want to change something." };
   if (wantsCancel(text) || /\b(where|track|status|kahan|kaha)\b.*\b(order|food|khana)\b|\btrack\b/i.test(text)) return { call: "track_order" };
 
@@ -106,10 +115,13 @@ export function plan(messages: readonly ChatMessage[]): Move {
   if (done("add_to_cart")) return { call: "preview_order" };
 
   const lastSearch = earlier.findLast((r) => r.name === "search_restaurants" && !r.error)?.data as Search | undefined;
-  const option = chosenOption(text);
-  if (option && lastSearch) {
+  const option = chosenOption(text) ?? (AGREES.test(text) ? 1 : null);
+  if (option && lastSearch && !results.length) {
+    const restaurant = lastSearch.did_you_mean[option - 1];
+    if (restaurant) return { call: "search_restaurants", args: { restaurant_name: restaurant.name } };
     const dish = optionsFrom(lastSearch)[option - 1];
-    if (dish) return { call: "add_to_cart", args: { dish_id: dish.dish_id, quantity: 1 } };
+    // "Order 10 biryanis" → alternatives → "the first one" still means 10.
+    if (dish) return { call: "add_to_cart", args: { dish_id: dish.dish_id, quantity: orderQuantity(requestBehindLastSearch(messages, turnStart)) } };
   }
 
   const found = done("search_restaurants") as Search | undefined;
@@ -127,10 +139,13 @@ export function plan(messages: readonly ChatMessage[]): Move {
   if (found.exact_match) {
     const terms = parseQuery(text).terms;
     const best = optionsFrom(found)[0]!;
-    if (terms.length || found.applied.max_price !== null) return { call: "add_to_cart", args: { dish_id: best.dish_id, quantity: orderQuantity(text) } };
+    const pickedRestaurant = found.restaurants.length === 1 && lastSearch?.did_you_mean.some((r) => r.name === found.restaurants[0]!.name);
+    if (terms.length || found.applied.max_price !== null || pickedRestaurant) return { call: "add_to_cart", args: { dish_id: best.dish_id, quantity: orderQuantity(text) } };
   }
+  const cheapest = found.notes.find((n) => n.startsWith(CHEAPEST));
+  const avoided = found.applied.avoiding_allergens.map((a) => a.replace("_", " "));
   const why = found.hidden_for_safety.length ? `I can't offer ${found.hidden_for_safety.slice(0, 2).map((h) => `${h.name} (${h.reasons[0]})`).join(" or ")}. ` : found.exact_match ? "" : "I couldn't find exactly that. ";
-  return optionsFrom(found).length ? { say: `${why}Here is what would work:\n${list(found)}\nWhich one would you like?` } : { say: `${why || "I couldn't find anything. "}Want me to raise the price limit, allow more time, or try another dish?` };
+  return optionsFrom(found).length ? { say: `${why}Here is what would work${avoided.length ? `, all free of ${avoided.join(" and ")}` : ""}:\n${list(found)}\nWhich one would you like?` } : { say: `${why || "I couldn't find anything. "}${cheapest ? `${cheapest} ` : ""}Want me to raise the price limit, allow more time, or try another dish?` };
 }
 
 export const rulesModel: ChatModel = {
