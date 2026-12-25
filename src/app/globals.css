@@ -188,7 +188,7 @@ code { font: 400 14px var(--mono), monospace; overflow-wrap: anywhere; }
   .app { grid-template: "bar" auto "chat" minmax(0, 1fr) "composer" auto "toggle" auto / minmax(0, 1fr); }
   .bar { padding: 10px 16px; }
   .bar nav { margin-left: 0; width: 100%; justify-content: space-between; font-size: 15px; }
-  .who { margin-left: auto; max-width: 48vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who { margin-left: auto; max-width: 42vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chat { padding: 20px 16px; }
   .composer { padding: 8px 12px 12px; }
   .sheet-toggle { display: block; grid-area: toggle; background: var(--leaf); color: #fff; font-weight: 600; padding: 12px; min-height: 48px; }

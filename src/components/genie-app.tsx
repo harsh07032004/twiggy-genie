@@ -206,7 +206,7 @@ export function GenieApp({ initial }: { initial: Initial }) {
         <form onSubmit={submit}>
           <input
             ref={input} value={voice.listening ? voice.heard : draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} autoFocus
-            placeholder={voice.listening ? "Listening…" : "Something spicy under ₹300, in 30 minutes"} aria-label="Message Genie" readOnly={voice.listening}
+            placeholder={voice.listening ? "Listening…" : "What would you like?"} aria-label="Message Genie" readOnly={voice.listening}
           />
           {voice.supported && (
             <button type="button" className={`mic ${voice.listening ? "on" : ""}`} aria-pressed={voice.listening} aria-label={voice.listening ? "Stop listening" : "Speak your order"} onClick={voice.toggle} disabled={busy}>
