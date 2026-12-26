@@ -125,3 +125,17 @@ export async function createEvalUser(ctx: Ctx, input: z.infer<typeof evalProfile
   const { token } = await issueToken(ctx, id, "mcp", "eval");
   return { token, user: user! };
 }
+
+/** Deliberately public: these are the test logins in the README, with nothing private behind them. */
+const DEMO_PASSWORD = "order-with-genie";
+const DEMO_ACCOUNTS = [
+  { email: "asha@demo.twiggy.example", name: "Asha", diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500, address_line: "12 Church Street" },
+  { email: "kabir@demo.twiggy.example", name: "Kabir", diet: "nonveg", allergens: ["shellfish"], city: "Chennai", budget: null, address_line: "4 Beach Road" },
+];
+
+export async function createDemoAccounts(ctx: Ctx): Promise<void> {
+  for (const account of DEMO_ACCOUNTS) {
+    const [existing] = await ctx.db.select({ id: users.id }).from(users).where(eq(users.email, account.email));
+    if (!existing) await signUp(ctx, { ...account, password: DEMO_PASSWORD });
+  }
+}

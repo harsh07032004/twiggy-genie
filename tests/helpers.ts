@@ -1,4 +1,5 @@
-import { connectPglite, type Db } from "@/db/client";
+import { type Db, openStore } from "@/db/client";
+import { nodeEngine } from "@/db/node";
 import { users } from "@/db/schema";
 import type { Allergen, Diet } from "@/domain/diet";
 import { CITIES, type City } from "@/domain/geo";
@@ -12,15 +13,17 @@ export class Clock {
   }
 }
 
-export async function testShop(): Promise<{ ctx: Ctx; db: Db; clock: Clock; close: () => Promise<void>; user: (p?: Profile) => Promise<string> }> {
-  const { db, close } = await connectPglite();
+export async function testShop(): Promise<{ ctx: Ctx; db: Db; clock: Clock; close: () => void; user: (p?: Profile) => Promise<string> }> {
+  const engine = nodeEngine();
+  const store = await openStore(engine);
+  const { db } = store;
   const clock = new Clock();
   let n = 0;
   return {
-    ctx: { db, now: clock.now },
+    ctx: { ...store, now: clock.now },
     db,
     clock,
-    close,
+    close: engine.close,
     async user(p = {}) {
       const id = `u${++n}`;
       const city = p.city ?? "Bengaluru";

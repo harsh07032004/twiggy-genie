@@ -1,5 +1,4 @@
 import { and, asc, eq } from "drizzle-orm";
-import type { Db } from "@/db/client";
 import { cartItems, carts, type DishRow, dishes, type RestaurantRow, restaurants, type UserRow } from "@/db/schema";
 import { DomainError } from "@/domain/errors";
 import { etaMinutes, travelMinutes } from "@/domain/geo";
@@ -13,10 +12,9 @@ export const MAX_QUANTITY = 50;
 export type Line = { dish: DishRow; quantity: number };
 export type LoadedCart = { user: UserRow; restaurant: RestaurantRow | null; lines: Line[] };
 
-/** Takes a row lock on the cart so two simultaneous requests can't interleave. */
-export async function lockCart(db: Db, userId: string): Promise<void> {
-  await db.insert(carts).values({ userId }).onConflictDoNothing();
-  await db.select().from(carts).where(eq(carts.userId, userId)).for("update");
+/** cart_items points at this row, so it has to exist before the first dish is added. */
+export async function ensureCart(ctx: Ctx, userId: string): Promise<void> {
+  await ctx.db.insert(carts).values({ userId }).onConflictDoNothing();
 }
 
 export async function loadCart(ctx: Ctx, userId: string): Promise<LoadedCart> {
@@ -89,13 +87,12 @@ export async function addToCart(
   input: { dish_id: string; quantity?: number; replace_cart?: boolean },
 ): Promise<CartView> {
   const quantity = input.quantity ?? 1;
-  return ctx.db.transaction(async (tx) => {
-    const db = tx as unknown as Db;
-    await lockCart(db, userId);
-    const cart = await loadCart({ ...ctx, db }, userId);
+  return ctx.transaction(async () => {
+    await ensureCart(ctx, userId);
+    const cart = await loadCart(ctx, userId);
     const { user } = cart;
 
-    const [row] = await db
+    const [row] = await ctx.db
       .select({ dish: dishes, restaurant: restaurants })
       .from(dishes)
       .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId))
@@ -125,25 +122,24 @@ export async function addToCart(
         `The cart has items from ${cart.restaurant!.name}. One order can only come from one restaurant. Ask the user, then call again with replace_cart: true to start over with ${restaurant.name}.`,
       );
     }
-    if (input.replace_cart) await db.delete(cartItems).where(eq(cartItems.userId, userId));
+    if (input.replace_cart) await ctx.db.delete(cartItems).where(eq(cartItems.userId, userId));
 
     const already = input.replace_cart ? 0 : (cart.lines.find((l) => l.dish.id === dish.id)?.quantity ?? 0);
-    await writeQuantity(db, userId, dish.id, already + quantity, ctx.now());
-    await db.update(carts).set({ restaurantId: restaurant.id, updatedAt: ctx.now() }).where(eq(carts.userId, userId));
-    return cartView(await loadCart({ ...ctx, db }, userId));
+    await writeQuantity(ctx, userId, dish.id, already + quantity);
+    await ctx.db.update(carts).set({ restaurantId: restaurant.id, updatedAt: ctx.now() }).where(eq(carts.userId, userId));
+    return cartView(await loadCart(ctx, userId));
   });
 }
 
 /** Sets an exact quantity for a dish already in the cart. Zero removes it. */
 export async function updateCartItem(ctx: Ctx, userId: string, input: { dish_id: string; quantity: number }): Promise<CartView> {
-  return ctx.db.transaction(async (tx) => {
-    const db = tx as unknown as Db;
-    await lockCart(db, userId);
-    const cart = await loadCart({ ...ctx, db }, userId);
+  return ctx.transaction(async () => {
+    await ensureCart(ctx, userId);
+    const cart = await loadCart(ctx, userId);
     const dishId = input.dish_id.trim().toUpperCase();
     if (!cart.lines.some((l) => l.dish.id === dishId)) throw new DomainError("NOT_FOUND", `${dishId.slice(0, 20)} is not in the cart.`);
-    await writeQuantity(db, userId, dishId, input.quantity, ctx.now());
-    return cartView(await loadCart({ ...ctx, db }, userId));
+    await writeQuantity(ctx, userId, dishId, input.quantity);
+    return cartView(await loadCart(ctx, userId));
   });
 }
 
@@ -152,16 +148,16 @@ export async function clearCart(ctx: Ctx, userId: string): Promise<CartView> {
   return viewCart(ctx, userId);
 }
 
-async function writeQuantity(db: Db, userId: string, dishId: string, quantity: number, now: Date) {
+async function writeQuantity(ctx: Ctx, userId: string, dishId: string, quantity: number) {
   if (!Number.isInteger(quantity) || quantity < 0 || quantity > MAX_QUANTITY) {
     throw new DomainError("QUANTITY_LIMIT", `Quantity must be between 1 and ${MAX_QUANTITY} per dish.`);
   }
   if (quantity === 0) {
-    await db.delete(cartItems).where(and(eq(cartItems.userId, userId), eq(cartItems.dishId, dishId)));
+    await ctx.db.delete(cartItems).where(and(eq(cartItems.userId, userId), eq(cartItems.dishId, dishId)));
     return;
   }
-  await db
+  await ctx.db
     .insert(cartItems)
-    .values({ userId, dishId, quantity, addedAt: now })
+    .values({ userId, dishId, quantity, addedAt: ctx.now() })
     .onConflictDoUpdate({ target: [cartItems.userId, cartItems.dishId], set: { quantity } });
 }

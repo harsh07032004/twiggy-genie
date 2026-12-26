@@ -48,6 +48,7 @@ const CONCEPTS: Record<string, Predicate> = {
   seafood: cuisineIs("Seafood"),
   chinese: cuisineIs("Chinese"),
   indian: cuisineIs("North Indian", "South Indian"),
+  filling: (c) => /biryani|thali|makhani|bhature|butter|kadai|rogan|paratha|bowl/i.test(c.dishName),
   comfort: (c) => /khichdi|dal makhani|biryani|butter/i.test(c.dishName),
   veg: (c) => c.vegType === "veg",
   nonveg: (c) => c.vegType === "nonveg",

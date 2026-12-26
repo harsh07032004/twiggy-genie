@@ -1,11 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
-import type { Db } from "@/db/client";
 import { cartItems, confirmations, groupOrders, type OrderRow, orders, restaurants, type SafetyReceipt } from "@/db/schema";
 import { DomainError } from "@/domain/errors";
 import { travelMinutes } from "@/domain/geo";
 import { isCancellable, planSchedule, statusAt } from "@/domain/lifecycle";
-import { cartTotal, cartView, type LoadedCart, loadCart, lockCart, runChecks, SECOND_CONFIRMATION_ABOVE } from "./cart";
+import { cartTotal, cartView, type LoadedCart, loadCart, runChecks, SECOND_CONFIRMATION_ABOVE } from "./cart";
 import type { Ctx } from "./context";
 
 export const CONFIRMATION_TTL_MS = 10 * 60 * 1000;
@@ -31,17 +30,18 @@ function assertOrderable(cart: LoadedCart): asserts cart is LoadedCart & { resta
   }
 }
 
-async function issueConfirmation(db: Db, cart: LoadedCart, stage: 1 | 2, now: Date) {
+async function issueConfirmation(ctx: Ctx, cart: LoadedCart, stage: 1 | 2) {
+  const now = ctx.now();
   const id = `cnf_${randomBytes(24).toString("base64url")}`;
   const expiresAt = new Date(now.getTime() + CONFIRMATION_TTL_MS);
-  await db.insert(confirmations).values({ id, userId: cart.user.id, stage, fingerprint: fingerprint(cart), total: cartTotal(cart.lines), expiresAt, createdAt: now });
+  await ctx.db.insert(confirmations).values({ id, userId: cart.user.id, stage, fingerprint: fingerprint(cart), total: cartTotal(cart.lines), expiresAt, createdAt: now });
   return { id, expiresAt };
 }
 
 export async function previewOrder(ctx: Ctx, userId: string) {
   const cart = await loadCart(ctx, userId);
   assertOrderable(cart);
-  const { id, expiresAt } = await issueConfirmation(ctx.db, cart, 1, ctx.now());
+  const { id, expiresAt } = await issueConfirmation(ctx, cart, 1);
   const view = cartView(cart);
   const warnings: string[] = [];
   if (!view.budget.within_budget) warnings.push(`This is ₹${view.budget.over_by} over your default budget of ₹${view.budget.limit}.`);
@@ -63,20 +63,18 @@ export async function previewOrder(ctx: Ctx, userId: string) {
 }
 
 export async function placeOrder(ctx: Ctx, userId: string, confirmationId: string) {
-  return ctx.db.transaction(async (tx) => {
-    const db = tx as unknown as Db;
+  return ctx.transaction(async () => {
     const now = ctx.now();
-    await lockCart(db, userId);
 
     // One atomic UPDATE checks owner, expiry and single use, so two calls at once can't both win.
-    const [confirmation] = await db
+    const [confirmation] = await ctx.db
       .update(confirmations)
       .set({ consumedAt: now })
       .where(and(eq(confirmations.id, confirmationId), eq(confirmations.userId, userId), isNull(confirmations.consumedAt), gt(confirmations.expiresAt, now)))
       .returning();
-    if (!confirmation) throw await explainRejection(db, userId, confirmationId);
+    if (!confirmation) throw await explainRejection(ctx, userId, confirmationId);
 
-    const cart = await loadCart({ ...ctx, db }, userId);
+    const cart = await loadCart(ctx, userId);
     if (fingerprint(cart) !== confirmation.fingerprint) {
       throw new DomainError("CONFIRMATION_STALE", "The cart, prices or profile changed after this preview. Call preview_order again and show the user the new total.");
     }
@@ -84,7 +82,7 @@ export async function placeOrder(ctx: Ctx, userId: string, confirmationId: strin
 
     const total = cartTotal(cart.lines);
     if (total > SECOND_CONFIRMATION_ABOVE && confirmation.stage < 2) {
-      const next = await issueConfirmation(db, cart, 2, now);
+      const next = await issueConfirmation(ctx, cart, 2);
       return {
         status: "SECOND_CONFIRMATION_REQUIRED" as const,
         order: null,
@@ -105,7 +103,7 @@ export async function placeOrder(ctx: Ctx, userId: string, confirmationId: strin
         { check: "confirmation", passed: true, detail: `User confirmed this exact cart${confirmation.stage === 2 ? " twice" : ""}` },
       ],
     };
-    const [order] = await db
+    const [order] = await ctx.db
       .insert(orders)
       .values({
         id: `ord_${randomBytes(9).toString("base64url")}`,
@@ -121,8 +119,8 @@ export async function placeOrder(ctx: Ctx, userId: string, confirmationId: strin
         ...planSchedule(now, view.eta_minutes! - travel, travel),
       })
       .returning();
-    await db.delete(cartItems).where(eq(cartItems.userId, userId));
-    await db.delete(groupOrders).where(eq(groupOrders.hostId, userId));
+    await ctx.db.delete(cartItems).where(eq(cartItems.userId, userId));
+    await ctx.db.delete(groupOrders).where(eq(groupOrders.hostId, userId));
     return {
       status: "ORDER_PLACED" as const,
       order: orderView(order!, cart.restaurant.name, now),
@@ -134,11 +132,11 @@ export async function placeOrder(ctx: Ctx, userId: string, confirmationId: strin
 }
 
 /** Another user's id gets the same answer as a made-up one, so ids can't be probed. */
-async function explainRejection(db: Db, userId: string, id: string): Promise<DomainError> {
-  const [row] = await db.select().from(confirmations).where(and(eq(confirmations.id, id), eq(confirmations.userId, userId)));
+async function explainRejection(ctx: Ctx, userId: string, id: string): Promise<DomainError> {
+  const [row] = await ctx.db.select().from(confirmations).where(and(eq(confirmations.id, id), eq(confirmations.userId, userId)));
   if (!row) return new DomainError("CONFIRMATION_INVALID", "That confirmation id is not valid. Call preview_order and show the user the cart first.");
   if (row.consumedAt) {
-    const [order] = await db.select({ id: orders.id }).from(orders).where(eq(orders.confirmationId, id));
+    const [order] = await ctx.db.select({ id: orders.id }).from(orders).where(eq(orders.confirmationId, id));
     return new DomainError("CONFIRMATION_USED", order ? `This confirmation was already used for order ${order.id}. No second order was placed.` : "This confirmation was already used.", order ? { order_id: order.id } : {});
   }
   return new DomainError("CONFIRMATION_EXPIRED", "This confirmation expired. Call preview_order again and ask the user to confirm.");
@@ -176,8 +174,8 @@ export function orderView(order: OrderRow, restaurantName: string, now: Date) {
 }
 export type OrderView = ReturnType<typeof orderView>;
 
-async function findOrder(db: Db, userId: string, orderId?: string) {
-  const [row] = await db
+async function findOrder(ctx: Ctx, userId: string, orderId?: string) {
+  const [row] = await ctx.db
     .select({ order: orders, name: restaurants.name })
     .from(orders)
     .innerJoin(restaurants, eq(restaurants.id, orders.restaurantId))
@@ -190,7 +188,7 @@ async function findOrder(db: Db, userId: string, orderId?: string) {
 
 /** Without an id, tracks the latest order. */
 export async function trackOrder(ctx: Ctx, userId: string, orderId?: string): Promise<OrderView> {
-  const { order, name } = await findOrder(ctx.db, userId, orderId);
+  const { order, name } = await findOrder(ctx, userId, orderId);
   return orderView(order, name, ctx.now());
 }
 
@@ -206,7 +204,7 @@ export async function listOrders(ctx: Ctx, userId: string, limit = 20): Promise<
 }
 
 export async function cancelOrder(ctx: Ctx, userId: string, orderId: string): Promise<OrderView> {
-  const { order, name } = await findOrder(ctx.db, userId, orderId);
+  const { order, name } = await findOrder(ctx, userId, orderId);
   const now = ctx.now();
   const status = statusAt(order, now);
   if (!isCancellable(status)) {

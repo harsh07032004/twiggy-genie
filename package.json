@@ -1,43 +1,48 @@
 {
   "name": "twiggy-genie",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Order food from any AI assistant over MCP: commerce API, MCP server and the Genie web agent.",
+  "description": "Order food from any AI assistant over MCP: commerce API, MCP server and the Genie web agent, on Cloudflare.",
+  "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.16"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "vite build && wrangler dev --env local --port 8787",
+    "dev:ai": "vite build && wrangler dev --port 8787",
+    "dev:page": "vite dev",
+    "build": "vite build && wrangler deploy --dry-run --env=\"\" --outdir .wrangler/bundle",
+    "deploy": "vite build && wrangler deploy --env=\"\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate",
-    "db:setup": "tsx scripts/setup-db.ts",
+    "db:generate": "drizzle-kit generate && tsx scripts/bundle-migrations.ts",
     "smoke": "tsx scripts/smoke.ts",
     "eval": "tsx evals/run.ts",
     "eval:labels": "tsx evals/mislabel.ts",
-    "vercel-build": "npm run db:setup && next build"
+    "types": "wrangler types",
+    "eval:listen": "tsx evals/listen.ts"
   },
   "dependencies": {
+    "@cfworker/json-schema": "^4.2.0",
+    "@fontsource/baloo-2": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
+    "@fontsource/spline-sans-mono": "^6.0.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "drizzle-orm": "^0.45.4",
-    "next": "^16.5.3",
-    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^26.6.12",
-    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vitest": "^4.1.12"
-  },
-  "type": "module"
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.177.0"
+  }
 }

@@ -1,27 +1,28 @@
 import { and, eq, gt } from "drizzle-orm";
-import type { Db } from "@/db/client";
-import { groupGuests, groupOrders, type UserRow, users } from "@/db/schema";
+import type { Store } from "@/db/client";
+import { chats, groupGuests, groupOrders, type UserRow, users } from "@/db/schema";
 import { ALLERGENS } from "@/domain/diet";
 import { DomainError } from "@/domain/errors";
 
 /** Everything a service needs from the outside world. Tests pass their own clock. */
-export type Ctx = { db: Db; now: () => Date };
+export type Ctx = Store & { now: () => Date };
 
 /**
- * The user as every shop rule sees them. During a group order the allergies of everyone at the table
- * are added here, in one place, so search, cart, preview and order all protect the whole group.
+ * The user as every shop rule sees them. The allergies of everyone in a group order, and any the user mentioned
+ * to Genie in this chat, are added here, in one place, so search, cart, preview and order all respect them.
  */
 export async function loadUser(ctx: Ctx, userId: string): Promise<UserRow> {
-  const [[user], guests] = await Promise.all([
+  const [[user], guests, [chat]] = await Promise.all([
     ctx.db.select().from(users).where(eq(users.id, userId)),
     ctx.db
       .select({ allergens: groupGuests.allergens })
       .from(groupGuests)
       .innerJoin(groupOrders, eq(groupOrders.id, groupGuests.groupId))
       .where(and(eq(groupOrders.hostId, userId), gt(groupOrders.expiresAt, ctx.now()))),
+    ctx.db.select({ memory: chats.memory }).from(chats).where(eq(chats.userId, userId)),
   ]);
   if (!user) throw new DomainError("UNAUTHENTICATED", "This account no longer exists.");
-  const everyone = new Set([...user.allergens, ...guests.flatMap((g) => g.allergens)]);
+  const everyone = new Set([...user.allergens, ...guests.flatMap((g) => g.allergens), ...(chat?.memory.avoid ?? [])]);
   return { ...user, allergens: ALLERGENS.filter((a) => everyone.has(a)) };
 }
 

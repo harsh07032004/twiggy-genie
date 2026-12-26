@@ -1,5 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { bearerToken } from "@/lib/bearer";
+import { headerToken } from "@/server/http";
 import { userForToken } from "@/services/auth";
 import type { Ctx } from "@/services/context";
 import { buildMcpServer } from "./server";
@@ -17,12 +17,12 @@ const rpcError = (status: number, message: string, headers: Record<string, strin
 
 /**
  * Stateless Streamable HTTP: every request carries its own token and gets its own server object.
- * All state is in Postgres, so any serverless instance can answer any request.
+ * All state is in the database, so a restart in the middle of a conversation loses nothing.
  */
 export async function handleMcp(ctx: Ctx, request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
-  const token = bearerToken(request);
+  const token = headerToken(request, "Bearer");
   const user = token ? await userForToken(ctx, token, "mcp") : null;
   if (!user) {
     return rpcError(401, "Missing, wrong or expired bearer token. See the README for how to get one.", { "WWW-Authenticate": 'Bearer realm="twiggy"' });

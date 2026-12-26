@@ -1,13 +1,12 @@
 node_modules/
-.next/
-.data/
+dist/
+.wrangler/
+.dev.vars*
 .env
 .env.*
 !.env.example
 *.tsbuildinfo
-next-env.d.ts
 coverage/
-.vercel/
 .claude/
 AGENTS.md
 CLAUDE.md

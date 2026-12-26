@@ -1,4 +1,4 @@
-import { and, eq, gte, ilike, lte } from "drizzle-orm";
+import { and, eq, gte, like, lte } from "drizzle-orm";
 import { type DishRow, dishes, orders, type RestaurantRow, restaurants, type UserRow } from "@/db/schema";
 import { type Allergen, baseDishName, type Diet } from "@/domain/diet";
 import { DomainError } from "@/domain/errors";
@@ -142,7 +142,7 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
         eq(restaurants.city, user.city),
         input.include_closed ? undefined : eq(restaurants.isOpen, true),
         onlyRestaurant ? eq(restaurants.id, onlyRestaurant.id) : undefined,
-        input.cuisine ? ilike(restaurants.cuisine, input.cuisine.replace(/[%_\\]/g, "")) : undefined,
+        input.cuisine ? like(restaurants.cuisine, input.cuisine.replace(/[%_\\]/g, "")) : undefined,
         input.veg_only ? eq(dishes.vegType, "veg") : undefined,
         maxPrice !== null ? lte(dishes.price, maxPrice) : undefined,
         input.min_rating !== undefined ? gte(restaurants.rating, input.min_rating) : undefined,

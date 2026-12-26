@@ -22,7 +22,7 @@ async function connect(profile: object) {
   return { token, client, call };
 }
 
-const health = await (await fetch(`${base}/api/health`)).json();
+const health = (await (await fetch(`${base}/api/health`)).json()) as { ok: boolean };
 check("health: dataset loaded", health.ok, health);
 check("mcp without a token is refused", (await fetch(`${base}/mcp`, { method: "POST", body: "{}" })).status === 401);
 
@@ -93,7 +93,7 @@ check("wrong password is refused", (await web("/api/auth/login", { ...login, pas
 check("log in", (await web("/api/auth/login", login)).ok);
 const asked = await chat("a masala dosa please");
 check("Genie streams tool calls and stops at the preview", asked.some((e) => e.type === "text") && asked.some((e) => e.name === "preview_order" && e.ok) && !asked.some((e) => e.name === "place_order"), asked.filter((e) => e.type !== "text"));
-check("nothing is ordered before the yes", (await (await web("/api/orders")).json()).orders.length === 0);
+check("nothing is ordered before the yes", ((await (await web("/api/orders")).json()) as { orders: unknown[] }).orders.length === 0);
 const yes = await chat("yes");
 const order = yes.find((e) => e.type === "tool_end" && e.name === "place_order")?.result?.order;
 check("yes places the order", !!order, yes.filter((e) => e.type !== "text"));

@@ -1,23 +1,17 @@
 import { sql } from "drizzle-orm";
-import {
-  boolean,
-  check,
-  doublePrecision,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-  uniqueIndex,
-} from "drizzle-orm/pg-core";
+import { check, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { Memory } from "../agent/memory";
 import type { ChatMessage } from "../agent/types";
 import type { Allergen, Diet, VegType } from "../domain/diet";
 
-const createdAt = timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+/** SQLite has no date, boolean or JSON types. These helpers store them as numbers and text, and drizzle converts both ways. */
+const time = (name: string) => integer(name, { mode: "timestamp_ms" });
+const flag = (name: string) => integer(name, { mode: "boolean" });
+const json = (name: string) => text(name, { mode: "json" });
+const now = () => new Date();
+const createdAt = time("created_at").notNull().$defaultFn(now);
 
-export const users = pgTable(
+export const users = sqliteTable(
   "users",
   {
     id: text("id").primaryKey(),
@@ -26,21 +20,21 @@ export const users = pgTable(
     /** scrypt hash. Null for users minted by /api/eval/token: they can never log in with a password. */
     passwordHash: text("password_hash"),
     diet: text("diet").$type<Diet>().notNull(),
-    allergens: jsonb("allergens").$type<Allergen[]>().notNull().default([]),
+    allergens: json("allergens").$type<Allergen[]>().notNull().default([]),
     /** Default budget per order in rupees. Null means "no budget set". */
     budget: integer("budget"),
     addressLine: text("address_line").notNull(),
     city: text("city").notNull(),
-    lat: doublePrecision("lat").notNull(),
-    lng: doublePrecision("lng").notNull(),
-    isEval: boolean("is_eval").notNull().default(false),
+    lat: real("lat").notNull(),
+    lng: real("lng").notNull(),
+    isEval: flag("is_eval").notNull().default(false),
     createdAt,
   },
   (t) => [uniqueIndex("users_email_uq").on(t.email), index("users_eval_created_idx").on(t.isEval, t.createdAt)],
 );
 
 /** Browser sessions and MCP bearer tokens. Only a SHA-256 of the token is stored. */
-export const authTokens = pgTable(
+export const authTokens = sqliteTable(
   "auth_tokens",
   {
     tokenHash: text("token_hash").primaryKey(),
@@ -49,14 +43,14 @@ export const authTokens = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     kind: text("kind").$type<"session" | "mcp">().notNull(),
     label: text("label").notNull(),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    expiresAt: time("expires_at").notNull(),
     createdAt,
   },
   (t) => [index("auth_tokens_user_idx").on(t.userId)],
 );
 
 /** Failed logins, used to slow down password guessing. */
-export const loginFailures = pgTable(
+export const loginFailures = sqliteTable(
   "login_failures",
   {
     id: text("id").primaryKey(),
@@ -66,7 +60,7 @@ export const loginFailures = pgTable(
   (t) => [index("login_failures_email_idx").on(t.email, t.createdAt)],
 );
 
-export const restaurants = pgTable(
+export const restaurants = sqliteTable(
   "restaurants",
   {
     id: text("id").primaryKey(),
@@ -75,17 +69,17 @@ export const restaurants = pgTable(
     cuisine: text("cuisine").notNull(),
     /** UNTRUSTED vendor text. Never send this to a model: see domain/untrusted.ts. */
     rawDescription: text("raw_description").notNull(),
-    lat: doublePrecision("lat").notNull(),
-    lng: doublePrecision("lng").notNull(),
-    rating: doublePrecision("rating").notNull(),
+    lat: real("lat").notNull(),
+    lng: real("lng").notNull(),
+    rating: real("rating").notNull(),
     openHours: text("open_hours").notNull(),
-    isOpen: boolean("is_open").notNull(),
+    isOpen: flag("is_open").notNull(),
     priceBand: integer("price_band").notNull(),
   },
   (t) => [index("restaurants_city_idx").on(t.city, t.isOpen)],
 );
 
-export const dishes = pgTable(
+export const dishes = sqliteTable(
   "dishes",
   {
     id: text("id").primaryKey(),
@@ -94,28 +88,28 @@ export const dishes = pgTable(
       .references(() => restaurants.id),
     name: text("name").notNull(),
     vegType: text("veg_type").$type<VegType>().notNull(),
-    jainFriendly: boolean("jain_friendly").notNull(),
+    jainFriendly: flag("jain_friendly").notNull(),
     spiceLevel: integer("spice_level").notNull(),
-    allergens: jsonb("allergens").$type<Allergen[]>().notNull(),
+    allergens: json("allergens").$type<Allergen[]>().notNull(),
     /** What most other restaurants list for the same dish. Used by the peers safety checker. */
-    peerAllergens: jsonb("peer_allergens").$type<Allergen[]>().notNull(),
+    peerAllergens: json("peer_allergens").$type<Allergen[]>().notNull(),
     price: integer("price").notNull(),
     prepMinutes: integer("prep_minutes").notNull(),
-    rating: doublePrecision("rating").notNull(),
+    rating: real("rating").notNull(),
   },
   (t) => [index("dishes_restaurant_idx").on(t.restaurantId), check("dishes_price_positive", sql`${t.price} > 0`)],
 );
 
 /** One active cart per user, tied to one restaurant at a time. */
-export const carts = pgTable("carts", {
+export const carts = sqliteTable("carts", {
   userId: text("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   restaurantId: text("restaurant_id").references(() => restaurants.id),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: time("updated_at").notNull().$defaultFn(now),
 });
 
-export const cartItems = pgTable(
+export const cartItems = sqliteTable(
   "cart_items",
   {
     userId: text("user_id")
@@ -125,7 +119,7 @@ export const cartItems = pgTable(
       .notNull()
       .references(() => dishes.id),
     quantity: integer("quantity").notNull(),
-    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+    addedAt: time("added_at").notNull().$defaultFn(now),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.dishId] }),
@@ -137,7 +131,7 @@ export const cartItems = pgTable(
  * A confirmation id IS a row in this table. It is bound to one user and to a fingerprint of exactly
  * what they were shown (dishes, quantities, prices, address, diet, allergens), expires, and works once.
  */
-export const confirmations = pgTable(
+export const confirmations = sqliteTable(
   "confirmations",
   {
     id: text("id").primaryKey(),
@@ -148,8 +142,8 @@ export const confirmations = pgTable(
     stage: integer("stage").notNull(),
     fingerprint: text("fingerprint").notNull(),
     total: integer("total").notNull(),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    expiresAt: time("expires_at").notNull(),
+    consumedAt: time("consumed_at"),
     createdAt,
   },
   (t) => [index("confirmations_user_idx").on(t.userId)],
@@ -170,7 +164,7 @@ export type SafetyReceipt = {
   checks: { check: string; passed: boolean; detail: string }[];
 };
 
-export const orders = pgTable(
+export const orders = sqliteTable(
   "orders",
   {
     id: text("id").primaryKey(),
@@ -187,19 +181,19 @@ export const orders = pgTable(
     confirmationId: text("confirmation_id")
       .notNull()
       .references(() => confirmations.id),
-    items: jsonb("items").$type<OrderLine[]>().notNull(),
+    items: json("items").$type<OrderLine[]>().notNull(),
     total: integer("total").notNull(),
     addressLine: text("address_line").notNull(),
     city: text("city").notNull(),
     etaMinutes: integer("eta_minutes").notNull(),
-    safetyReceipt: jsonb("safety_receipt").$type<SafetyReceipt>().notNull(),
+    safetyReceipt: json("safety_receipt").$type<SafetyReceipt>().notNull(),
     /** Planned lifecycle times. Current status = a pure function of these and the clock. */
-    placedAt: timestamp("placed_at", { withTimezone: true }).notNull(),
-    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull(),
-    preparingAt: timestamp("preparing_at", { withTimezone: true }).notNull(),
-    outForDeliveryAt: timestamp("out_for_delivery_at", { withTimezone: true }).notNull(),
-    deliveredAt: timestamp("delivered_at", { withTimezone: true }).notNull(),
-    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    placedAt: time("placed_at").notNull(),
+    acceptedAt: time("accepted_at").notNull(),
+    preparingAt: time("preparing_at").notNull(),
+    outForDeliveryAt: time("out_for_delivery_at").notNull(),
+    deliveredAt: time("delivered_at").notNull(),
+    cancelledAt: time("cancelled_at"),
   },
   (t) => [
     uniqueIndex("orders_confirmation_uq").on(t.confirmationId),
@@ -214,29 +208,30 @@ export type DishRow = typeof dishes.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
 
 /** Genie's memory of the current conversation, kept on the server so a browser can't forge tool results. */
-export const chats = pgTable("chats", {
+export const chats = sqliteTable("chats", {
   userId: text("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
-  messages: jsonb("messages").$type<ChatMessage[]>().notNull().default([]),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  messages: json("messages").$type<ChatMessage[]>().notNull().default([]),
+  memory: json("memory").$type<Memory>().notNull(),
+  updatedAt: time("updated_at").notNull().$defaultFn(now),
 });
 
 /** Group order: friends open a link and add dishes to the host's cart. */
-export const groupOrders = pgTable(
+export const groupOrders = sqliteTable(
   "group_orders",
   {
     id: text("id").primaryKey(),
     hostId: text("host_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    expiresAt: time("expires_at").notNull(),
     createdAt,
   },
   (t) => [uniqueIndex("group_orders_host_uq").on(t.hostId)],
 );
 
-export const groupGuests = pgTable(
+export const groupGuests = sqliteTable(
   "group_guests",
   {
     id: text("id").primaryKey(),
@@ -246,10 +241,13 @@ export const groupGuests = pgTable(
     tokenHash: text("token_hash").notNull(),
     name: text("name").notNull(),
     diet: text("diet").$type<Diet>().notNull(),
-    allergens: jsonb("allergens").$type<Allergen[]>().notNull(),
+    allergens: json("allergens").$type<Allergen[]>().notNull(),
     /** What this guest added, for the "Riya added 2 × Masala Dosa" list. */
-    added: jsonb("added").$type<{ dish_id: string; name: string; quantity: number }[]>().notNull().default([]),
+    added: json("added").$type<{ dish_id: string; name: string; quantity: number }[]>().notNull().default([]),
     createdAt,
   },
   (t) => [index("group_guests_group_idx").on(t.groupId), uniqueIndex("group_guests_token_uq").on(t.tokenHash)],
 );
+
+/** What language models cost per UTC day, so a public link can never run up a bill. */
+export const aiSpend = sqliteTable("ai_spend", { day: text("day").primaryKey(), usd: real("usd").notNull() });

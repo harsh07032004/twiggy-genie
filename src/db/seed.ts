@@ -5,7 +5,7 @@ import restaurantsJson from "../../data/restaurants.json";
 import { ALLERGENS, VEG_TYPES } from "../domain/diet";
 import { peerAllergensOf } from "../domain/safety";
 import { assertSafeName } from "../domain/untrusted";
-import type { Db } from "./client";
+import type { Store } from "./client";
 import { dishes, restaurants } from "./schema";
 
 const restaurantSchema = z.object({
@@ -35,8 +35,12 @@ const dishSchema = z.object({
   rating: z.number().min(0).max(5),
 });
 
+/** A Durable Object accepts at most 100 values per statement, and a row has 11 of them. */
+const ROWS_PER_INSERT = 9;
+const inBatches = <T>(rows: T[]): T[][] => Array.from({ length: Math.ceil(rows.length / ROWS_PER_INSERT) }, (_, i) => rows.slice(i * ROWS_PER_INSERT, (i + 1) * ROWS_PER_INSERT));
+
 /** Loads the dataset once. Bad rows fail loudly here instead of reaching a customer. */
-export async function seedCatalogue(db: Db): Promise<{ seeded: boolean }> {
+export async function seedCatalogue({ db, transaction }: Store): Promise<{ seeded: boolean }> {
   const [existing] = await db.select({ n: count() }).from(dishes);
   if (existing && existing.n > 0) return { seeded: false };
 
@@ -45,21 +49,21 @@ export async function seedCatalogue(db: Db): Promise<{ seeded: boolean }> {
 
   const peers = peerAllergensOf(dishRows.map((d) => ({ id: d.id, restaurantId: d.restaurant_id, name: d.name, allergens: d.allergens })));
 
-  await db.transaction(async (tx) => {
-    await tx
+  await transaction(async () => {
+    for (const rows of inBatches(restaurantRows)) await db
       .insert(restaurants)
       .values(
-        restaurantRows.map((r) => ({
+        rows.map((r) => ({
           id: r.id, name: r.name, city: r.city, cuisine: r.cuisine, rawDescription: r.description,
           lat: r.lat, lng: r.lng, rating: r.rating, openHours: r.open_hours, isOpen: r.is_open, priceBand: r.price_band,
         })),
       )
       .onConflictDoNothing();
-    for (let i = 0; i < dishRows.length; i += 500) {
-      await tx
+    for (const rows of inBatches(dishRows)) {
+      await db
         .insert(dishes)
         .values(
-          dishRows.slice(i, i + 500).map((d) => ({
+          rows.map((d) => ({
             id: d.id, restaurantId: d.restaurant_id, name: d.name, vegType: d.veg_type, jainFriendly: d.jain_friendly,
             spiceLevel: d.spice_level, allergens: d.allergens, peerAllergens: peers.get(d.id)!, price: d.price, prepMinutes: d.prep_minutes, rating: d.rating,
           })),

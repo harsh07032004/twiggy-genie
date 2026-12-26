@@ -25,12 +25,14 @@ const FILLER = new Set(
   ("a an the i im am is are me my we us our you please pls want need get give order buy find show some something anything any food dish dishes meal " +
     "lunch dinner tonight today now for to of with and or in on at from that which this it can could would like have eat hungry nice good best tasty " +
     "yummy great place restaurant restaurants near nearby around arrive arrives arriving deliver delivered delivery within under below rupee rupees rs inr " +
-    "one two three person people office allergic allergy free khana kuch chahiye mujhe hai ka ki ke bhai yaar order karo do de mangwao whatever they recommend").split(" "),
+    "one two three person people office allergic allergy free khana kuch chahiye mujhe hai ka ki ke bhai yaar order karo do de mangwao whatever they recommend " +
+    "khani khane khao khilao mann kar kardo bhejo bhej bring add also too another there each every everyone us be but none these those not then else " +
+    "actually plate portion ek wala wali koi thoda sa abhi aaj mil jayega kya batao").split(" "),
 );
 
-const PRICE = /(?:under|below|less than|upto|up to|within|max(?:imum)?|budget(?: of)?|cheaper than)\s*(?:₹|rs\.?|inr)?\s*(\d{2,5})(?!\s*(?:min|m\b|km))|(?:₹|rs\.?)\s*(\d{2,5})\s*(?:ke andar|se kam|or less|max)?|(\d{2,5})\s*(?:rupees?|rs|bucks|₹|ke andar|se kam)/i;
+const PRICE = /(?:under|below|less than|upto|up to|within|max(?:imum)?|budget(?: of)?|cheaper than)\s*(?:₹|rs\.?|inr)?\s*(\d{2,5})(?!\s*(?:min|m\b|km))|(?:₹|rs\.?)\s*(\d{2,5})\s*(?:ke andar|se kam|or less|max)?|(\d{2,5})\s*(?:rupees?|rs|bucks|₹|ke andar|se kam|tak|or less)/i;
 const MINUTES = /(?:in|within|under|less than|below)?\s*(\d{1,3})\s*(?:-|\s)?(?:minutes?|mins?|min\b)/i;
-const AVOID = /\b(?:no|without|bina|avoid|allergic to|allergy to|exclude)\s+((?:tree[ _-]?)?[a-z]+)|\b((?:tree[ _-]?)?[a-z]+)[ -]free\b/gi;
+const AVOID = /\b(?:no|without|bina|avoid|allergic to|allergy to|exclude|can'?t (?:have|eat)|cannot (?:have|eat)|don'?t eat)\s+((?:tree[ _-]?)?[a-z]+)|\b((?:tree[ _-]?)?[a-z]+)[ -]free\b/gi;
 
 export function singular(word: string): string {
   if (word.length <= 3 || word.endsWith("ss")) return word;
@@ -39,7 +41,7 @@ export function singular(word: string): string {
 }
 
 export function parseQuery(text: string): ParsedQuery {
-  let rest = ` ${text.toLowerCase().normalize("NFKC")} `;
+  let rest = ` ${withDigits(text.toLowerCase().normalize("NFKC"))} `;
 
   const avoid = new Set<Allergen>();
   rest = rest.replace(AVOID, (whole, a?: string, b?: string) => {
@@ -70,4 +72,38 @@ export function parseQuery(text: string): ParsedQuery {
     maxEta: minutes ? Number(minutes[1]) : null,
     avoid: [...avoid],
   };
+}
+
+const UNITS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, dozen: 12, couple: 2,
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+  ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, saat: 7, aath: 8, nau: 9, das: 10, bees: 20, tees: 30, pachas: 50,
+  dedh: 1.5, dhai: 2.5, dhaai: 2.5,
+};
+const HUNDRED: Record<string, number> = { hundred: 100, sau: 100, thousand: 1000, hazaar: 1000, hazar: 1000 };
+
+/** "teen sau" → "300", "two hundred" → "200". Single words such as "do" (two, or just "do it") are left alone. */
+function withDigits(text: string): string {
+  return text.replace(/\b([a-z]+) (hundred|sau|thousand|hazaa?r)\b/g, (whole, n: string, unit: string) => (UNITS[n] ? String(UNITS[n] * HUNDRED[unit]!) : whole));
+}
+
+/** Every number in a message, also in words: "teen sau" and "three hundred" are 300, "one fifty" is 150. */
+export function numbersIn(text: string): number[] {
+  const words = text.toLowerCase().replace(/(\d),(?=\d)/g, "$1").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const found: number[] = [];
+  words.forEach((word, i) => {
+    const digits = /^(\d+)/.exec(word)?.[1];
+    const value = digits ? Number(digits) : UNITS[word];
+    if (value === undefined) return;
+    found.push(value);
+    const [next, after] = [words[i + 1] ?? "", words[i + 2] ?? ""];
+    if (HUNDRED[next]) {
+      found.push(value * HUNDRED[next]);
+      const rest = UNITS[after === "and" ? (words[i + 3] ?? "") : after];
+      if (rest) found.push(value * HUNDRED[next] + rest);
+    } else if (value < 10 && (UNITS[next] ?? 0) >= 10) {
+      found.push(value * 100 + UNITS[next]!);
+    }
+  });
+  return [...new Set(found)].filter(Number.isInteger);
 }
