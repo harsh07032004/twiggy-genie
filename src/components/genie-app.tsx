@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/types";
+import type { Allergen } from "@/domain/diet";
 import { api, type Cart, type Group, type Order, type Preview, type Profile, rupees, type SearchResult, streamChat } from "./api";
 import { Logo } from "./bits";
 import { type Message, MessageView, dishesIn } from "./chat";
@@ -8,7 +9,7 @@ import { CartTicket, OrderTicket } from "./ticket";
 import { useVoice } from "./use-voice";
 
 type Genie = Extract<Message, { role: "genie" }>;
-export type Initial = { profile: Profile; cart: Cart; messages: { role: "user" | "assistant"; content: string }[]; order: Order | null; group: Group };
+export type Initial = { profile: Profile; cart: Cart; avoid: Allergen[]; messages: { role: "user" | "assistant"; content: string }[]; order: Order | null; group: Group };
 
 const UPDATES: Record<string, (o: Order) => string> = {
   ACCEPTED: (o) => `${o.restaurant.name} accepted your order.`,
@@ -20,6 +21,7 @@ const UPDATES: Record<string, (o: Order) => string> = {
 export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () => Promise<void> }) {
   const [profile, setProfile] = useState(initial.profile);
   const [cart, setCart] = useState(initial.cart);
+  const [avoid, setAvoid] = useState(initial.avoid);
   const [order, setOrder] = useState(initial.order);
   const [group, setGroup] = useState(initial.group);
   const [messages, setMessages] = useState<Message[]>(() =>
@@ -78,6 +80,7 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
         if (e.name === "place_order" && (e.result as { order: Order | null }).order) setOrder((e.result as { order: Order }).order);
         if (e.name === "cancel_order" || e.name === "track_order") setOrder(e.result as Order);
       } else if (e.type === "done") {
+        setAvoid(e.avoid);
         patch((m) => ({ ...m, working: false, corrected: e.corrected, meta: `${e.spoken_by === "code" ? "Reply written by code from the shop's data" : `Reply worded by ${e.spoken_by} and checked by code`}. ${e.tool_calls} tool calls, ${(e.ms / 1000).toFixed(1)} s, ${(e.usage.input + e.usage.output).toLocaleString("en-IN")} tokens, $${e.usage.usd.toFixed(5)}.` }));
       } else {
         setError(e.message);
@@ -152,6 +155,8 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
   async function newChat() {
     await api("/api/chat", { method: "DELETE" }).catch(() => {});
     setMessages([]);
+    setAvoid([]);
+    void refreshCart();
   }
   async function logout() {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -165,7 +170,8 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
   const active = order && (cart.items.length === 0 || orderId) ? order : null;
   const showCart = cart.items.length > 0 || !active;
   // In a group order every guest's allergies apply to the whole ticket (the server enforces it).
-  const everyonesAllergens = [...new Set([...profile.allergens, ...(group?.guests ?? []).flatMap((g) => g.allergens)])];
+  const mine = [...new Set([...profile.allergens, ...avoid])];
+  const everyonesAllergens = [...new Set([...mine, ...(group?.guests ?? []).flatMap((g) => g.allergens)])];
   const itemCount = cart.items.reduce((n, i) => n + i.quantity, 0);
   const lastGenie = messages.findLast((m) => m.role !== "update")?.id;
 
@@ -175,7 +181,7 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
         <Logo />
         <button type="button" className="who" onClick={() => setDialog("profile")}>
           {profile.diet === "nonveg" ? "Eats everything" : profile.diet}
-          {profile.allergens.length > 0 && `, no ${profile.allergens.map((a) => a.replace("_", " ")).join(", no ")}`}, {profile.city}
+          {mine.length > 0 && `, no ${mine.map((a) => a.replace("_", " ")).join(", no ")}`}, {profile.city}
         </button>
         <nav>
           <button type="button" className="plain" onClick={() => setDialog("group")}>{group ? `Group (${group.guests.length})` : "Order with friends"}</button>

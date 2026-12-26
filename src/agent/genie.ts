@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
-import { ALLERGENS } from "@/domain/diet";
+import { type Allergen, ALLERGENS } from "@/domain/diet";
 import { buildMcpServer } from "@/mcp/server";
 import { type CartView, cartView, loadCart } from "@/services/cart";
 import { type Ctx, loadUser } from "@/services/context";
@@ -157,7 +157,7 @@ export async function runTurn(
 
     messages.push({ role: "assistant", content: move.say });
     await saveChat(ctx, userId, messages, memory);
-    emit({ type: "done", spoken_by: spokenBy, tool_calls: turn.results.length, usage, ms: Date.now() - started, corrected });
+    emit({ type: "done", avoid, spoken_by: spokenBy, tool_calls: turn.results.length, usage, ms: Date.now() - started, corrected });
     return { reply: move.say, messages, memory, usage };
   } finally {
     await client.close();
@@ -220,10 +220,11 @@ function withoutSchemaTag(schema: Record<string, unknown>): Record<string, unkno
 }
 
 /** What the web app needs to redraw a conversation after a reload. */
-export async function chatView(ctx: Ctx, userId: string): Promise<{ cart: CartView; messages: { role: "user" | "assistant"; content: string }[] }> {
-  const [{ messages }, cart] = await Promise.all([loadChat(ctx, userId), loadCart(ctx, userId)]);
+export async function chatView(ctx: Ctx, userId: string): Promise<{ cart: CartView; avoid: Allergen[]; messages: { role: "user" | "assistant"; content: string }[] }> {
+  const [{ messages, memory }, cart] = await Promise.all([loadChat(ctx, userId), loadCart(ctx, userId)]);
   return {
     cart: cartView(cart),
+    avoid: memory.avoid,
     messages: messages.flatMap((m): { role: "user" | "assistant"; content: string }[] => (m.role === "user" || (m.role === "assistant" && m.content && !m.tool_calls) ? [{ role: m.role, content: m.content }] : [])),
   };
 }

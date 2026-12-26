@@ -38,6 +38,8 @@ export function tally(votes: readonly { value: string; accuracy: number }[], pos
   return weights.map(({ value, weight }) => ({ value, confidence: weight / total })).sort((a, b) => b.confidence - a.confidence);
 }
 
+const HARM = /\b(?:hospital|ambulance|epipen|anaphyla\w*|swell\w*|swollen|hives|rash(?:es)?|itch\w*|khujli|vomit\w*|ulti|sick|bimaa?r|throat|breathe|die|dying|reactions?|allerg\w*|intoleran\w*|doctor|takleef|digest|hazam)\b|एलर्जी|बीमार/i;
+
 const LIMITS: readonly string[] = ["max_price", "max_minutes"];
 
 export type Merged = {
@@ -85,7 +87,10 @@ export function merge(ballots: readonly Ballot[], scene: Scene, weights: Weights
   merged.avoid = ALLERGENS.filter((a) => heard.includes(a));
   const models = ballots.filter((b) => b.reader !== "rules");
   const hearing = (a: Allergen) => models.filter((b) => b.reading.avoid.includes(a)).length;
-  const doubt = named.filter((a) => hearing(a) === 1 && models.length > 1 && !ballots.some((b) => b.reader === "rules" && b.reading.avoid.includes(a)));
+  // THE TRIPWIRE: a food and a word for harm in one message, and nobody heard an allergy. Asking costs a second.
+  const overheard = HARM.test(scene.text) ? named.filter((a) => !merged.avoid.includes(a)) : [];
+  merged.avoid = ALLERGENS.filter((a) => merged.avoid.includes(a) || overheard.includes(a));
+  const doubt = named.filter((a) => overheard.includes(a) || ( hearing(a) === 1 && models.length > 1 && !ballots.some((b) => b.reader === "rules" && b.reading.avoid.includes(a))));
   if (ballots.some((b) => b.reading.avoid.length)) {
     fields.push({ field: "avoid", value: heard.join(" + "), confidence: 1, votes: ballots.map((b) => ({ reader: b.reader, value: keyOf(b.reading, "avoid") })) });
   }

@@ -44,14 +44,21 @@ export function parseQuery(text: string): ParsedQuery {
   let rest = ` ${withDigits(text.toLowerCase().normalize("NFKC"))} `;
 
   const avoid = new Set<Allergen>();
-  rest = rest.replace(AVOID, (whole, a?: string, b?: string) => {
+  const note = (word: string): boolean => {
     try {
-      parseAllergens([(a ?? b)!]).forEach((x) => avoid.add(x));
-      return " ";
+      const found = parseAllergens([word]);
+      found.forEach((x) => avoid.add(x));
+      return found.length > 0;
     } catch {
-      return whole;
+      return false;
     }
-  });
+  };
+  rest = rest.replace(AVOID, (whole, a?: string, b?: string) => (note((a ?? b)!) ? (/allerg|intoleran/.test(whole) ? " allergic " : " without ") : whole));
+  // "Allergic to dairy, gluten and soy" is one list. After "no peanuts" only "or" goes on: in "no peanuts and egg curry" the egg is wanted.
+  for (const list of [/ allergic \s*(?:,|&|and|or|aur|ya)\s*(?:to\s+)?((?:tree[ _-]?)?[a-z]+)/, / without \s*(?:or|nor|ya|,\s*no|and no)\s+((?:tree[ _-]?)?[a-z]+)/]) {
+    for (let m = list.exec(rest); m && note(m[1]!); m = list.exec(rest)) rest = rest.replace(m[0], m[0].startsWith(" allergic") ? " allergic " : " without ");
+  }
+  rest = rest.replaceAll(" allergic ", " ").replaceAll(" without ", " ");
 
   const minutes = MINUTES.exec(rest);
   if (minutes) rest = rest.replace(minutes[0], " ");

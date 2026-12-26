@@ -262,6 +262,11 @@ describe("several dishes and mixed tickets", () => {
   });
 });
 
+it("takes a yes in everyday Hinglish, and nothing less than a yes", () => {
+  for (const yes of ["haan bhej do", "haan kardo", "ok bhai mangwa do", "yes that's right", "ji haan"]) expect(isYes(yes), yes).toBe(true);
+  for (const no of ["bhej", "haan but no onions", "one more", "ok make it two", "right", "bhai"]) expect(isYes(no), no).toBe(false);
+});
+
 describe("allergies said in the chat", () => {
   it("are enforced from then on, by the shop itself", async () => {
     const u = await shop.user({ diet: "veg" });
@@ -294,6 +299,11 @@ describe("an allergy the readers disagree about", () => {
     await say(no, text, split);
     expect((await say(no, "no")).reply).toMatch(/Gulab Jamun.*Shall I place it/);
     expect((await loadChat(shop.ctx, no)).memory.avoid).toEqual([]);
+  });
+  it("asks about a food next to a word for harm, even when every reader missed it", async () => {
+    const deaf: Brain = { readers: [reader("a", { act: "chat" }), reader("b", { act: "find", dishes: [{ name: "milk", quantity: 1 }] })], talker: null };
+    const { reply } = await say(await shop.user(), "one glass of milk and i am in the hospital", deaf);
+    expect(reply).toMatch(/are you allergic to dairy/);
   });
   it("hears 'stay off milk products' without any model, and 'nuts' as both kinds", () => {
     expect(rulesReading(scene("my doctor told me to stay off milk products")).reading.avoid).toEqual(["dairy"]);

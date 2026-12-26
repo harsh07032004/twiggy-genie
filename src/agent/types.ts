@@ -1,3 +1,4 @@
+import type { Allergen } from "@/domain/diet";
 import type { Reading, Scene } from "./reading";
 import type { Panel } from "./vote";
 
@@ -63,5 +64,5 @@ export type GenieEvent =
   | { type: "tool_end"; id: string; name: string; ok: boolean; summary: string; result: unknown; ms: number }
   /** Answers the user can tap. */
   | { type: "choices"; choices: { label: string; say: string }[] }
-  | { type: "done"; spoken_by: string; tool_calls: number; usage: Usage; ms: number; corrected: boolean }
+  | { type: "done"; avoid: Allergen[]; spoken_by: string; tool_calls: number; usage: Usage; ms: number; corrected: boolean }
   | { type: "error"; message: string };

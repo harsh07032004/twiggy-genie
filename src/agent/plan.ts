@@ -73,7 +73,7 @@ export function askWhichMeaning(rivals: readonly Reading[], scene: Scene): Say {
 
 /** Readers disagree about an allergy. It is kept away from now on, and only the user can lift that. */
 export function askAboutAllergy(doubt: readonly Allergen[], reading: Reading): Say {
-  const what = words(doubt);
+  const what = doubt.map((a) => ({ peanut: "peanuts", tree_nut: "tree nuts such as cashew", egg: "eggs" })[a as string] ?? a).join(" and ");
   return {
     say: `Quick check, because it matters: are you allergic to ${what}, or do you avoid it? I'll keep it away until you tell me.`,
     meanings: [

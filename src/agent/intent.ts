@@ -2,10 +2,10 @@
  * Small deterministic readers of the user's message. They decide things that must not depend on a
  * model's mood: whether "yes" really was a yes, and whether there is enough to act on at all.
  */
-const YES_WORDS = new Set("yes yeah yep yup haan han haanji sure ok okay confirm confirmed perfect proceed sahi theek thik place order go ahead do kar karo हाँ हां जी ठीक सही कर दो".split(" "));
+const YES_WORDS = new Set("yes yeah yep yup haan han haanji sure ok okay confirm confirmed perfect proceed sahi theek thik place order go ahead do kar karo kardo krdo haa हाँ हां जी ठीक सही कर दो".split(" "));
 /** Fine next to a yes, but not a yes on their own. */
-const POLITE_WORDS = new Set("ji please thanks thank you and it the my i this that hai bhai good sounds looks great now again twice total amount for all bhai mangwa mangwado send one".split(" "));
-const STRONG_YES = /\b(yes|yeah|yep|yup|haan|han|haanji|sure|ok|okay|confirm|confirmed|perfect|proceed|sahi hai|th(?:ee|i)k hai|kar ?do|go ahead|do it|place (?:it|the|my)|order it|sounds good|looks good)\b|हाँ|हां|ठीक है|कर दो/i;
+const POLITE_WORDS = new Set("ji please thanks thank you and it the my i this that hai bhai good sounds looks great now again twice total amount for all bhai mangwa mangwado mangwao mangao bhej bhejo bhejdo bhejna de dedo lao send one right correct so much s".split(" "));
+const STRONG_YES = /\b(yes|yeah|yep|yup|haan?|han|haanji|haa|sure|ok|okay|confirm|confirmed|perfect|proceed|sahi hai|th(?:ee|i)k hai|ka?r ?do|go ahead|do it|place (?:it|the|my)|order it|sounds good|looks good)\b|हाँ|हां|ठीक है|कर दो/i;
 
 /** True only for a plain yes. "Yes but make it two" is a change, not a confirmation. */
 export function isYes(text: string): boolean {

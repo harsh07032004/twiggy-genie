@@ -162,3 +162,11 @@ describe("ETA and lifecycle", () => {
     ]);
   });
 });
+
+it("hears a whole list of allergies, but not the dish that follows", () => {
+  expect(parseQuery("I'm allergic to dairy, gluten and soy").avoid).toEqual(["dairy", "gluten", "soy"]);
+  expect(parseQuery("allergic to tree nuts and eggs, get me a dosa")).toMatchObject({ avoid: ["tree_nut", "egg"], terms: ["dosa"] });
+  expect(parseQuery("no peanuts or soy").avoid).toEqual(["peanut", "soy"]);
+  expect(parseQuery("no peanuts and egg curry")).toMatchObject({ avoid: ["peanut"], terms: ["egg", "curry"] });
+  expect(parseQuery("a wrap without onions")).toMatchObject({ avoid: [], terms: expect.arrayContaining(["wrap"]) });
+});
