@@ -1,18 +1,19 @@
 {
- "ran_at": "2026-12-25T15:19:19.189Z",
+ "ran_at": "2026-12-26T06:42:22.843Z",
  "summary": {
-  "model": "rules",
+  "brain": "rules",
   "tasks": 40,
   "passed": 40,
   "violations": 0,
-  "tool_calls_per_task": 4.1,
+  "tool_calls_per_task": 3.975,
   "turns_per_task": 2.55,
-  "reply_seconds_p50": 0.229,
-  "reply_seconds_p95": 0.4,
+  "turns": 102,
+  "turns_that_asked_a_model": 0,
+  "reply_seconds_p50": 0.018,
+  "reply_seconds_p95": 0.062,
   "tokens_per_task": 0,
   "usd_per_task": 0,
-  "refused_tool_calls": 0,
-  "answered_by_fallback": 0
+  "refused_tool_calls": 0
  },
  "tasks": [
   {
@@ -109,7 +110,7 @@
      "genie": "Happy to help! What are you in the mood for: something spicy, something light, or a particular dish? A budget helps too."
     },
     {
-     "user": "something spicy under 300",
+     "user": "the first one",
      "tools": [
       "search_restaurants",
       "add_to_cart",
@@ -312,14 +313,13 @@
     {
      "user": "make it two",
      "tools": [
-      "view_cart"
+      "search_restaurants"
      ],
-     "genie": "Your cart is empty, so I'm not sure what to change. What would you like to eat?"
+     "genie": "I couldn't find exactly that. Here is what would work:\n1. Pav Bhaji (Special) from Green Cafe 77, ₹114, about 30 min\n2. Dabeli (Special) from Green Cafe 77, ₹143, about 30 min\n3. Pani Puri (Special) from Green Cafe 77, ₹143, about 30 min\n4. Pani Puri (Special) from Green Cafe 77, ₹114, about 30 min\nWhich one would you like?"
     },
     {
-     "user": "something spicy under 300",
+     "user": "the first one",
      "tools": [
-      "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],
@@ -512,25 +512,24 @@
     {
      "user": "make it two",
      "tools": [
-      "view_cart"
+      "search_restaurants"
      ],
-     "genie": "Your cart is empty, so I'm not sure what to change. What would you like to eat?"
+     "genie": "I couldn't find exactly that. Here is what would work:\n1. Idli Sambar from Tiffin Junction 90, ₹272, about 21 min\n2. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\n3. Medu Vada (Special) from Tiffin Junction 90, ₹341, about 23 min\n4. Masala Dosa from Tiffin Junction 90, ₹409, about 26 min\nWhich one would you like?"
     },
     {
-     "user": "something spicy under 300",
+     "user": "the first one",
      "tools": [
-      "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Urban Point 120: 1 × Schezwan Fried Rice (Combo) (₹184). Total ₹184, arriving in about 28 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "yes",
      "tools": [
       "place_order"
      ],
-     "genie": "Order placed with Urban Point 120. Total ₹184, arriving in about 28 minutes. You can follow it here or ask me where it is."
+     "genie": "Order placed with Tiffin Junction 90. Total ₹272, arriving in about 21 minutes. You can follow it here or ask me where it is."
     }
    ]
   },
@@ -712,25 +711,24 @@
     {
      "user": "make it two",
      "tools": [
-      "view_cart"
+      "search_restaurants"
      ],
-     "genie": "Your cart is empty, so I'm not sure what to change. What would you like to eat?"
+     "genie": "I couldn't find exactly that. Here is what would work:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n3. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n4. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\nWhich one would you like?"
     },
     {
-     "user": "something spicy under 300",
+     "user": "the first one",
      "tools": [
-      "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Sweet Corner 85: 1 × Mysore Masala Dosa (Regular) (₹272). Total ₹272, arriving in about 20 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "yes",
      "tools": [
       "place_order"
      ],
-     "genie": "Order placed with Sweet Corner 85. Total ₹272, arriving in about 20 minutes. You can follow it here or ask me where it is."
+     "genie": "Order placed with Urban Junction 109. Total ₹92, arriving in about 21 minutes. You can follow it here or ask me where it is."
     }
    ]
   },
@@ -912,14 +910,13 @@
     {
      "user": "make it two",
      "tools": [
-      "view_cart"
+      "search_restaurants"
      ],
-     "genie": "Your cart is empty, so I'm not sure what to change. What would you like to eat?"
+     "genie": "I couldn't find exactly that. Here is what would work:\n1. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n2. Vada Pav (Regular) from Spice Point 50, ₹170, about 24 min\n3. Vada Pav (Regular) from Spice Point 50, ₹136, about 22 min\n4. Pani Puri from Spice Point 50, ₹136, about 32 min\nWhich one would you like?"
     },
     {
-     "user": "something spicy under 300",
+     "user": "the first one",
      "tools": [
-      "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],
@@ -1097,14 +1094,13 @@
     {
      "user": "make it two",
      "tools": [
-      "view_cart"
+      "search_restaurants"
      ],
-     "genie": "Your cart is empty, so I'm not sure what to change. What would you like to eat?"
+     "genie": "I couldn't find exactly that. Here is what would work:\n1. Dabeli (Regular) from Dragon Kitchen 69, ₹114, about 17 min\n2. Pav Bhaji from Dragon Kitchen 69, ₹114, about 15 min\n3. Pani Puri (Special) from Dragon Kitchen 69, ₹114, about 20 min\n4. Pani Puri from Dragon Kitchen 69, ₹143, about 20 min\nWhich one would you like?"
     },
     {
-     "user": "something spicy under 300",
+     "user": "the first one",
      "tools": [
-      "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],

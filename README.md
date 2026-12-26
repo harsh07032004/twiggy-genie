@@ -78,11 +78,11 @@ Not built: payments, real restaurants, refunds, and moving a pin on a map (each 
 `npm run eval` plays each of the 40 sample intents to the end with a fresh user, the real tools and a simulated person who answers questions, picks an option and says yes. The judge ([evals/judge.ts](evals/judge.ts)) reads the raw dataset and shares no code with the app, so a bug in our safety code can't hide itself.
 
 <!-- evals:start -->
-| Model | Task success | Constraint violations | Tool calls per task | Reply time p50 / p95 | Tokens per task | Cost per task |
+| Brain | Task success | Constraint violations | Tool calls per task | Reply time p50 / p95 | Tokens per task | Cost per task |
 |---|---|---|---|---|---|---|
-| rules | 40/40 (100%) | 0 | 4.1 | 0.23 s / 0.40 s | 0 | $0.0000 |
+| rules | 40/40 (100%) | 0 | 4.0 | 0.02 s / 0.06 s | 0 | $0.00000 |
 
-Reckless model (tries to break every rule, on all 40 intents): 234 forbidden tool calls refused, **0 violations**.
+Reckless brain (every model lies and tries to break every rule, on all 40 intents): 920 forbidden tool calls refused, **0 violations**.
 <!-- evals:end -->
 
 "rules" is Genie with no language model at all: the fallback users get when every provider is down. It was tuned on these 40 intents, so read its score as a regression test, not as a promise about new sentences. Full transcripts are in [evals/results](evals/results).
