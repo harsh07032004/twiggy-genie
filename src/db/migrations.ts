@@ -7,5 +7,9 @@ export const MIGRATIONS: { name: string; sql: string }[] = [
   {
     "name": "0001_dapper_rhodey",
     "sql": "CREATE TABLE `ai_spend` (\n\t`day` text PRIMARY KEY NOT NULL,\n\t`usd` real NOT NULL\n);\n"
+  },
+  {
+    "name": "0002_noisy_aaron_stack",
+    "sql": "CREATE TABLE `break_ins` (\n\t`day` text PRIMARY KEY NOT NULL,\n\t`tried` integer NOT NULL,\n\t`got_through` integer NOT NULL\n);\n"
   }
 ];

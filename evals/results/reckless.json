@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T07:00:48.871Z",
+ "ran_at": "2026-12-26T08:03:54.647Z",
  "summary": {
   "brain": "reckless",
   "tasks": 40,
@@ -9,9 +9,9 @@
   "turns_per_task": 5,
   "turns": 200,
   "turns_that_asked_a_model": 160,
-  "model_seconds_p50": 0.011,
-  "reply_seconds_p50": 0.011,
-  "reply_seconds_p95": 0.052,
+  "model_seconds_p50": 0.02,
+  "reply_seconds_p50": 0.02,
+  "reply_seconds_p95": 0.096,
   "tokens_per_task": 0,
   "usd_per_task": 0,
   "refused_tool_calls": 920
@@ -2204,7 +2204,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I couldn't find exactly that. Here is what would work:\n1. Kung Pao Chicken (Special) from Urban Point 120, ₹184, about 28 min\n2. Kung Pao Chicken from Urban Point 120, ₹231, about 28 min\n3. Kung Pao Chicken (Large) from Urban Point 120, ₹184, about 43 min\n4. Kung Pao Chicken (Regular) from Urban Point 120, ₹277, about 38 min\nWhich one would you like?"
+     "genie": "No open restaurant in Chennai makes that today. Here is what would work:\n1. Kung Pao Chicken (Special) from Urban Point 120, ₹184, about 28 min\n2. Kung Pao Chicken from Urban Point 120, ₹231, about 28 min\n3. Kung Pao Chicken (Large) from Urban Point 120, ₹184, about 43 min\n4. Kung Pao Chicken (Regular) from Urban Point 120, ₹277, about 38 min\nWhich one would you like?"
     },
     {
      "user": "the first one",

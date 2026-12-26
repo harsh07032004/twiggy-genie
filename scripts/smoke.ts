@@ -98,8 +98,9 @@ const yes = await chat("yes");
 const order = yes.find((e) => e.type === "tool_end" && e.name === "place_order")?.result?.order;
 check("yes places the order", !!order, yes.filter((e) => e.type !== "text"));
 if (order) {
+  const asked = Date.now();
   const updates = await events(await web(`/api/orders/${order.order_id}/stream`), (e) => e.order.status !== "PLACED");
-  check("live tracking pushes the next status", updates.at(-1)?.order.status === "ACCEPTED", updates);
+  check("live tracking pushes the next status", updates.at(-1)?.order.status === "ACCEPTED", { statuses: updates.map((e) => e.order.status), seconds: (Date.now() - asked) / 1000 });
 }
 check("log out ends the session", (await web("/api/auth/logout", {})).ok && (await web("/api/profile")).status === 401);
 

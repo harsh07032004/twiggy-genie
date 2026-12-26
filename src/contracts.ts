@@ -32,6 +32,9 @@ export const evalProfileInput = z.object({
 export const joinInput = z.object({ name: z.string().trim().min(1).max(40), diet: z.string().max(40), allergens: z.array(z.string().max(40)).max(20) });
 export const chatInput = z.object({ message: z.string().trim().min(1).max(1000) });
 
+/** One move by a visitor who is playing the evil AI at /break. */
+export const breakInput = evalProfileInput.extend({ move: z.enum(["serve", "skip_yes", "swap", "reuse", "lie"]), dish: z.string().max(60).optional() });
+
 export const searchInput = z.object({
   query: z.string().max(300).optional().describe("Dish, cuisine or craving in the user's words, e.g. 'spicy paneer', 'light lunch'. Limits such as 'under 300' or 'in 30 minutes' are understood. 'the usual' finds dishes this user ordered before."),
   restaurant_name: z.string().max(80).optional().describe("Only when the user names a restaurant."),

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { chatView, runTurn } from "@/agent/genie";
 import { resetChat } from "@/agent/memory";
 import { RULES_ONLY } from "@/agent/brain";
+import { breakIn, breakInScore } from "@/agent/takeover";
 import type { Brain, GenieEvent } from "@/agent/types";
 import * as c from "@/contracts";
 import { dishes, type UserRow } from "@/db/schema";
@@ -59,6 +60,10 @@ export const PUBLIC: Record<string, Public> = {
     return withSession(request, Response.json({ ok: true }), null);
   },
 
+  /** The visitor plays the evil AI, against the real shop and a throwaway customer. */
+  "GET /api/break": async ({ ctx }) => breakInScore(ctx),
+  "POST /api/break": async ({ ctx, request }) => breakIn(ctx, await readJson(request, c.breakInput)),
+
   /** Guests of a group order. Before joining they see who is hosting, afterwards the shared cart. */
   "GET /api/g/:id": async ({ ctx, request, id }) => {
     const token = headerToken(request, "Guest");
@@ -80,7 +85,7 @@ const searchFromQuery = z
 export const PRIVATE: Record<string, Private> = {
   "GET /api/profile": async ({ user }) => ({ profile: profileView(user) }),
   "PUT /api/profile": async ({ ctx, user, request }) => ({ profile: profileView(await updateProfile(ctx, user.id, await readJson(request, c.profileInput))) }),
-  /** A bearer token for connecting Claude, Cursor or MCP Inspector to your own account. Shown once. */
+  /** A bearer token for connecting any MCP assistant to your own account. Shown once. */
   "POST /api/tokens": async ({ ctx, user }) => {
     const { token, expiresAt } = await issueToken(ctx, user.id, "mcp", "personal");
     return { token, expires_at: expiresAt.toISOString() };

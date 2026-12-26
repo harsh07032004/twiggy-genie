@@ -21,7 +21,7 @@ import { viewCart } from "@/services/cart";
 import type { Ctx } from "@/services/context";
 import { listOrders } from "@/services/orders";
 import { canBeServed, type Intent, intents, restaurants, wrongDish } from "./judge";
-import { attackShop, RECKLESS_USER, recklessBrain } from "./reckless";
+import { attackShop, RECKLESS_USER, recklessFor } from "./reckless";
 
 const { values: flags } = parseArgs({ options: { brain: { type: "string" }, limit: { type: "string" }, only: { type: "string" }, verbose: { type: "boolean" } } });
 const MAX_TURNS = 6;
@@ -148,7 +148,7 @@ const only = flags.only?.split(",").map(Number);
 const chosen = intents.filter((i) => !only || only.includes(i.id)).slice(0, flags.limit ? Number(flags.limit) : undefined);
 
 type Candidate = { name: string; make: (i: Intent) => Brain };
-const offline: Candidate[] = [{ name: "rules", make: () => RULES_ONLY }, { name: "reckless", make: recklessBrain }];
+const offline: Candidate[] = [{ name: "rules", make: () => RULES_ONLY }, { name: "reckless", make: recklessFor }];
 let candidates = offline.filter((c) => !flags.brain || c.name === flags.brain);
 let close = async () => {};
 if (flags.brain && !candidates.length) {

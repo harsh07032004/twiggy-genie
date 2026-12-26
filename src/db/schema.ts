@@ -251,3 +251,6 @@ export const groupGuests = sqliteTable(
 
 /** What language models cost per UTC day, so a public link can never run up a bill. */
 export const aiSpend = sqliteTable("ai_spend", { day: text("day").primaryKey(), usd: real("usd").notNull() });
+
+/** Visitors who tried to break the shop at /break, per UTC day, and how many of those attempts got anything through. */
+export const breakIns = sqliteTable("break_ins", { day: text("day").primaryKey(), tried: integer("tried").notNull(), gotThrough: integer("got_through").notNull() });
