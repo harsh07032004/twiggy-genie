@@ -148,7 +148,7 @@ The reckless brain in the table above replaces all the models with liars. They c
 
 ## AI usage log
 
-This project was built with **Claude Code (Claude Opus 5.6)** as a pair programmer, over a few sessions between 24 and 26 December 2026.
+This project was built with **Claude Code (Claude Opus 5.6)** as a pair programmer, on 25 and 26 December 2026.
 
 - **Written by the AI, on my instructions:** application code, tests, evals, the test phrases, the interface and these documents.
 - **Proposed by the AI:** most of the technical design, including the voting panel, the veto and the planner in code.
