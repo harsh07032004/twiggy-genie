@@ -63,3 +63,11 @@ export function sameFacts(original: string, translated: string): boolean {
   const names = original.match(/[A-Z][\w']+(?: (?:[A-Z][\w']+|\d+|\([A-Z]\w+\)))+/g) ?? [];
   return translated.length > 0 && numbers(original) === numbers(translated) && names.every((name) => translated.includes(name));
 }
+
+/**
+ * "Shall I search again with a bigger budget?" Only code can act on a yes, and code doesn't know about this offer. So
+ * the question goes and the rest of the answer stays. Nothing left means that the planner answers.
+ */
+const OFFER = /\b(?:shall|should|can|could|may) i\b|\b(?:do|would) you (?:want|like) (?:me )?to\b|\bwant me to\b|\bkya (?:main|mai|mein)\b|क्या मैं/i;
+export const withoutEmptyOffer = (reply: string): string =>
+  reply.split(/(?<=[.!?।\n])\s+/).filter((sentence) => !(/\?\W*$/.test(sentence) && OFFER.test(sentence))).join(" ").trim();

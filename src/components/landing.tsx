@@ -25,7 +25,7 @@ function story(before: Plate, now: Plate): string {
 }
 
 /** The first page. The plate shows what this visitor could really be served, checked by the shop's own safety code. */
-export function Landing({ onEnter }: { onEnter: () => Promise<void> }) {
+export function Landing({ onEnter, onResume }: { onEnter: () => Promise<void>; /** There is an earlier order in this browser. */ onResume?: () => void }) {
   const [taste, setTaste] = useState<Taste>({ diet: "nonveg", allergens: [], city: "Mumbai", budget: 500 });
   const [page, setPage] = useState<Page>(window.location.pathname === "/break" ? "break" : "home");
   const [score, setScore] = useState<Score | null>(null);
@@ -84,7 +84,7 @@ export function Landing({ onEnter }: { onEnter: () => Promise<void> }) {
         <button type="button" className="home" aria-label="Twiggy Genie, first page" onClick={() => go("home")}><Logo /></button>
         <nav>
           {!evil && <button type="button" className="plain" onClick={() => go("break")}>Be the evil AI</button>}
-          {page === "login" ? <button type="button" className="plain" onClick={() => go("home")}>Back</button> : <button type="button" className="plain" onClick={() => go("login")}>Log in</button>}
+          {onResume ? <button type="button" className="plain" onClick={() => { window.history.replaceState(null, "", "/"); onResume(); }}>Back to your last order</button> : page === "login" ? <button type="button" className="plain" onClick={() => go("home")}>Back</button> : <button type="button" className="plain" onClick={() => go("login")}>Log in</button>}
         </nav>
       </header>
       <main className="words">

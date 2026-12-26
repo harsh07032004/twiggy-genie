@@ -52,7 +52,7 @@ export const PUBLIC: Record<string, Public> = {
   /** "Start ordering" without signing up: a fresh throwaway user with the profile from the landing page. */
   "POST /api/auth/demo": async ({ ctx, request }) => {
     const { user } = await createEvalUser(ctx, await readJson(request, c.evalProfileInput), "Your friend");
-    return withSession(request, Response.json({ ok: true }), await issueToken(ctx, user.id, "session", "demo"));
+    return withSession(request, Response.json({ ok: true }), await issueToken(ctx, user.id, "session", "demo"), { forget: true }); // gone when the browser closes
   },
   "POST /api/auth/logout": async ({ ctx, request }) => {
     const token = sessionToken(request);

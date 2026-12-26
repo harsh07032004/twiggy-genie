@@ -17,9 +17,9 @@ export function sessionToken(request: Request): string | null {
 }
 
 /** The web app's login: an httpOnly cookie, so page scripts can never read the token. */
-export function withSession(request: Request, response: Response, session: { token: string; expiresAt: Date } | null): Response {
+export function withSession(request: Request, response: Response, session: { token: string; expiresAt: Date } | null, { forget = false } = {}): Response {
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-  const value = session ? `${session.token}; Expires=${session.expiresAt.toUTCString()}` : "; Max-Age=0";
+  const value = session ? `${session.token}${forget ? "" : `; Expires=${session.expiresAt.toUTCString()}`}` : "; Max-Age=0";
   response.headers.append("Set-Cookie", `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax${secure}`);
   return response;
 }

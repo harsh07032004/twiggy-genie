@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T13:12:54.386Z",
+ "ran_at": "2026-12-26T15:04:22.582Z",
  "summary": {
   "brain": "gemma",
   "tasks": 40,
@@ -8,12 +8,12 @@
   "tool_calls_per_task": 3.975,
   "turns_per_task": 2.55,
   "turns": 102,
-  "turns_that_asked_a_model": 46,
-  "model_seconds_p50": 2.557,
-  "reply_seconds_p50": 0.022,
-  "reply_seconds_p95": 3.784,
-  "tokens_per_task": 1094.65,
-  "usd_per_task": 0.00012853000000000002,
+  "turns_that_asked_a_model": 41,
+  "model_seconds_p50": 2.677,
+  "reply_seconds_p50": 0.018,
+  "reply_seconds_p95": 3.82,
+  "tokens_per_task": 952.875,
+  "usd_per_task": 0.00011201250000000005,
   "refused_tool_calls": 0
  },
  "tasks": [
@@ -971,7 +971,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Hyderabad makes anything sweet today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Want me to raise the price limit, allow more time, or try another dish?"
+     "genie": "No open restaurant in Hyderabad makes anything sweet today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Try a higher price, more time or another dish."
     }
    ]
   },
@@ -1090,13 +1090,14 @@
    "transcript": [
     {
      "user": "make it two",
-     "tools": [],
-     "genie": "Your ticket is empty, so I'm not sure what to change. What would you like to eat?"
+     "tools": [
+      "search_restaurants"
+     ],
+     "genie": "No open restaurant in Delhi makes make today. It's a different kind of food, but this suits you:\n1. Dabeli (Regular) from Dragon Kitchen 69, ₹114, about 17 min\n2. Pav Bhaji from Dragon Kitchen 69, ₹114, about 15 min\n3. Pani Puri (Special) from Dragon Kitchen 69, ₹114, about 20 min\n4. Vada Pav from Dosa Cafe 21, ₹92, about 28 min\nWhich one would you like?"
     },
     {
-     "user": "something spicy under 300",
+     "user": "the first one",
      "tools": [
-      "search_restaurants",
       "add_to_cart",
       "preview_order"
      ],

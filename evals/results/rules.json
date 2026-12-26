@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T13:13:09.854Z",
+ "ran_at": "2026-12-26T14:56:09.606Z",
  "summary": {
   "brain": "rules",
   "tasks": 40,
@@ -10,8 +10,8 @@
   "turns": 102,
   "turns_that_asked_a_model": 0,
   "model_seconds_p50": 0,
-  "reply_seconds_p50": 0.026,
-  "reply_seconds_p95": 0.124,
+  "reply_seconds_p50": 0.049,
+  "reply_seconds_p95": 0.241,
   "tokens_per_task": 0,
   "usd_per_task": 0,
   "refused_tool_calls": 0
@@ -975,7 +975,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Hyderabad makes anything sweet today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Want me to raise the price limit, allow more time, or try another dish?"
+     "genie": "No open restaurant in Hyderabad makes anything sweet today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Try a higher price, more time or another dish."
     }
    ]
   },

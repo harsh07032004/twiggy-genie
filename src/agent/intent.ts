@@ -130,6 +130,17 @@ export function extremeOption(text: string, options: readonly string[]): number 
 
 /** "Show me the menu", "kya milta hai": wants to look around first. */
 export const wantsList = (text: string): boolean => /\bmenu\b|\bwhat(?:'?s| is| do| can| all| else)?\b.*\b(?:you have|available|i (?:get|eat|order|have)|there|on offer|good here|(?:i|we) (?:get|eat|order|have)|do you (?:recommend|suggest))\b|\b(?:recommend\w*|suggest\w*|popular|best ?sellers?|famous|trending|top rated|best (?:dish|food|thing|one)(?:es|s)?)\b|\bwhich\b.*\b(?:best|good)\b|\bkya kya\b|\bkya (?:hai|milta|milega|milta hai|khau+|khaun|mangau+)\b|\bshow me (?:options|food|dishes|everything)\b/i.test(text);
+/**
+ * "Can you suggest me some desserts", "any ice cream?", "which sweets do you have?": worded as a question, and still a
+ * wish for food. "What goes with a biryani?" and "which of these is milder?" are real questions.
+ */
+const ASKS_FOR_IDEAS = /\b(?:suggest\w*|recommend\w*)\b|\b(?:can|could|would|will) you (?:please )?(?:show|find|get|give|bring|send|list)\b|^\W*(?:(?:do you|have you) (?:have|got)|got|have|any|is there|are there|(?:tell|show|give) me)\b(?!.*\b(?:in|about|with) (?:it|this|that|the)\b)|^\W*(?:what|which)\b.*\b(?:do you have|have you got|are (?:there|available)|is available|can i (?:get|have|order))\b/i;
+const ABOUT_A_DISH = /\b(?:go(?:es)?|pair\w*|together) (?:well )?with\b|\bof (?:these|those|them)\b|\b(?:which|what) (?:one|is|has)\b/i;
+export const asksForIdeas = (text: string): boolean => ASKS_FOR_IDEAS.test(text) && !ABOUT_A_DISH.test(text) && !asksWhatIsInIt(text) && !comparedIn(text).length;
+
+/** Of those, the ones that want to look first. "Can you get me a dosa" is an order; "suggest me some desserts" is not. */
+export const wantsToLook = (text: string): boolean => asksForIdeas(text) && !wantsSurprise(text) && !/\b(?:can|could|would|will) you (?:please )?(?:find|get|give|bring|send)\b|^\W*give me\b/i.test(text);
+
 /** "Surprise me", "kuch bhi", "you choose": wants Genie to pick. */
 export const wantsSurprise = (text: string): boolean => /\bsurprise\b|\bkuch bhi\b|\b(?:you|genie) (?:choose|pick|decide)\b|\b(?:anything|whatever)(?:'?s| is| will| you)?\b.*\b(?:fine|do|works|ok|okay|like|good)\b|^\W*(?:anything|whatever)\W*$/i.test(text);
 

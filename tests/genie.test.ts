@@ -439,6 +439,36 @@ describe("what the real models taught us", () => {
     expect(ground({ ...EMPTY, act: "find", dishes: [{ name: "veg thali", quantity: 1 }] }, scene).dishes).toEqual([]);
   });
 
+  it("shows desserts when asked to suggest some, whatever a reader makes of it", async () => {
+    const chatty: Brain = { readers: [reader("a", { act: "chat" }), reader("b", { act: "chat" })], talker: { name: "talker", complete: () => Promise.reject(new Error("must not be asked")) } };
+    for (const brain of [RULES_ONLY, chatty]) {
+      for (const line of ["can you suggest me some desserts", "any ice cream?", "what sweets do you have?", "could you recommend something sweet"]) {
+        const { reply } = await say(await shop.user({ city: "Delhi" }), line, brain);
+        expect(reply, line).toMatch(/1\. (?:Gulab Jamun|Rasmalai|Chocolate Brownie|Fruit Custard|Peanut Chikki)[^]*Which one would you like/);
+      }
+      const { reply } = await say(await shop.user({ city: "Mumbai" }), "suggest me some dishes ?", brain);
+      expect(reply).toMatch(/Here is what would work[^]*4\./);
+    }
+    const u = await shop.user({ city: "Delhi" });
+    expect((await say(u, "can you get me a gulab jamun")).reply).toMatch(/Shall I place it/);
+    expect((await say(u, "suggest some street food too")).reply).toMatch(/Which one would you like/);
+  });
+
+  it("answers English in English, and makes no offer that a yes can't start", async () => {
+    const hindi = await say(await shop.user(), "hmm tell me more", talking("Aapko kya khane ka mann hai? Aap batao.", "What are you in the mood for?"));
+    expect(hindi.reply).toBe("What are you in the mood for?");
+    const offer = await say(await shop.user(), "hmm tell me more", talking("Nothing sweet is open right now. Shall I search again with a bigger budget?"));
+    expect(offer.reply).toBe("Nothing sweet is open right now.");
+    expect((await say(await shop.user(), "i am talking in english , why are you talking in hindi")).reply).toMatch(/English it is/);
+  });
+
+  it("says that nothing waits for a yes once the order is placed", async () => {
+    const u = await shop.user({ city: "Mumbai" });
+    for (const line of ["pani puri", "yes"]) await say(u, line);
+    expect((await say(u, "yes")).reply).toMatch(/already placed, so nothing is waiting for a yes/);
+    expect(await listOrders(shop.ctx, u)).toHaveLength(1);
+  });
+
   it("knows the masala dosa from the mysore masala dosa", async () => {
     for (const line of ["cancel the masala dosa", "remove the masala dosa", "make the masala dosa 3"]) {
       const u = await shop.user({ city: "Mumbai", budget: 500 });

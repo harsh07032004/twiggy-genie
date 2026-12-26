@@ -154,6 +154,8 @@ export async function runTurn(
       if (answer) {
         usage = addUsage(usage, answer.usage);
         corrected = answer.corrected;
+        // Part of it was already on screen while it streamed.
+        if (answer.text) emit({ type: "replace", text: answer.text });
         if (answer.text) [move, spokenBy] = [{ say: answer.text, offers: offersIn(answer.text, turn) }, answer.model];
       }
       if (!move.say) {

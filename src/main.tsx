@@ -11,22 +11,38 @@ import { GenieApp, type Initial } from "./components/genie-app";
 import { GuestPage } from "./components/guest";
 import { Landing } from "./components/landing";
 
-type Screen = { is: "loading" } | { is: "landing" } | { is: "app"; initial: Initial; key: number } | { is: "error"; message: string };
+type Screen = { is: "loading" } | { is: "landing"; waiting?: Initial } | { is: "app"; initial: Initial; key: number } | { is: "error"; message: string };
+
+const OPEN_HERE = "twiggy_open_in_this_tab";
 
 function App() {
   const [screen, setScreen] = useState<Screen>({ is: "loading" });
+  const open = useCallback((initial: Initial) => {
+    sessionStorage.setItem(OPEN_HERE, "yes");
+    setScreen({ is: "app", initial, key: Date.now() });
+  }, []);
   const load = useCallback(async () => {
     try {
       const me = await api<Initial | { profile: null }>("/api/me");
-      setScreen(me.profile ? { is: "app", initial: me, key: Date.now() } : { is: "landing" });
+      if (!me.profile) return setScreen({ is: "landing" });
+      // Someone with an account goes straight in, and so does a reload. A guest who comes back starts on the first page,
+      // with a way back to the old order. /break is always the evil AI page.
+      const straightIn = window.location.pathname !== "/break" && (!me.profile.is_guest || sessionStorage.getItem(OPEN_HERE));
+      if (straightIn) open(me);
+      else setScreen({ is: "landing", waiting: me });
     } catch (e) {
       setScreen({ is: "error", message: (e as Error).message });
     }
-  }, []);
+  }, [open]);
+  /** They just pressed "Start ordering" or logged in. */
+  const enter = useCallback(() => {
+    sessionStorage.setItem(OPEN_HERE, "yes");
+    return load();
+  }, [load]);
   useEffect(() => void load(), [load]);
 
   if (screen.is === "app") return <GenieApp key={screen.key} initial={screen.initial} onLeave={load} />;
-  if (screen.is === "landing") return <Landing onEnter={load} />;
+  if (screen.is === "landing") return <Landing onEnter={enter} onResume={screen.waiting && (() => open(screen.waiting!))} />;
   if (screen.is === "error") {
     return (
       <div className="guest-page">

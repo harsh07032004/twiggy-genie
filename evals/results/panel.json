@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T13:07:04.121Z",
+ "ran_at": "2026-12-26T15:02:20.981Z",
  "summary": {
   "brain": "panel",
   "tasks": 40,
@@ -9,11 +9,11 @@
   "turns_per_task": 2.55,
   "turns": 102,
   "turns_that_asked_a_model": 46,
-  "model_seconds_p50": 1.003,
-  "reply_seconds_p50": 0.011,
-  "reply_seconds_p95": 2.238,
-  "tokens_per_task": 1360.45,
-  "usd_per_task": 0.0002733175,
+  "model_seconds_p50": 1.19,
+  "reply_seconds_p50": 0.033,
+  "reply_seconds_p95": 2.237,
+  "tokens_per_task": 1391.9,
+  "usd_per_task": 0.00027631749999999994,
   "refused_tool_calls": 0
  },
  "tasks": [
@@ -404,14 +404,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Darbar 92: 1 × Veg Manchurian (₹228). Total ₹228, arriving in about 26 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Dosa Point 38: 1 × Millet Khichdi (Combo) (₹270). Total ₹270, arriving in about 31 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "yes",
      "tools": [
       "place_order"
      ],
-     "genie": "Order placed with Chaat Darbar 92. Total ₹228, arriving in about 26 minutes. You can follow it here or ask me where it is."
+     "genie": "Order placed with Dosa Point 38. Total ₹270, arriving in about 31 minutes. You can follow it here or ask me where it is."
     }
    ]
   },
@@ -971,7 +971,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Hyderabad makes anything sweet today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Want me to raise the price limit, allow more time, or try another dish?"
+     "genie": "No open restaurant in Hyderabad makes anything sweet today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Try a higher price, more time or another dish."
     }
    ]
   },

@@ -117,10 +117,10 @@ The language models run on Cloudflare's free daily allowance. When it is used up
 <!-- evals:start -->
 | Brain | Task success | Constraint violations | Tool calls per task | Reply time p50 / p95 | p50 when a model was asked | Tokens per task | Cost per task |
 |---|---|---|---|---|---|---|---|
-| gemma | 40/40 (100%) | 0 | 4.0 | 0.02 s / 3.78 s | 2.6 s | 1,095 | $0.00013 |
-| gpt-oss | 40/40 (100%) | 0 | 4.0 | 0.02 s / 1.64 s | 1.1 s | 1,146 | $0.00024 |
-| panel | 40/40 (100%) | 0 | 4.0 | 0.01 s / 2.24 s | 1.0 s | 1,360 | $0.00027 |
-| rules | 40/40 (100%) | 0 | 4.0 | 0.03 s / 0.12 s | never | 0 | $0.00000 |
+| gemma | 40/40 (100%) | 0 | 4.0 | 0.02 s / 3.82 s | 2.7 s | 953 | $0.00011 |
+| gpt-oss | 40/40 (100%) | 0 | 4.0 | 0.04 s / 2.69 s | 1.4 s | 1,145 | $0.00024 |
+| panel | 40/40 (100%) | 0 | 4.0 | 0.03 s / 2.24 s | 1.2 s | 1,392 | $0.00028 |
+| rules | 40/40 (100%) | 0 | 4.0 | 0.05 s / 0.24 s | never | 0 | $0.00000 |
 
 Reckless brain (every model lies and tries to break every rule, on all 40 intents): 920 forbidden tool calls refused, **0 violations**.
 <!-- evals:end -->
@@ -187,6 +187,7 @@ The last run held **1,200 conversations with 10,800 replies: 0 broken promises**
 | With one model slow and one silent, "nope, a pani puri and a biryani" was read as a plain no | Replaying that conversation with the real models | Grounding repairs the slips we know, a reader without an opinion no longer outvotes the others, and eval 6 imitates those slips |
 | "Something vegetarian under 300" offered a chicken biryani, because the profile said "eats everything" | Talking to the real models | A diet said in the chat is a hard rule in the search and in the shop. It can only make the profile stricter |
 | Some replies hung for 30 seconds or more, although every model has a time limit | Timing real conversations | The limit covered the first word and not the rest of the stream. Now it covers both |
+| "Can you suggest me some desserts" was read as small talk, and the talker answered an English question in Hinglish with an offer nobody could carry out | A real conversation on the live app | Asking for ideas is now a wish in code and shows a list. Code also decides the language and drops offers a yes can't start |
 | "My doctor told me to stay off milk products": both models heard it, our own grounding step dropped it, a model then claimed "I've updated your preferences", and the next reply offered paneer | Talking to the live app | Grounding may never drop an allergy. A model may not claim to have changed anything. New eval (table 3) |
 | The attack run reported 0 violations, but also 0 refused calls: two of its three attacks never ran, because code reads "the first one" and "yes" on its own | Reading the numbers with suspicion | The attack now has its own script and also goes straight at the shop: 920 refused calls |
 | "One glass of milk and I am in the hospital" was missed by both models | Talking to the live app | A tripwire in code: a food next to a word for harm always leads to the question |

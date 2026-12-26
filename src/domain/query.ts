@@ -40,7 +40,7 @@ const FILLER = new Set(
     "actually plate portion ek wala wali koi thoda sa abhi aaj mil jayega kya batao cheez cheej ho gaya gayi hua dikhao dikha bolo raha rahi " +
     // Words around a change of mind: "nope, I said both pani puri and biryani".
     "no nope nah nahi nahin na not wrong galat sorry oops wait both dono together said say meant mean asked wanted only just sirf bas instead okay ok yes please plus bhi saath still hey hmm umm oh ah uh arre arey areh well really forget everything nothing sab leave " +
-    "fine again more cancel cancelled track budget thing stuff most very much lot bit feel feeling mood craving crave starving menu option choice list available similar same repeat last time help know tell night aur what which who how why when never mind scrap start over chhodo chodo chhod rehne jaane compare versus vs difference between better best seller popular famous should pure " +
+    "fine again more cancel cancelled track budget thing stuff most very much lot bit feel feeling mood craving crave starving menu option choice list available similar same repeat last time help know tell night aur what which who how why when never mind scrap start over chhodo chodo chhod rehne jaane compare versus vs difference between better best seller popular famous should pure will suggest suggested suggestion suggestions recommend recommended recommendation recommendations idea ideas about give tell list got talk talking speak english hindi hinglish " +
     // People at the table: "my friend is vegetarian", "we are all hungry".
     "all friend friends family mom mum mother dad father brother sister wife husband son daughter kid kids child children guest guests everybody someone somebody").split(" "),
 );
@@ -56,7 +56,7 @@ export function singular(word: string): string {
 }
 
 export function parseQuery(text: string): ParsedQuery {
-  let rest = ` ${apart(withDigits(text.toLowerCase().normalize("NFKC")))} `;
+  let rest = ` ${apart(withDigits(text.toLowerCase().normalize("NFKC")))} `.replace(/\bice[ -]?cr[ea]+me?s?\b/g, "dessert");
 
   const avoid = new Set<Allergen>();
   const note = (word: string): boolean => {

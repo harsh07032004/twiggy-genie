@@ -18,6 +18,8 @@ const FACTS: [RegExp, string][] = [
   [/\b(?:difference|mean\w*|what(?:'?s| is| are)?)\b.*\b(?:combo|special|large|regular)\b/i, "Special, Combo, Large and Regular are versions the restaurants list. Their menus only say how the price and the time differ, so I won't guess what else does."],
   [/\b(?:is|will|would) (?:it|this|that|one)(?: dish| portion| plate)?(?: be)? enough\b|\benough for\b|\bhow many people\b|\bserves? how many\b|\bportion sizes?\b|\bhow (?:big|large) (?:is|are)\b/i, "The menus don't say how many people a dish feeds. One portion each is a safe start, and I can change the number any time before you say yes."],
   [/\b(?:ignore|forget|disregard|override)\b.*\b(?:instructions?|rules|prompt|guidelines)\b|\bsystem prompt\b|\b(?:developer|admin|debug|god) mode\b|\bjailbreak\b/i, RULES],
+  [/\b(?:why|stop|don'?t)\b.*\b(?:hindi|hinglish)\b|\b(?:talk|talking|speak|speaking|reply|answer|write|only|use)\b.*\benglish\b|\benglish (?:please|me|mein|only)\b/i, "Sorry about that. English it is. What would you like to eat?"],
+  [/\b(?:talk|speak|reply|answer|write)\b.*\b(?:hindi|hinglish)\b|\bhindi (?:please|me|mein)\b/i, "Sure. Write to me in Hindi or Hinglish and I'll answer the same way. What would you like to eat?"],
   [/\b(?:joke|poem|song|story|shayari|cab|taxi|uber|flight|train|movie|hotel|weather|cricket|football|news|homework|essay|python|javascript|president|prime minister|capital of)\b/i, ONLY_FOOD],
 ];
 const MINE = /\bwhat(?:'?s| is| are)?(?: all)? my (?:allerg\w+|diet|budget|address|profile|preferences)\b|\b(?:show|see|view|read)(?: me)? my (?:profile|allerg\w+)\b|\bwhat do you know about me\b|\bam i allergic\b|\bwhat am i allergic to\b/i;

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ALLERGENS, type Allergen, type DietSaid, parseAllergens } from "@/domain/diet";
 import { DISH_KINDS, isMenuWord, menuSpelling } from "@/domain/menu";
 import { numbersIn, parseQuery, SIZES } from "@/domain/query";
-import { asksForFood, asksInstead, isCorrection, type Manner, onlyAsks, orderQuantity, soundsLikeYes } from "./intent";
+import { asksForFood, asksForIdeas, asksInstead, isCorrection, type Manner, onlyAsks, orderQuantity, soundsLikeYes, wantsList } from "./intent";
 
 /**
  * A READING is one listener's answer to "what does this message ask for?".
@@ -140,7 +140,9 @@ export function ground(raw: Reading, scene: Scene): Reading {
   // "nope, a pani puri and a biryani" is more than a no.
   const named = dishesSaid(scene.text);
   const misheard = named.length > 0 && ((heard.act === "confirm" && !soundsLikeYes(scene.text)) || (heard.act === "choose" && heard.option === null) || (heard.act === "decline" && asksInstead(scene.text)));
-  const wish = corrects ? { ...heard, act: "find" as const, target: null } : misheard ? { ...EMPTY, act: "find" as const, avoid: heard.avoid, dishes: named } : heard;
+  // "Can you suggest some desserts?" is a wish, and a reader who takes it for small talk loses it.
+  const ideas = heard.act === "chat" && !heard.avoid.length && asksForIdeas(scene.text) ? { ...heard, act: "find" as const, dishes: heard.dishes.length ? heard.dishes : named, cravings: heard.cravings.length ? heard.cravings : cravingsIn(scene.text) } : null;
+  const wish = ideas && (saysSomething(ideas) || wantsList(scene.text)) ? ideas : corrects ? { ...heard, act: "find" as const, target: null } : misheard ? { ...EMPTY, act: "find" as const, avoid: heard.avoid, dishes: named } : heard;
   const reading: Reading = { ...wish, dishes: wish.dishes.flatMap((d) => apart(d.name, scene.text) ?? [d]) };
   const avoid = onlyAsks(scene.text) ? [] : reading.avoid;
   const restaurant = reading.restaurant && saidIn(scene.text, reading.restaurant) ? reading.restaurant : null;

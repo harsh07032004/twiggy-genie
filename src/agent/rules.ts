@@ -1,7 +1,7 @@
 import { isMenuWord } from "@/domain/menu";
 import { parseQuery, SIZES } from "@/domain/query";
 import { hasFact } from "./facts";
-import { chosenOption, comparedIn, extremeOption, isCorrection, isNo, isYes, newQuantity, NONE_OF, orderQuantity, wantsAllGone, wantsCancel, wantsList, wantsOneMore, wantsOthers, wantsSurprise } from "./intent";
+import { chosenOption, asksForIdeas, comparedIn, extremeOption, isCorrection, isNo, isYes, newQuantity, NONE_OF, orderQuantity, wantsAllGone, wantsCancel, wantsList, wantsOneMore, wantsOthers, wantsSurprise } from "./intent";
 import { closest, CRAVINGS, CUISINES, dishWords, EMPTY, ground, PIECES, type Reading, saysSomething, type Scene } from "./reading";
 
 /**
@@ -137,6 +137,7 @@ function readActs(scene: Scene): RulesReading {
   if (isNo(text) && !saysSomething(food) && !isCorrection(text.replace(/^\W*(?:no+|never ?mind|chh?odo?)\b/i, ""))) return as({ act: "decline" });
   if (GREETING.test(text)) return as({ act: "chat" });
   if (!saysSomething(food) && (others || wantsList(text) || wantsSurprise(text))) return as({ act: "find" }, true);
+  if (saysSomething(food) && !food.avoid.length && asksForIdeas(text)) return as({ ...food, act: "find" });
   if (QUESTION.test(text) && !/^can (?:i|you) (?:get|have|bring|add|send)|^(?:do you have|kya)\b/i.test(text)) return as({ act: "chat" });
   if (saysSomething(food) && !(cart.length && food.avoid.length && !food.dishes.length)) return as({ ...food, act: "find" });
   if (cart.length && food.avoid.length) return as({ act: "chat", avoid: food.avoid });

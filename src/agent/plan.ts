@@ -5,7 +5,7 @@ import type { CartView } from "@/services/cart";
 import type { OrderView, placeOrder, previewOrder } from "@/services/orders";
 import { CHEAPEST, type searchRestaurants, UNRELATED, WHY_NOT } from "@/services/search";
 import { factAbout, type Profile } from "./facts";
-import { asksWhatIsInIt, dishAskedAbout, isYes, type Manner, orderQuantity, wantsAllGone, comparedIn, startsOver, wantsCancel, wantsList, wantsOthers, wantsSurprise } from "./intent";
+import { asksWhatIsInIt, dishAskedAbout, isYes, type Manner, orderQuantity, wantsAllGone, comparedIn, startsOver, wantsCancel, wantsList, wantsOthers, wantsSurprise, wantsToLook } from "./intent";
 import type { Later, Meaning, Memory, Offer } from "./memory";
 import { type Craving, describe, DIET_WORDS, dishWords, EMPTY, type Reading, type Scene } from "./reading";
 
@@ -303,7 +303,8 @@ function find(t: Turn): Move | Goal {
   }
   if (nothingSaid) return askWhatKind(t);
   const start = now(t);
-  if (!isEmpty(start) && !r.dishes.length && !r.restaurant && !r.settled) return askAddOrSwap(t);
+  const looks = wantsToLook(t.scene.text) && r.dishes.length < 2;
+  if (!isEmpty(start) && !r.dishes.length && !r.restaurant && !r.settled && !looks) return askAddOrSwap(t);
 
   // 1. What stays? "Only" clears the ticket, "nope" undoes what Genie just did, a swap takes one dish off.
   const wishes: Wish[] = r.dishes.length ? [...r.dishes, ...(r.aside ?? []).map((craving) => ({ name: "", quantity: 1, craving }))] : [{ name: "", quantity: 1 }];
@@ -332,7 +333,7 @@ function find(t: Turn): Move | Goal {
   }
 
   // 3. Look for the rest, all over the city.
-  const several = fresh.length > 1 || !isEmpty(base) || seenBefore(t).size > 0;
+  const several = looks || fresh.length > 1 || !isEmpty(base) || seenBefore(t).size > 0;
   const searches = all<Search>(t, "search_restaurants");
   const next = fresh[searches.length];
   if (next) {
@@ -367,7 +368,7 @@ function find(t: Turn): Move | Goal {
   // "Order from Spice House 7": show what they have instead of picking for the user.
   const onlyRestaurant = !!r.restaurant && queryFor(r, wishes[0]!) === "" && !r.settled;
   if (!hits.length && covered.length) return { goal: base, notes: [...covered, ...missing(pools.filter((p) => !p.have))] };
-  if (!hits.length || onlyRestaurant) return offerDishes(t, first!, fresh[0]!, base, pools.length > 1 ? missing(pools) : []);
+  if (!hits.length || onlyRestaurant || looks) return offerDishes(t, first!, fresh[0]!, base, pools.length > 1 ? missing(pools) : []);
 
   // 4. As few restaurants as possible, starting with the one on the ticket. What it can't cook becomes a later order.
   let picks = split(hits, base);
@@ -504,8 +505,8 @@ function offerDishes(t: Turn, found: Search, wish: Wish, base: Goal["goal"], all
   const why = allMissing.length ? allMissing.map((m) => `${m} `).join("") : hidden.length
     ? `I can't offer ${hidden.map((h) => `${h.name} (${h.reasons[0]})`).join(" or ")}. `
     : found.exact_match ? "" : `${whyNot ?? `I couldn't find ${wish.name ? `a ${wish.name} that suits you` : "exactly that"}.`} `;
-  if (!options.length && seen.size) return { say: "That was everything I can find for that. Want me to raise the price limit, allow more time, or try another dish?" };
-  if (!options.length) return { say: `${why || "I couldn't find anything. "}${cheapest ? `${cheapest} ` : ""}Want me to raise the price limit, allow more time, or try another dish?` };
+  if (!options.length && seen.size) return { say: "That was everything I can find for that. Try a higher price, more time or another dish." };
+  if (!options.length) return { say: `${why || "I couldn't find anything. "}${cheapest ? `${cheapest} ` : ""}Try a higher price, more time or another dish.` };
   const free = avoided.length ? `, all free of ${plainly(avoided)}` : "";
   const label = (d: Found) => `${d.name} from ${d.restaurant}, ${rupees(d.price)}, about ${d.eta_minutes} min`;
   const have = everything(base).filter((i) => t.reading.dishes.some((d) => isWished(i.name, d)));
@@ -648,7 +649,7 @@ function confirm(t: Turn): Move | Goal {
   if (placed) return { say: `${/₹[\d,]+/.exec(placed.message)?.[0] ?? "This"} is a big order, so I'm checking once more: do you want me to place it?` };
   // The panel heard a yes, but only a plain yes to a preview the user has seen may place an order.
   if (t.memory.confirmation && isYes(t.scene.text) && !t.results.length) return call("place_order", { confirmation_id: t.memory.confirmation });
-  if (isEmpty(now(t)) && t.running.length) return track(t);
+  if (isEmpty(now(t)) && t.running.length) return { say: "Your order is already placed, so nothing is waiting for a yes. Name a dish or a mood if you want something more, or ask me where your order is." };
   const late = t.results.some((r) => r.name === "place_order" && r.error);
   return isEmpty(now(t)) ? { say: EMPTY_TICKET } : { goal: now(t), notes: late ? ["Something changed since I showed you this, or it was too long ago, so please look once more."] : [] };
 }
