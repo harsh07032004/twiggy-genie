@@ -11,7 +11,7 @@ import { llmReader } from "@/agent/llm-reader";
 import { WORKERS_AI, type WorkersAiName } from "@/agent/models";
 import { FIELDS_FOR, keyOf, type Reading } from "@/agent/reading";
 import { rulesReading } from "@/agent/rules";
-import { type Ballot, isUnsure, leastSure, merge } from "@/agent/vote";
+import { agree, type Ballot, isUnsure, leastSure, merge } from "@/agent/vote";
 import { openRecorder } from "./recorder";
 import { labelOf, mistakes, type Phrase, phrases, sceneOf } from "./scenes";
 
@@ -123,6 +123,23 @@ const devRight = (panel: string[]) => of("dev").filter((p) => outcome(panel, p, 
 console.log("\n| Panel | dev, equal votes | held-out: right | asked instead | wrong |\n|---|---|---|---|---|");
 const ranked = panels.map((panel) => ({ panel, dev: devRight(panel), ...crossValidated(panel) }));
 for (const r of ranked) console.log(`| ${r.panel.join(" + ")} | ${percent(r.dev, of("dev").length)} | ${percent(r.right, test.length)} | ${r.asked} | ${r.wrong} |`);
+
+// What stopping early costs and saves: the vote ends when a model agrees with the rules, or both models have answered.
+const speed = (name: string, times: number[]) => `| ${name} | ${(times.sort((a, b) => a - b)[Math.floor(times.length / 2)]! / 1000).toFixed(1)} s | ${(times[Math.floor(times.length * 0.95)]! / 1000).toFixed(1)} s |`;
+const early = test.flatMap((p) => {
+  const inOrder = ["gemma", "gpt-oss"].flatMap((name) => (readings[name]?.get(p) ? [{ name, ms: recorder.ms(name, sceneOf(p).text), ballot: ballotsOf([name], p)[0]! }] : [])).sort((a, b) => a.ms - b.ms);
+  if (inOrder.length < 2) return [];
+  const rules = ballotsOf(["rules"], p)[0]!;
+  const stopped = agree([rules, inOrder[0]!.ballot]);
+  const used = [rules, ...inOrder.slice(0, stopped ? 1 : 2).map((x) => x.ballot)];
+  return [{ stopped, ms: inOrder[stopped ? 0 : 1]!.ms, gemma: inOrder.find((x) => x.name === "gemma")!.ms, right: mistakes(merge(used, sceneOf(p)).reading, labelOf(p)).length === 0 }];
+});
+if (early.length) {
+  console.log(`\nStopping early on held-out phrases: ${early.filter((e) => e.stopped).length} of ${early.length} votes ended after one model, ${early.filter((e) => e.right).length} right.`);
+  console.log("| Wait for the answer | median | slowest 5% |\n|---|---|---|");
+  console.log(speed("Gemma alone", early.map((e) => e.gemma)));
+  console.log(speed("Panel, stopping early", early.map((e) => e.ms)));
+}
 
 const PANEL = ["rules", "gemma", "gpt-oss"].filter((r) => readings[r]);
 const final = learn(PANEL, test);

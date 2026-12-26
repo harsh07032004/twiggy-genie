@@ -13,6 +13,7 @@
   "durable_objects": { "bindings": [{ "name": "SHOP", "class_name": "Shop" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Shop"] }],
   "ai": { "binding": "AI" },
+  "version_metadata": { "binding": "VERSION" },
   // 10,000 free neurons a day are worth $0.11. Stopping at $0.09 keeps this app inside the free plan.
   "vars": { "SIM_SECONDS_PER_MINUTE": "6", "DAILY_AI_USD": "0.09" }
 }

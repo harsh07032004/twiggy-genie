@@ -6,6 +6,8 @@ import { findFalseClaims, sameFacts } from "./verify";
 
 const MAX_LOOKUPS = 4;
 const RECENT = 12;
+/** For the whole answer, lookups included. After that the planner replies. */
+const PATIENCE = 9000;
 
 type Question = {
   /** The ticket and the options on screen, with their facts. Counts as evidence, just like a tool result. */
@@ -22,10 +24,11 @@ type Question = {
 export async function talk(model: ChatModel, q: Question): Promise<{ text: string; model: string; usage: Usage; corrected: boolean }> {
   const messages: ChatMessage[] = [{ role: "system", content: systemPrompt(q) }, ...shortened(q.history), { role: "user", content: q.text }];
   const screen: ChatMessage = { role: "tool", tool_call_id: "screen", name: "on_screen", content: q.onScreen };
+  const signal = AbortSignal.any([q.signal, AbortSignal.timeout(PATIENCE)]);
   let usage = NO_USAGE;
   let corrected = false;
   for (let step = 0; step <= MAX_LOOKUPS + 1; step++) {
-    const answer = await model.complete({ messages, tools: step < MAX_LOOKUPS ? q.tools.specs : [], maxTokens: 500, signal: q.signal, onText: (delta) => q.emit({ type: "text", delta }) });
+    const answer = await model.complete({ messages, tools: step < MAX_LOOKUPS ? q.tools.specs : [], maxTokens: 500, signal, onText: (delta) => q.emit({ type: "text", delta }) });
     usage = addUsage(usage, answer.usage);
     if (answer.toolCalls.length) {
       messages.push({ role: "assistant", content: answer.text, tool_calls: answer.toolCalls });

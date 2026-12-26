@@ -20,7 +20,10 @@ export async function openRecorder(record: boolean, names: readonly WorkersAiNam
     live = Object.fromEntries(names.map((name) => [name, workersAi(proxy.env.AI, name)]));
     dispose = proxy.dispose;
   }
+  const times = new Map<string, number>();
   return {
+    /** How long this model took for a phrase that was just read. */
+    ms: (name: string, text: string) => times.get(`${name} ${JSON.stringify(text)}`) ?? 0,
     model: (name: WorkersAiName): ChatModel => ({
       name,
       async complete(request) {
@@ -33,6 +36,7 @@ export async function openRecorder(record: boolean, names: readonly WorkersAiNam
           hit = { text: answer.text, ms: Date.now() - started, usage: answer.usage };
           (recordings[name] ??= {})[id] = hit;
         }
+        times.set(`${name} ${request.messages.at(-1)!.content.split("Message: ").at(-1)}`, hit.ms);
         return { text: hit.text, toolCalls: [], usage: hit.usage, model: name };
       },
     }),

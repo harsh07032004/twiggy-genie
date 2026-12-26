@@ -25,7 +25,7 @@ type Private = (call: Call & { user: UserRow }) => Promise<unknown>;
 export const PUBLIC: Record<string, Public> = {
   "GET /api/health": async ({ ctx, brain }) => {
     const [row] = await ctx.db.select({ n: count() }).from(dishes);
-    return { ok: row!.n === 3000, dishes: row!.n, models: brain.readers.length ? ((await spentToday(ctx)) < (brain.dailyUsd ?? Infinity) ? "awake" : "resting until midnight UTC") : "none" };
+    return { ok: row!.n === 3000, version: brain.version, dishes: row!.n, models: brain.readers.length ? ((await spentToday(ctx)) < (brain.dailyUsd ?? Infinity) ? "awake" : "resting until midnight UTC") : "none" };
   },
 
   /** Everything the web app needs to draw its first screen. Not being logged in is a normal answer here. */

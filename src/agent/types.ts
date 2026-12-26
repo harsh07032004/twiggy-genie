@@ -50,6 +50,8 @@ export type Brain = {
   talker: ChatModel | null;
   /** Once the models have cost this much in one UTC day, the rules carry on alone until midnight. */
   dailyUsd?: number;
+  /** Which deployment is answering, shown by /api/health. */
+  version?: string;
 };
 
 export type GenieEvent =

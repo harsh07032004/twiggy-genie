@@ -12,13 +12,14 @@ const TALKERS: WorkersAiName[] = ["gemma", "glm"];
 type AiBinding = Parameters<typeof workersAi>[0];
 
 /** Without the AI binding (local development without a Cloudflare login) and without keys, Genie runs on rules alone. */
-export function brainFrom(env: { AI?: unknown }): Brain {
+export function brainFrom(env: { AI?: unknown; VERSION?: { id: string } }): Brain {
   const ai = env.AI as AiBinding | undefined;
   const extra = providersFrom(env as Record<string, unknown>).map(openAiModel);
   const talkers = [...(ai ? TALKERS.map((name) => workersAi(ai, name)) : []), ...extra];
   return {
     readers: ai ? READERS.map((name) => llmReader(workersAi(ai, name))) : extra.map((m) => llmReader(m)),
     talker: talkers.length ? chain(talkers) : null,
+    version: env.VERSION?.id,
     dailyUsd: Number((env as Record<string, unknown>).DAILY_AI_USD ?? 0.09),
   };
 }
