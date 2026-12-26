@@ -8,11 +8,11 @@
     "node": ">=22.16"
   },
   "scripts": {
-    "dev": "vite build && wrangler dev --env local --port 8787",
+    "dev": "vite build && wrangler dev --config wrangler.local.jsonc --port 8787",
     "dev:ai": "vite build && wrangler dev --port 8787",
     "dev:page": "vite dev",
-    "build": "vite build && wrangler deploy --dry-run --env=\"\" --outdir .wrangler/bundle",
-    "deploy": "vite build && wrangler deploy --env=\"\"",
+    "build": "vite build && wrangler deploy --dry-run --outdir .wrangler/bundle",
+    "deploy": "vite build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate && tsx scripts/bundle-migrations.ts",

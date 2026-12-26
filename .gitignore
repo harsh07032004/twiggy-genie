@@ -11,3 +11,6 @@ coverage/
 AGENTS.md
 CLAUDE.md
 private-notes/
+# left over from the Next.js version
+.next/
+.data/
