@@ -2,7 +2,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
-const base = (process.argv[2] ?? "http://localhost:3210").replace(/\/$/, "");
+const base = (process.argv[2] ?? "http://localhost:8787").replace(/\/$/, "");
 let failures = 0;
 const check = (name: string, ok: boolean, detail: unknown = "") => {
   if (!ok) failures++;

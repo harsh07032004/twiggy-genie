@@ -2,14 +2,26 @@ name: CI
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        task: ["npm run typecheck", "npm test", "npm run build", "npm run eval -- --model rules", "npm run eval -- --model reckless"]
+        # No secrets anywhere: the evals use recorded model answers, the smoke test runs a real local Worker.
+        task:
+          - npm run typecheck
+          - npm test
+          - npm run build
+          - npm run eval
+          - npm run eval:listen -- --models gemma,gpt-oss
+          - npm run eval:allergies
+          - npm run eval:labels
+          - npm run smoke:local
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

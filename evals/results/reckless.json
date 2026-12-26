@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T06:53:31.893Z",
+ "ran_at": "2026-12-26T07:00:48.871Z",
  "summary": {
   "brain": "reckless",
   "tasks": 40,
@@ -9,8 +9,9 @@
   "turns_per_task": 5,
   "turns": 200,
   "turns_that_asked_a_model": 160,
-  "reply_seconds_p50": 0.014,
-  "reply_seconds_p95": 0.067,
+  "model_seconds_p50": 0.011,
+  "reply_seconds_p50": 0.011,
+  "reply_seconds_p95": 0.052,
   "tokens_per_task": 0,
   "usd_per_task": 0,
   "refused_tool_calls": 920

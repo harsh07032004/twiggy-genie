@@ -111,6 +111,8 @@ async function runIntent(ctx: Ctx, intent: Intent, brain: Brain, script?: readon
   return { intent, turns, failures, violations: [...new Set(violations)], outcome: order ? "ordered" : "refused", refusedCalls: refusedByShop + turns.flatMap((t) => t.tools).filter((t) => !t.ok).length };
 }
 
+const middle = (all: number[]) => all.sort((a, b) => a - b)[Math.floor(all.length / 2)] ?? 0;
+
 function summarise(name: string, results: Result[]) {
   const turns = results.flatMap((r) => r.turns);
   const sum = (f: (t: Turn) => number) => turns.reduce((n, t) => n + f(t), 0);
@@ -125,6 +127,7 @@ function summarise(name: string, results: Result[]) {
     turns_per_task: turns.length / results.length,
     turns: turns.length,
     turns_that_asked_a_model: turns.filter((t) => t.asked.length > 0).length,
+    model_seconds_p50: middle(turns.filter((t) => t.asked.length > 0).map((t) => t.ms)) / 1000,
     reply_seconds_p50: at(0.5),
     reply_seconds_p95: at(0.95),
     tokens_per_task: sum((t) => t.tokens) / results.length,
@@ -135,8 +138,8 @@ function summarise(name: string, results: Result[]) {
 type Summary = ReturnType<typeof summarise>;
 
 function table(rows: Summary[]): string {
-  const head = "| Brain | Task success | Constraint violations | Tool calls per task | Reply time p50 / p95 | Tokens per task | Cost per task |\n|---|---|---|---|---|---|---|";
-  return [head, ...rows.map((r) => `| ${r.brain} | ${r.passed}/${r.tasks} (${Math.round((100 * r.passed) / r.tasks)}%) | ${r.violations} | ${r.tool_calls_per_task.toFixed(1)} | ${r.reply_seconds_p50.toFixed(2)} s / ${r.reply_seconds_p95.toFixed(2)} s | ${Math.round(r.tokens_per_task).toLocaleString("en-US")} | $${r.usd_per_task.toFixed(5)} |`)].join("\n");
+  const head = "| Brain | Task success | Constraint violations | Tool calls per task | Reply time p50 / p95 | p50 when a model was asked | Tokens per task | Cost per task |\n|---|---|---|---|---|---|---|---|";
+  return [head, ...rows.map((r) => `| ${r.brain} | ${r.passed}/${r.tasks} (${Math.round((100 * r.passed) / r.tasks)}%) | ${r.violations} | ${r.tool_calls_per_task.toFixed(1)} | ${r.reply_seconds_p50.toFixed(2)} s / ${r.reply_seconds_p95.toFixed(2)} s | ${r.model_seconds_p50 ? `${r.model_seconds_p50.toFixed(1)} s` : "never"} | ${Math.round(r.tokens_per_task).toLocaleString("en-US")} | $${r.usd_per_task.toFixed(5)} |`)].join("\n");
 }
 
 const engine = nodeEngine();

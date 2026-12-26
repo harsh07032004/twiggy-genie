@@ -4,70 +4,108 @@
 flowchart LR
   subgraph clients [Clients]
     W[Genie web app]
-    C[Claude, Cursor, any MCP client]
     F[Friend with a group link]
+    C[Claude, Cursor, any MCP client]
   end
-  subgraph app [One Next.js app]
-    R[REST API]
-    M["/mcp<br/>Streamable HTTP"]
-    G[Genie agent]
-    S[Services: search, cart, orders, group]
-    D[Domain rules: safety, ranking, ETA, lifecycle]
+  subgraph cf [Cloudflare]
+    WK[Worker: static files, forwards /api and /mcp]
+    subgraph DO [The shop: one Durable Object]
+      R[REST API]
+      M["/mcp, Streamable HTTP"]
+      G[Genie]
+      S[Services: search, cart, orders, group]
+      D[Domain rules: safety, ranking, ETA, lifecycle]
+      P[(SQLite)]
+    end
+    AI[Workers AI: Gemma, gpt-oss, GLM]
   end
-  L[Gemini → Groq → OpenRouter → rules]
-  P[(Postgres)]
-  W --> R
-  F --> R
+  W --> WK
+  F --> WK
+  C -- bearer token --> WK
+  WK --> R
+  WK --> M
   R --> G
   R --> S
-  C -- bearer token --> M
-  M --> S
   G -- MCP, in memory --> M
-  G <--> L
+  G <-- readings and wording only --> AI
+  M --> S
   S --> D
   S --> P
 ```
 
-Genie has no private door. It is an MCP client of the same server that Claude or Cursor connects to, so every guardrail protects every client, and a tool that works in Genie works everywhere.
+Genie has no private door. It is an MCP client of the same server that Claude or Cursor connects to, so every guardrail protects every client.
 
 | Folder | What it holds |
 |---|---|
 | `src/domain` | Pure rules with no database: safety, diet, query parsing, ranking, ETA, order lifecycle |
-| `src/services` | Use cases on top of the database: search, cart, orders, auth, groups, suggestions |
-| `src/mcp` | The tools, and the HTTP transport |
-| `src/agent` | Genie: the loop, the ask-or-act gate, the truth check, model providers, the rule-based planner |
-| `src/app`, `src/components` | REST routes and the interface |
-| `evals`, `tests` | 40 end-to-end intents with an independent judge; unit and integration tests |
+| `src/services` | Use cases on top of the database: search, cart, orders, auth, groups, suggestions, AI budget |
+| `src/mcp`, `src/server` | The tools and their HTTP transport; the REST routes |
+| `src/agent` | Genie: readers, vote, planner, talker, truth check |
+| `src/components` | The interface |
+| `src/worker.ts` | The Worker and the Durable Object |
+| `evals`, `tests` | Five evals with recorded model answers; unit and integration tests |
+
+## One Genie turn
+
+```mermaid
+flowchart TB
+  U[User's message] --> RU[Rules]
+  RU -- "only one possible meaning: yes, 2, cancel my order" --> P
+  U --> G1[Gemma]
+  U --> G2[gpt-oss]
+  RU --> GR[Grounding: drop what the user never said]
+  G1 --> GR
+  G2 --> GR
+  GR --> V{Vote per field. Allergies: veto}
+  V -- sure --> P[Planner, plain code]
+  V -- "split, or an allergy only one model heard" --> Q[Ask the user]
+  P -- one tool call at a time --> T[MCP tools]
+  T --> P
+  P --> A[Reply built from the tool results]
+  V -- open question --> K[Talker: model with read-only tools]
+  K --> C[Truth check] --> A
+```
+
+1. **Listen.** Every reader fills in the same form: what the user wants (`act`), dishes, limits, allergies and so on ([reading.ts](src/agent/reading.ts)). A plain "yes" or "2" is read by code alone and never leaves the building.
+2. **Ground.** Code drops whatever the user did not say. Models like to turn "noodles" into "Veg Hakka Noodles". Allergies are the one thing it may not drop.
+3. **Vote** ([vote.ts](src/agent/vote.ts)). Each field is decided separately. A reader's weight is the log-odds of how often it gets *that field* right, learned from labelled phrases. The result is a probability. Below 80%, if the readers disagree, Genie asks "Which did you mean?" with tappable answers.
+4. **Plan** ([plan.ts](src/agent/plan.ts)). A pure function: the reading, the ticket and the results so far go in, the next tool call or the final sentence comes out.
+5. **Speak.** Replies are built from tool results. For Hinglish and Hindi a model translates them, and code compares every number and name with the original. One difference and the original is used.
+
+**Ask or act, in one line:** act when the readers agree or the vote is at least 80% sure; ask when it is split, when there is nothing to act on, or when only one model heard an allergy. Ordering always stops at the preview.
 
 ## Where each rule lives
 
 | Rule | Enforced by |
 |---|---|
 | No dish that breaks an allergy or diet | `vetoesFor` in search, when adding, at preview and again inside the order transaction |
+| An allergy said in the chat counts too | Stored with the chat and loaded with the profile, so the shop enforces it for every tool |
 | No order without a confirmation | `orders.confirmation_id` is NOT NULL, UNIQUE and a foreign key: the database refuses |
 | The yes was for exactly this order | The confirmation stores a fingerprint of dishes, quantities, prices, address, diet and allergies |
 | One yes, one order | A single atomic UPDATE marks the confirmation as used |
 | Second yes above ₹2,000 | The first yes only returns a stage-two confirmation |
+| Models can't change anything | They fill in a form or use read-only tools. `guard` in [genie.ts](src/agent/genie.ts) refuses the rest |
 | Restaurant text can't give orders | Vendor descriptions never leave the database. We write our own summary from typed fields |
 | Users can't see each other | The user comes from the token. No tool takes a user id or an address |
+| A public link can't run up a bill | Model spending is added up per day; at the limit the rules take over |
 
 ### Why the confirmation id lives in code
 
-If "ask before ordering" were a sentence in a prompt, one injected description or one confused model could skip it. Here `place_order` needs an id that only `preview_order` can create. It belongs to one user, matches one exact cart, lasts ten minutes and works once. Inside Genie there is one more check that only a chat can make: the id must come from the reply the user is answering, and that answer must be a plain yes, read by code and not by the model.
+If "ask before ordering" were a sentence in a prompt, one injected description or one confused model could skip it. Here `place_order` needs an id that only `preview_order` can create. It belongs to one user, matches one exact cart, lasts ten minutes and works once. Inside Genie there is one more check that only a chat can make: the id must come from the reply the user is answering, and that answer must be a plain yes, read by code. Even if the whole panel claims to have heard a yes, that is not enough.
 
 ## The ensembles
 
-**Safety: any checker can veto.** Four independent checkers judge every dish. *Label* trusts the allergen fields. *Name* infers ingredients from the dish name. *Peers* looks at how other restaurants label the same dish. *Logic* spots labels that contradict each other. We don't average them, because a wrong "safe" can hurt someone and a wrong "blocked" only hides a dish.
+| Question | Members | Combined by | Why this way |
+|---|---|---|---|
+| What does the user want? | Rules, Gemma, gpt-oss | Weighted vote per field | They fail in different ways: rules miss unusual wording, models invent details |
+| Is there an allergy? | The same three, plus a tripwire | Veto, then ask | Missing one can hurt someone. Asking costs a second |
+| Is this dish safe? | Label, name, peers, logic | Any one can block | A wrong "safe" is worse than a wrong "blocked" |
+| Which dish comes first? | Relevance, rating, speed, price, past orders, time of day | Reciprocal Rank Fusion | Positions can be compared even when rupees and stars can't |
+| Who words the answer? | Gemma, GLM, then the planner | Next one on failure | There is always an answer |
 
-**Search: gate, then fuse.** Every word must match, by spelling, a small typo, or meaning ("light", "breakfast"), so "chicken biryani" never returns paneer biryani. Then separate rankers (relevance, rating, speed, price, past orders, time of day) each order the matches, and Reciprocal Rank Fusion combines their positions. Positions are comparable even when a price and a rating aren't.
+**Safety checkers.** *Label* trusts the allergen fields. *Name* infers ingredients from the dish name. *Peers* looks at how other restaurants label the same dish. *Logic* spots labels that contradict each other.
 
-**Models: a chain.** Gemini, Groq and OpenRouter share one API shape. If one fails, the next takes over in the same turn. The last link is a rule-based planner that needs no network, and it also serves as the baseline in our evals.
-
-## One Genie turn
-
-1. **Ask or act.** Code checks whether the message has anything to act on. For "something nice" or "make it two" with an empty cart, the cart and order tools are removed for that turn, so the model can only ask.
-2. **Loop.** The model calls tools through MCP. Each call streams to the screen. At most ten steps.
-3. **Truth check.** Before a reply is saved, code looks for claims the tools don't support: an order that wasn't placed, or a rupee amount nobody returned. One retry, then the reply is written directly from the tool results.
+**Search: gate, then fuse.** Every word must match, by spelling, a small typo, or meaning ("light", "breakfast"), so "chicken biryani" never returns paneer biryani. Only then do the rankers order the matches.
 
 ## Data model
 
@@ -86,14 +124,15 @@ erDiagram
   group_orders ||--o{ group_guests : joined_by
 ```
 
-Only hashes of tokens and passwords are stored. Each order keeps the prices, address and safety checks as they were when it was placed.
+Only hashes of tokens and passwords are stored. Each order keeps the prices, address and safety checks as they were when it was placed. `chats.memory` holds what "yes" or "the second one" would refer to, as data written by code after every reply.
 
 ## Trade-offs
 
-- **The order simulator is a function, not a job.** The planned times are saved with the order, and the status is worked out from the clock. Nothing to schedule, nothing to lose in a restart, and tests can jump through time. A real kitchen would need events instead.
-- **Live tracking uses server-sent events that check the database.** Simple and works on serverless, at the cost of one small query every couple of seconds per open order.
-- **The MCP server is stateless.** Any server instance can answer any request. It can't push messages to clients, so tracking in Claude means asking again.
-- **Search reads one city's dishes into memory.** That's a few hundred rows and it keeps ranking readable. With a million dishes, the gate would move into a Postgres index.
-- **The yes reader is strict.** "Yes, but make it two" is treated as a change, and an unusual way of saying yes may be asked again. That is the right way to be wrong.
+- **One Durable Object holds the whole shop.** One writer means no races, the database sits next to the code, and there is nothing to configure. It also means one machine's worth of traffic. A real company would use one object per city.
+- **A panel costs more than one model.** About $0.0004 per message that needs it, and two calls instead of one. In return: a shorter wait, no single point of failure, and disagreement as a signal to ask.
+- **Code plans, models don't.** Genie can't do things nobody planned for. In return, every step can be tested, explained and repeated.
+- **The order simulator is a function, not a job.** The planned times are saved with the order, and the status is worked out from the clock. Nothing to schedule and nothing to lose in a restart. A real kitchen would need events instead.
+- **The MCP server is stateless.** It can't push messages to clients, so tracking in Claude means asking again.
+- **The yes reader is strict.** "Yes, but make it two" is a change, and an unusual way of saying yes may be asked again. That is the right way to be wrong.
 - **An explicit price limit is hard, the profile budget is soft.** If you say "under 300", nothing above ₹300 is offered. Going over your usual budget only gives a warning, because you may mean it.
-- **Genie's memory is the last 40 messages plus past orders.** No embeddings: with 46 dish names, counting works better and can be explained.
+- **No embeddings.** With 46 kinds of dishes, counting past orders works better and can be explained.

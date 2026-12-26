@@ -24,6 +24,11 @@ const STEP_WORDS: Record<string, [string, string]> = {
   cancel_order: ["Cancelling", "Cancelled"],
 };
 
+const FIELD_WORDS: Record<string, string> = {
+  act: "what you want", dishes: "the dish", target: "which dish on your ticket", cravings: "the taste", cuisine: "the cuisine", restaurant: "the restaurant",
+  max_price: "the price limit", max_minutes: "the time limit", avoid: "an allergy", usual: "your usual", option: "which option", quantity: "how many",
+};
+
 export function dishesIn(result: SearchResult) {
   return result.restaurants.flatMap((r) => r.dishes.map((d) => ({ ...d, restaurant: r.name })));
 }
@@ -133,7 +138,7 @@ function Heard({ panel }: { panel: Panel }) {
         {panel.by === "code"
           ? "This only has one possible meaning, so no language model was asked."
           : split
-            ? `They disagreed about ${panel.split.map((f) => f.field.replace("_", " ")).join(" and ")}. The vote is ${Math.round(panel.confidence * 100)}% sure.`
+            ? `They disagreed about ${panel.split.map((f) => FIELD_WORDS[f.field] ?? f.field).join(" and ")}. The vote is ${Math.round(panel.confidence * 100)}% sure.`
             : `They agree. The vote is ${Math.round(panel.confidence * 100)}% sure.`}
       </p>
     </div>

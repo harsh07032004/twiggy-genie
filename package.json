@@ -17,6 +17,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate && tsx scripts/bundle-migrations.ts",
     "smoke": "tsx scripts/smoke.ts",
+    "smoke:local": "tsx scripts/smoke-local.ts",
     "eval": "tsx evals/run.ts",
     "eval:labels": "tsx evals/mislabel.ts",
     "types": "wrangler types",
