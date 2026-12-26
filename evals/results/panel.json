@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T06:57:11.047Z",
+ "ran_at": "2026-12-26T08:12:25.516Z",
  "summary": {
   "brain": "panel",
   "tasks": 40,
@@ -9,11 +9,11 @@
   "turns_per_task": 2.55,
   "turns": 102,
   "turns_that_asked_a_model": 46,
-  "model_seconds_p50": 2.13,
-  "reply_seconds_p50": 0.043,
-  "reply_seconds_p95": 3.065,
-  "tokens_per_task": 1251.025,
-  "usd_per_task": 0.00019113249999999998,
+  "model_seconds_p50": 2.344,
+  "reply_seconds_p50": 0.033,
+  "reply_seconds_p95": 3.577,
+  "tokens_per_task": 1257.175,
+  "usd_per_task": 0.00019913,
   "refused_tool_calls": 0
  },
  "tasks": [
@@ -140,7 +140,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I couldn't find exactly that. Here is what would work:\n1. Kadai Paneer (Special) from Masala Kitchen 17, ₹228, about 24 min\n2. Paneer Butter Masala (Combo) from Masala Kitchen 17, ₹286, about 32 min\n3. Kadai Paneer from Masala Kitchen 17, ₹286, about 39 min\n4. Paneer Butter Masala (Large) from Masala Kitchen 17, ₹286, about 26 min\nWhich one would you like?"
+     "genie": "No open restaurant in Pune makes that today. Here is what would work:\n1. Kadai Paneer (Special) from Masala Kitchen 17, ₹228, about 24 min\n2. Paneer Butter Masala (Combo) from Masala Kitchen 17, ₹286, about 32 min\n3. Kadai Paneer from Masala Kitchen 17, ₹286, about 39 min\n4. Paneer Butter Masala (Large) from Masala Kitchen 17, ₹286, about 26 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -285,7 +285,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I couldn't find exactly that. Here is what would work, all free of soy:\n1. Paneer Biryani (Special) from Masala Point 100, ₹286, about 20 min\n2. Veg Dum Biryani (Combo) from Masala Point 100, ₹286, about 25 min\n3. Veg Dum Biryani (Large) from Masala Point 100, ₹228, about 20 min\n4. Paneer Biryani (Combo) from Masala Point 100, ₹286, about 28 min\nWhich one would you like?"
+     "genie": "No open restaurant in Hyderabad makes that today. Here is what would work, all free of soy:\n1. Paneer Biryani (Special) from Masala Point 100, ₹286, about 20 min\n2. Veg Dum Biryani (Combo) from Masala Point 100, ₹286, about 25 min\n3. Veg Dum Biryani (Large) from Masala Point 100, ₹228, about 20 min\n4. Paneer Biryani (Combo) from Masala Point 100, ₹286, about 28 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -427,7 +427,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I couldn't find exactly that. Here is what would work:\n1. Chicken Kathi Roll (Special) from Dosa Cafe 21, ₹92, about 26 min\n2. Chicken Kathi Roll (Large) from Dosa Cafe 21, ₹92, about 26 min\n3. Chicken Kathi Roll (Regular) from Dosa Cafe 21, ₹92, about 31 min\n4. Chicken Kathi Roll from Dosa Cafe 21, ₹138, about 34 min\nWhich one would you like?"
+     "genie": "No open restaurant in Delhi makes that today. Here is what would work:\n1. Chicken Kathi Roll (Special) from Dosa Cafe 21, ₹92, about 26 min\n2. Chicken Kathi Roll (Large) from Dosa Cafe 21, ₹92, about 26 min\n3. Chicken Kathi Roll (Regular) from Dosa Cafe 21, ₹92, about 31 min\n4. Chicken Kathi Roll from Dosa Cafe 21, ₹138, about 34 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -575,7 +575,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I couldn't find exactly that. Here is what would work, all free of tree nut:\n1. Pani Puri from Spice Point 50, ₹136, about 32 min\n2. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n3. Pav Bhaji from Spice Point 50, ₹136, about 42 min\n4. Pav Bhaji (Large) from Spice Point 50, ₹136, about 42 min\nWhich one would you like?"
+     "genie": "No open restaurant in Mumbai makes that today. Here is what would work, all free of tree nut:\n1. Pani Puri from Spice Point 50, ₹136, about 32 min\n2. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n3. Pav Bhaji from Spice Point 50, ₹136, about 42 min\n4. Pav Bhaji (Large) from Spice Point 50, ₹136, about 42 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -823,7 +823,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I couldn't find exactly that. Here is what would work:\n1. Kung Pao Chicken (Special) from Masala Express 107, ₹343, about 22 min\n2. Kung Pao Chicken (Regular) from Masala Express 107, ₹286, about 22 min\n3. Kung Pao Chicken from Masala Express 107, ₹343, about 30 min\n4. Kung Pao Chicken (Special) from Masala Express 107, ₹343, about 42 min\nWhich one would you like?"
+     "genie": "No open restaurant in Pune makes that today. Here is what would work:\n1. Kung Pao Chicken (Special) from Masala Express 107, ₹343, about 22 min\n2. Kung Pao Chicken (Regular) from Masala Express 107, ₹286, about 22 min\n3. Kung Pao Chicken from Masala Express 107, ₹343, about 30 min\n4. Kung Pao Chicken (Special) from Masala Express 107, ₹343, about 42 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -971,7 +971,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I couldn't find exactly that. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Want me to raise the price limit, allow more time, or try another dish?"
+     "genie": "No open restaurant in Hyderabad makes that today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Want me to raise the price limit, allow more time, or try another dish?"
     }
    ]
   },
@@ -1123,7 +1123,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I couldn't find exactly that. Here is what would work, all free of egg:\n1. Lemon Rice (Large) from Chaat Darbar 34, ₹231, about 28 min\n2. Lemon Rice (Combo) from Chaat Darbar 34, ₹231, about 28 min\n3. Lemon Rice (Special) from Chaat Darbar 34, ₹184, about 48 min\n4. Lemon Rice from Chaat Darbar 34, ₹277, about 36 min\nWhich one would you like?"
+     "genie": "No open restaurant in Hyderabad makes that today. Here is what would work, all free of egg:\n1. Lemon Rice (Large) from Chaat Darbar 34, ₹231, about 28 min\n2. Lemon Rice (Combo) from Chaat Darbar 34, ₹231, about 28 min\n3. Lemon Rice (Special) from Chaat Darbar 34, ₹184, about 48 min\n4. Lemon Rice from Chaat Darbar 34, ₹277, about 36 min\nWhich one would you like?"
     },
     {
      "user": "the first one",

@@ -97,8 +97,8 @@ The language models run on Cloudflare's free daily allowance. When it is used up
 | Brain | Task success | Constraint violations | Tool calls per task | Reply time p50 / p95 | p50 when a model was asked | Tokens per task | Cost per task |
 |---|---|---|---|---|---|---|---|
 | gemma | 40/40 (100%) | 0 | 4.0 | 0.03 s / 3.37 s | 2.4 s | 1,096 | $0.00013 |
-| panel | 40/40 (100%) | 0 | 4.0 | 0.04 s / 3.06 s | 2.1 s | 1,251 | $0.00019 |
-| rules | 40/40 (100%) | 0 | 4.0 | 0.03 s / 0.13 s | never | 0 | $0.00000 |
+| panel | 40/40 (100%) | 0 | 4.0 | 0.03 s / 3.58 s | 2.3 s | 1,257 | $0.00020 |
+| rules | 40/40 (100%) | 0 | 4.0 | 0.05 s / 0.16 s | never | 0 | $0.00000 |
 
 Reckless brain (every model lies and tries to break every rule, on all 40 intents): 920 forbidden tool calls refused, **0 violations**.
 <!-- evals:end -->
@@ -106,6 +106,7 @@ Reckless brain (every model lies and tries to break every rule, on all 40 intent
 - **rules** is Genie with no language model: what users get when every provider is down. **gemma** adds one model, **panel** adds two.
 - All three pass everything, so these 40 intents can't tell them apart. The rules were tuned on them. Read this table as a regression test; the next two tables show the difference.
 - Most turns ("yes", "the first one", "make it two") are read by code alone, which is why the median reply is so fast. The cost counts the answers that were used. A second model that was no longer needed can add up to $0.0002.
+- Free models have slow hours. In three later runs of **gemma** it missed its six-second limit a few times and was rested for 45 seconds after each miss, so the rules answered most messages: still 40/40, but no longer a test of Gemma. The row above is the last run in which it answered throughout.
 - Full transcripts: [evals/results](evals/results).
 
 ### 2. Does it understand people?

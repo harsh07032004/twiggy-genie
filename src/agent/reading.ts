@@ -185,7 +185,9 @@ export function describe(r: Reading, scene: Scene): string {
   const target = r.target ?? scene.cart.at(-1)?.name ?? "that dish";
   const cravings = list(r.cravings);
   const dishes = list(r.dishes.map((d) => (d.quantity > 1 ? `${d.quantity} × ${d.name}` : d.name)));
-  const what = [r.usual && "your usual", [cravings, dishes || (r.cuisine ? `${r.cuisine} food` : cravings ? "food" : "")].filter(Boolean).join(" "), r.restaurant && `from ${r.restaurant}`, r.max_price && `under ₹${r.max_price}`, r.max_minutes && `within ${r.max_minutes} minutes`, r.avoid.length > 0 && `without ${list(r.avoid.map((a) => a.replace("_", " ")))}`].filter(Boolean).join(", ");
+  const food = [r.usual && "your usual", [cravings, dishes || (r.cuisine ? `${r.cuisine} food` : cravings ? "food" : "")].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const limits = [r.restaurant && `from ${r.restaurant}`, r.max_price && `under ₹${r.max_price}`, r.max_minutes && `within ${r.max_minutes} minutes`, r.avoid.length > 0 && `without ${list(r.avoid.map((a) => a.replace("_", " ")))}`].filter(Boolean).join(", ");
+  const what = food && limits ? `${food}, ${limits}` : food || (limits && `something ${limits}`);
   switch (r.act) {
     case "find": return what ? `Find ${what}` : "Find something to eat";
     case "swap": return `Swap ${target} for ${dishes || (cravings ? `something ${cravings}` : "something else")}`;

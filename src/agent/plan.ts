@@ -119,8 +119,9 @@ function askWhatKind(): Say {
 function askAddOrSwap(t: Turn): Say {
   const last = t.cart.items.at(-1)!;
   const what = describe({ ...t.reading, act: "find" }, t.scene).replace(/^Find /, "");
+  const { avoid } = t.reading;
   return {
-    say: `You have ${itemsIn(t.cart)} on your ticket. Shall I add ${what} to it, or swap the ${last.name}?`,
+    say: `${avoid.length ? `Nothing with ${words(avoid)} goes on your ticket. ` : ""}You have ${itemsIn(t.cart)} on ${avoid.length ? "it" : "your ticket"}. Shall I add ${what}, or swap the ${last.name}?`,
     meanings: [
       { label: `Add ${what}`, reading: { ...t.reading, settled: "add" } },
       { label: `Swap the ${last.name}`, reading: { ...t.reading, act: "swap", target: last.name, settled: "add" } },
