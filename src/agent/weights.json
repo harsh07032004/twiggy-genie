@@ -1,0 +1,47 @@
+{
+ "ask_below": 0.8,
+ "accuracy": {
+  "rules": {
+   "act": 0.789,
+   "dishes": 0.714,
+   "cuisine": 0.97,
+   "restaurant": 0.97,
+   "cravings": 0.971,
+   "max_price": 0.939,
+   "max_minutes": 0.97,
+   "avoid": 0.929,
+   "usual": 0.97,
+   "target": 0.889,
+   "quantity": 0.889,
+   "option": 0.857
+  },
+  "gemma": {
+   "act": 0.961,
+   "dishes": 0.974,
+   "cuisine": 0.971,
+   "restaurant": 0.971,
+   "cravings": 0.947,
+   "max_price": 0.971,
+   "max_minutes": 0.971,
+   "avoid": 0.978,
+   "usual": 0.971,
+   "target": 0.923,
+   "quantity": 0.923,
+   "option": 0.889
+  },
+  "gpt-oss": {
+   "act": 0.908,
+   "dishes": 0.914,
+   "cuisine": 0.969,
+   "restaurant": 0.969,
+   "cravings": 0.914,
+   "max_price": 0.969,
+   "max_minutes": 0.969,
+   "avoid": 0.977,
+   "usual": 0.969,
+   "target": 0.917,
+   "quantity": 0.917,
+   "option": 0.889
+  }
+ }
+}

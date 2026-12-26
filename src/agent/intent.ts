@@ -1,13 +1,11 @@
-import { parseQuery } from "@/domain/query";
-
 /**
  * Small deterministic readers of the user's message. They decide things that must not depend on a
  * model's mood: whether "yes" really was a yes, and whether there is enough to act on at all.
  */
-const YES_WORDS = new Set("yes yeah yep yup haan han haanji sure ok okay confirm confirmed perfect proceed sahi theek thik place order go ahead do kar karo".split(" "));
+const YES_WORDS = new Set("yes yeah yep yup haan han haanji sure ok okay confirm confirmed perfect proceed sahi theek thik place order go ahead do kar karo हाँ हां जी ठीक सही कर दो".split(" "));
 /** Fine next to a yes, but not a yes on their own. */
-const POLITE_WORDS = new Set("ji please thanks thank you and it the my i this that hai bhai good sounds looks great now again twice total amount for".split(" "));
-const STRONG_YES = /\b(yes|yeah|yep|yup|haan|han|haanji|sure|ok|okay|confirm|confirmed|perfect|proceed|sahi hai|th(?:ee|i)k hai|kar ?do|go ahead|do it|place (?:it|the|my)|order it|sounds good|looks good)\b/i;
+const POLITE_WORDS = new Set("ji please thanks thank you and it the my i this that hai bhai good sounds looks great now again twice total amount for all bhai mangwa mangwado send one".split(" "));
+const STRONG_YES = /\b(yes|yeah|yep|yup|haan|han|haanji|sure|ok|okay|confirm|confirmed|perfect|proceed|sahi hai|th(?:ee|i)k hai|kar ?do|go ahead|do it|place (?:it|the|my)|order it|sounds good|looks good)\b|हाँ|हां|ठीक है|कर दो/i;
 
 /** True only for a plain yes. "Yes but make it two" is a change, not a confirmation. */
 export function isYes(text: string): boolean {
@@ -39,9 +37,9 @@ export function newQuantity(text: string): number | null {
 /** "10 paneer biryanis", "chicken biryani for two" → how many to order. */
 export function orderQuantity(text: string): number {
   const cleaned = text.replace(/(?:₹|rs\.?|under|below|within|in|budget(?: of)?)\s*\d+\s*(?:minutes?|mins?|rupees?)?/gi, " ").replace(/\b(?:house|junction|co|cafe|hub|point|corner|express|kitchen|darbar)\s+\d+/gi, " ");
-  const people = new RegExp(`\\bfor ${NUMBER}\\b`, "i").exec(cleaned);
-  const count = new RegExp(`\\b${NUMBER}\\s+(?:plates?\\s+(?:of\\s+)?)?[a-z]{3,}`, "i").exec(cleaned);
-  const n = asNumber(count?.[1] ?? people?.[1] ?? "1");
+  const people = new RegExp(`\\b(?:for|there are|we are) ${NUMBER}\\b`, "i").exec(cleaned);
+  const count = new RegExp(`\\b${NUMBER}\\s+(?:plates?\\s+(?:of\\s+)?)?(?!of us)[a-z]{3,}|^\\s*(do)\\s+(?!you|it|we|kar)[a-z]{3,}`, "i").exec(cleaned);
+  const n = count?.[2] ? 2 : asNumber(count?.[1] ?? people?.[1] ?? "1");
   return Number.isInteger(n) && n >= 1 && n <= 50 ? n : 1;
 }
 
@@ -50,30 +48,8 @@ export function chosenOption(text: string): number | null {
   const ordinals = ["first", "second", "third", "fourth", "fifth"];
   const word = /\b(first|second|third|fourth|fifth)\b/i.exec(text)?.[1]?.toLowerCase();
   if (word) return ordinals.indexOf(word) + 1;
+  const hindi = /\b(pehl|doosr|dusr|teesr|tisr)[aie]\b/i.exec(text)?.[1]?.toLowerCase();
+  if (hindi) return hindi === "pehl" ? 1 : /^d/.test(hindi) ? 2 : 3;
   const n = /^\s*(?:option|number|no\.?|#)?\s*([1-9])\s*[.!]?\s*$/i.exec(text)?.[1];
   return n ? Number(n) : null;
-}
-
-export type Gate = { decision: "act" | "ask" | "confirm"; reason: string };
-
-/**
- * ASK OR ACT
- *
- * "ask" takes the cart and order tools away for this turn, so the model can look things up but can
- * only finish by asking. It triggers when the message has nothing to act on: no dish, cuisine,
- * craving or limit, and nothing earlier that "it" could mean. The model may still choose to ask in
- * other cases; this gate only makes sure it can never guess in the hopeless ones.
- */
-export function askOrAct(text: string, state: { cartIsEmpty: boolean; hasHistory: boolean; pendingConfirmation: boolean; hasPastOrders?: boolean }): Gate {
-  if (state.hasPastOrders && /\b(usual|last time)\b/i.test(text)) return { decision: "act", reason: "\"The usual\" is known from past orders." };
-  if (state.pendingConfirmation && isYes(text)) return { decision: "confirm", reason: "The user said yes to the preview." };
-  const refersBack = newQuantity(text) !== null || /\b(it|that|them|those|same|swap|replace|instead|remove)\b/i.test(text);
-  const parsed = parseQuery(text);
-  const hasSubject = parsed.terms.some((t) => !/^(make|same|swap|replace|again|usual|surprise|double|thing|stuff|hello|hey|thank|yes|sure|okay|confirm|maybe|idea|suggest|suggestion|people|friend|family|plate)$/.test(t));
-
-  if (state.hasHistory || !state.cartIsEmpty) return { decision: "act", reason: "Earlier messages or the cart give this request a meaning." };
-  if (refersBack && !hasSubject) return { decision: "ask", reason: "It refers to something, but the cart is empty and nothing was discussed yet." };
-  if (newQuantity(text) !== null) return { decision: "ask", reason: "It changes a quantity, but the cart is empty." };
-  if (!hasSubject && parsed.maxPrice === null && parsed.maxEta === null) return { decision: "ask", reason: "It names no dish, cuisine, craving or limit." };
-  return { decision: "act", reason: "The request says enough to search." };
 }
