@@ -69,6 +69,8 @@ export function parseQuery(text: string): ParsedQuery {
     }
   };
   rest = rest.replace(AVOID, (whole, a?: string, b?: string) => (note((a ?? b)!) ? (/allerg|intoleran/.test(whole) ? " allergic " : " without ") : whole));
+  // The name of the illness says what to keep away: "I'm coeliac, noodles please".
+  rest = rest.replace(/(\bnot )?\bco?eliacs?(?: disease)?\b/g, (_, not?: string) => (not || note("gluten"), " "));
   // "Allergic to dairy, gluten and soy" is one list. After "no peanuts" only "or" goes on: in "no peanuts and egg curry" the egg is wanted.
   for (const list of [/ allergic \s*(?:,|&|and|or|aur|ya)\s*(?:to\s+)?((?:tree[ _-]?)?[a-z]+)/, / without \s*(?:or|nor|ya|,\s*no|and no)\s+((?:tree[ _-]?)?[a-z]+)/]) {
     for (let m = list.exec(rest); m && note(m[1]!); m = list.exec(rest)) rest = rest.replace(m[0], m[0].startsWith(" allergic") ? " allergic " : " without ");

@@ -11,6 +11,7 @@ import { tasteOf } from "@/services/search";
 import { cravingsServed } from "@/services/suggestions";
 import { hasFact } from "./facts";
 import { aboutSomebody, asksWhatIsInIt, comparedIn, isYes, mannerOf, wantsCancel, wantsOthers } from "./intent";
+import { cantDo, sayUnchecked, uncheckedAllergy, WITHOUT_MEAT } from "./limits";
 import { type Later, loadChat, type Memory, type Offer, saveChat } from "./memory";
 import { listen } from "./panel";
 import { askAboutAllergy, askWhichMeaning, meaningsOf, type Move, plan, resolve, type Result, type Say, type Turn } from "./plan";
@@ -79,11 +80,12 @@ export async function runTurn(
   const isNew = resolved === heard.reading;
   // A diet works the same way when it is about a person. In "something veg" it is only about this wish.
   const said = steps ? null : dietSaid(text);
-  const person = said && aboutSomebody(text) ? said : null;
+  const unchecked = uncheckedAllergy(text);
+  const person = said && aboutSomebody(text) ? said : unchecked?.meat ? WITHOUT_MEAT : null;
   const reading = isNew ? withDiet(withManner(resolved, text, before), said?.word, text) : resolved;
   // "I'm vegetarian today" is heard by code, so it isn't in what the panel says it heard.
-  emit({ type: "panel", panel: steps ? { ...heard.panel, heard: `${describe(steps.change, scene)}, then: ${heard.panel.heard}` } : said && reading.diet ? { ...heard.panel, heard: describe(reading, scene) } : heard.panel });
-  const avoid = ALLERGENS.filter((a) => (before.avoid.includes(a) || reading.avoid.includes(a) || then?.reading.avoid.includes(a) || person?.avoid.includes(a)) && !reading.allow?.includes(a));
+  emit({ type: "panel", panel: unchecked ? { ...heard.panel, heard: `Allergy: ${unchecked.foods.join(", ")}` } : steps ? { ...heard.panel, heard: `${describe(steps.change, scene)}, then: ${heard.panel.heard}` } : said && reading.diet ? { ...heard.panel, heard: describe(reading, scene) } : heard.panel });
+  const avoid = ALLERGENS.filter((a) => (before.avoid.includes(a) || reading.avoid.includes(a) || then?.reading.avoid.includes(a) || person?.avoid.includes(a) || unchecked?.avoid.includes(a)) && !reading.allow?.includes(a));
   const diet = person ? stricter(person.diet, before.diet) : before.diet;
   let noted = "";
   if (avoid.join() !== before.avoid.join() || diet !== before.diet) {
@@ -140,7 +142,10 @@ export async function runTurn(
     // With one thing to do there is nothing to ask: Genie does it, and the preview shows the result.
     if (meanings.length === 1) turn.reading = rivals.find((r) => describe(r, scene) === meanings[0]!.label)!;
     const isOpen = turn.reading.act === "chat" && !turn.reading.avoid.length && !hasFact(text) && !comparedIn(text).length && !asksWhatIsInIt(text);
-    if (doubt.length) {
+    const refusal = unchecked ? sayUnchecked(unchecked) : turn.reading.act === "find" || turn.reading.act === "swap" ? cantDo(text) : null;
+    if (refusal) {
+      move = { say: refusal };
+    } else if (doubt.length) {
       move = askAboutAllergy(doubt, reading);
     } else if (meanings.length > 1) {
       move = askWhichMeaning(meanings);

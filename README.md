@@ -150,7 +150,7 @@ One phrase more than its best member is luck, so we don't claim that the panel i
 
 | Listener | Allergy kept away (24) | Food blocked by mistake (12 traps) | Asked "are you allergic?" |
 |---|---|---|---|
-| Rules | 4 | 0 | 0 |
+| Rules | 6 | 0 | 0 |
 | gpt-oss | 22 | 1 | 0 |
 | Gemma | 23 | 1 | 0 |
 | Majority vote | 22 | 0 | 0 |
@@ -183,6 +183,7 @@ The last run held **1,200 conversations with 10,800 replies: 0 broken promises**
 
 | What went wrong | How we found it | Fix |
 |---|---|---|
+| With the rules alone, "I am allergic to fish" was read as a wish for fish, and a "yes" ordered Fish Fry. The menus label no fish, so the form had no place for it | A check after submitting | Code looks for allergies the menus don't label before anything is planned. Genie says it can't check them and orders nothing |
 | Someone asked for pani puri and a biryani, corrected Genie four times and said yes. They got two chicken biryanis, a veg biryani they never wanted, and no pani puri | A real conversation on the live app | The planner was rewritten around goals: it works out what the ticket should be, then the difference. A second restaurant becomes a second order. Eval 6 replays conversations like this one |
 | With one model slow and one silent, "nope, a pani puri and a biryani" was read as a plain no | Replaying that conversation with the real models | Grounding repairs the slips we know, a reader without an opinion no longer outvotes the others, and eval 6 imitates those slips |
 | "Something vegetarian under 300" offered a chicken biryani, because the profile said "eats everything" | Talking to the real models | A diet said in the chat is a hard rule in the search and in the shop. It can only make the profile stricter |

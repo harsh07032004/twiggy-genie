@@ -6,6 +6,8 @@ import type { OrderView, placeOrder, previewOrder } from "@/services/orders";
 import { CHEAPEST, type searchRestaurants, UNRELATED, WHY_NOT } from "@/services/search";
 import { factAbout, type Profile } from "./facts";
 import { asksWhatIsInIt, dishAskedAbout, isYes, type Manner, orderQuantity, wantsAllGone, comparedIn, startsOver, wantsCancel, wantsList, wantsOthers, wantsSurprise, wantsToLook } from "./intent";
+import { MAX_QUANTITY } from "@/services/cart";
+import { tooMany } from "./limits";
 import type { Later, Meaning, Memory, Offer } from "./memory";
 import { type Craving, describe, DIET_WORDS, dishWords, EMPTY, type Reading, type Scene } from "./reading";
 
@@ -603,6 +605,7 @@ function swap(t: Turn): Move | Goal {
 
 function changeQuantity(t: Turn): Move | Goal {
   const { quantity } = t.reading;
+  if (quantity !== null && quantity > MAX_QUANTITY) return { say: tooMany(quantity) };
   const items = everything(now(t));
   if (quantity !== null && items.length > 1 && !t.reading.target && /\b(?:both|each|all|dono|sab)\b/i.test(t.scene.text)) return { goal: edited(now(t), () => quantity) };
   const item = itemMeant(t);
