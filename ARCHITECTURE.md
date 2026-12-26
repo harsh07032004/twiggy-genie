@@ -68,7 +68,7 @@ flowchart TB
 
 1. **Listen.** Every reader fills in the same form: what the user wants (`act`), dishes, limits, allergies and so on ([reading.ts](src/agent/reading.ts)). A plain "yes" or "2" is read by code alone and never leaves the building.
 2. **Ground.** Code drops whatever the user did not say. Models like to turn "noodles" into "Veg Hakka Noodles". Allergies are the one thing it may not drop.
-3. **Vote** ([vote.ts](src/agent/vote.ts)). Each field is decided separately. A reader's weight is the log-odds of how often it gets *that field* right, learned from labelled phrases. The result is a probability. Below 80%, if the readers disagree and at least two of the meanings are something Genie could do, it asks "Which did you mean?" with tappable answers.
+3. **Vote** ([vote.ts](src/agent/vote.ts)). Each field is decided separately. A reader's weight is the log-odds of how often it gets *that field* right, learned from labelled phrases. The result is a probability. Below 80%, if the readers disagree and at least two of the meanings are something Genie could do, it asks "Which did you mean?" with tappable answers. Allergies are not voted on: one reader is enough when the user named the food, and two are needed when nobody typed it, so a single model can't invent one.
 4. **Plan** ([plan.ts](src/agent/plan.ts)). A pure function: the reading, the ticket and the results so far go in, the next tool call or the final sentence comes out.
 5. **Speak.** Replies are built from tool results. For Hinglish and Hindi a model translates them, and code compares every number and name with the original. One difference and the original is used.
 
