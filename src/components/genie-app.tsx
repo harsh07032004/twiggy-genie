@@ -1,10 +1,13 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/types";
+import type { View } from "@/scene/table";
 import type { Allergen } from "@/domain/diet";
 import { api, type Cart, type Group, type Order, type Preview, type Profile, rupees, type SearchResult, streamChat } from "./api";
 import { Logo } from "./bits";
 import { type Message, MessageView, dishesIn } from "./chat";
 import { ConnectDialog, GroupDialog, ProfileDialog } from "./dialogs";
+import { ticketPlate } from "@/scene/places";
+import { TableView } from "./table-view";
 import { CartTicket, OrderTicket } from "./ticket";
 import { useVoice } from "./use-voice";
 
@@ -17,6 +20,10 @@ const UPDATES: Record<string, (o: Order) => string> = {
   OUT_FOR_DELIVERY: (o) => `On the way. About ${o.minutes_left} minutes to go.`,
   DELIVERED: () => "Delivered. Enjoy your food!",
 };
+
+/** Looking down at the food, and across at the lid. */
+const OPEN: View = { shiftX: 0, shiftY: 0.03, distance: 8.6, tilt: 0.9 };
+const COVERED: View = { shiftX: 0, shiftY: 0.09, distance: 9.2, tilt: 0.5 };
 
 export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () => Promise<void> }) {
   const [profile, setProfile] = useState(initial.profile);
@@ -34,6 +41,7 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
   const [ideas, setIdeas] = useState<string[]>([]);
   const [dialog, setDialog] = useState<"profile" | "connect" | "group" | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [outside, setOutside] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -131,16 +139,20 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
     return () => source.close();
   }, [orderId]);
 
-  // While friends are adding dishes, keep the ticket and the guest list fresh.
+  // Friends, or the user's own assistant somewhere else, may be adding dishes. Let them land on this plate too.
+  const others = group !== null || outside;
   useEffect(() => {
-    if (!group) return;
+    if (!others || busy) return;
     const timer = setInterval(() => {
       if (document.hidden) return;
-      void refreshCart();
-      api<{ group: Group }>("/api/group").then((r) => setGroup(r.group), () => {});
-    }, 4000);
+      api<Initial>("/api/me").then((r) => {
+        setCart(r.cart);
+        setGroup(r.group);
+        setOrder((mine) => (r.order && r.order.order_id !== mine?.order_id ? r.order : mine));
+      }, () => {});
+    }, 3000);
     return () => clearInterval(timer);
-  }, [group, refreshCart]);
+  }, [others, busy]);
 
   async function changeQuantity(dishId: string, quantity: number) {
     setBusy(true);
@@ -172,6 +184,8 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
   // In a group order every guest's allergies apply to the whole ticket (the server enforces it).
   const mine = [...new Set([...profile.allergens, ...avoid])];
   const everyonesAllergens = [...new Set([...mine, ...(group?.guests ?? []).flatMap((g) => g.allergens)])];
+  const onItsWay = active !== null && cart.items.length === 0 && orderId !== null;
+  const plate = cart.items.length ? cart.items : active && active.status !== "CANCELLED" ? active.items : [];
   const itemCount = cart.items.reduce((n, i) => n + i.quantity, 0);
   const lastGenie = messages.findLast((m) => m.role !== "update")?.id;
 
@@ -185,7 +199,7 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
         </button>
         <nav>
           <button type="button" className="plain" onClick={() => setDialog("group")}>{group ? `Group (${group.guests.length})` : "Order with friends"}</button>
-          <button type="button" className="plain" onClick={() => setDialog("connect")}>Use in Claude</button>
+          <button type="button" className="plain" onClick={() => setDialog("connect")}>Use your own AI</button>
           {messages.length > 0 && <button type="button" className="plain" onClick={newChat} disabled={busy}>New chat</button>}
         </nav>
       </header>
@@ -195,7 +209,7 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
           {messages.length === 0 && (
             <li className="hello">
               <h1>What are you hungry for?</h1>
-              <p>Say it however you like, in English or Hinglish. You&apos;ll always see the ticket before anything is ordered.</p>
+              <p>Say it however you like, in English, Hinglish or Hindi. You&apos;ll always see the ticket before anything is ordered.</p>
             </li>
           )}
           {messages.map((m) => <MessageView key={m.id} message={m} isLast={m.id === lastGenie} busy={busy} onSay={say} />)}
@@ -224,15 +238,21 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
       </footer>
 
       <button type="button" className="sheet-toggle" aria-expanded={sheet} onClick={() => setSheet(!sheet)}>
-        {sheet ? "Back to chat" : cart.items.length ? `Ticket: ${itemCount} ${itemCount === 1 ? "item" : "items"}, ${rupees(cart.total)}` : active ? `Order: ${active.status.replaceAll("_", " ").toLowerCase()}` : "Your ticket is blank"}
+        {sheet ? "Back to chat" : cart.items.length ? `Ticket: ${itemCount} ${itemCount === 1 ? "item" : "items"}, ${rupees(cart.total)}` : active ? `Order: ${active.status.replaceAll("_", " ").toLowerCase()}` : "Your plate is empty"}
       </button>
       <aside className={`rail ${sheet ? "open" : ""}`}>
+        <TableView
+          places={ticketPlate(plate)} view={onItsWay ? COVERED : OPEN} covered={onItsWay} thinking={busy} hot={active?.status === "PREPARING" || (active?.status === "DELIVERED" && !cart.items.length)}
+          label={plate.length ? `${onItsWay ? "Under the lid" : "On your plate"}: ${plate.map((i) => `${i.quantity} ${i.name}`).join(", ")}` : "An empty brass plate"}
+        />
+        <div className="tickets">
         {active && <OrderTicket order={active} onCancel={() => { setSheet(false); void say("Cancel my order"); }} />}
         {showCart && <CartTicket cart={cart} diet={profile.diet} allergens={everyonesAllergens} busy={busy} onQuantity={changeQuantity} onOrder={() => { setSheet(false); void say("Show me the order preview"); }} />}
+        </div>
       </aside>
 
       {dialog === "profile" && <ProfileDialog profile={profile} onClose={() => setDialog(null)} onLogout={logout} onSaved={(p) => { setProfile(p); void refreshCart(); }} />}
-      {dialog === "connect" && <ConnectDialog onClose={() => setDialog(null)} />}
+      {dialog === "connect" && <ConnectDialog onKey={() => setOutside(true)} onClose={() => setDialog(null)} />}
       {dialog === "group" && <GroupDialog group={group} onChange={(g) => { setGroup(g); void refreshCart(); }} onClose={() => setDialog(null)} />}
     </div>
   );

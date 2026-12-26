@@ -1,5 +1,4 @@
-import "@fontsource/baloo-2/600.css";
-import "@fontsource/baloo-2/700.css";
+import "@fontsource/rozha-one/400.css";
 import "@fontsource/mukta/400.css";
 import "@fontsource/mukta/600.css";
 import "@fontsource/spline-sans-mono/400.css";
@@ -29,14 +28,16 @@ function App() {
   if (screen.is === "landing") return <Landing onEnter={load} />;
   if (screen.is === "error") {
     return (
-      <main className="guest">
-        <p className="error" role="alert">{screen.message}</p>
-        <div className="actions"><button type="button" className="primary" onClick={load}>Try again</button></div>
-      </main>
+      <div className="guest-page">
+        <main className="guest">
+          <p className="error" role="alert">{screen.message}</p>
+          <div className="actions"><button type="button" className="primary" onClick={load}>Try again</button></div>
+        </main>
+      </div>
     );
   }
   return null;
 }
 
 const groupId = /^\/g\/([\w-]+)\/?$/.exec(window.location.pathname)?.[1];
-createRoot(document.getElementById("root")!).render(<StrictMode>{groupId ? <GuestPage groupId={groupId} /> : <App />}</StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode>{groupId ? <div className="guest-page"><GuestPage groupId={groupId} /></div> : <App />}</StrictMode>);

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import dishesJson from "../data/dishes.json";
 import restaurantsJson from "../data/restaurants.json";
-import { ALLERGENS, type Allergen, DIETS, parseAllergens, parseDiet, type VegType } from "@/domain/diet";
+import { ALLERGENS, type Allergen, baseDishName, DIETS, parseAllergens, parseDiet, type VegType } from "@/domain/diet";
 import { etaMinutes, travelMinutes } from "@/domain/geo";
 import { planSchedule, statusAt } from "@/domain/lifecycle";
 import { parseQuery } from "@/domain/query";
 import { fuse, matchCandidates, rankPositions, termMatch } from "@/domain/ranking";
 import { isSafe, peerAllergensOf, type SafetyDish, vetoesFor } from "@/domain/safety";
+import { ON_SHOW, plateFor } from "@/domain/thali";
 import { assertSafeName, looksInjected } from "@/domain/untrusted";
 
 const peers = peerAllergensOf(dishesJson.map((d) => ({ id: d.id, restaurantId: d.restaurant_id, name: d.name, allergens: d.allergens as Allergen[] })));
@@ -169,4 +170,25 @@ it("hears a whole list of allergies, but not the dish that follows", () => {
   expect(parseQuery("no peanuts or soy").avoid).toEqual(["peanut", "soy"]);
   expect(parseQuery("no peanuts and egg curry")).toMatchObject({ avoid: ["peanut"], terms: ["egg", "curry"] });
   expect(parseQuery("a wrap without onions")).toMatchObject({ avoid: [], terms: expect.arrayContaining(["wrap"]) });
+});
+
+describe("the plate on the first page", () => {
+  it("carries the same labels as the catalogue", () => {
+    for (const d of ON_SHOW) {
+      const real = dishesJson.find((x) => baseDishName(x.name) === d.name)!;
+      expect([d.name, d.vegType, d.jainFriendly, [...d.allergens].sort()]).toEqual([real.name.replace(/ \(.*/, ""), real.veg_type, real.jain_friendly, [...real.allergens].sort()]);
+    }
+  });
+
+  it("never shows a dish the visitor can't eat, for every diet and every set of allergies", () => {
+    for (const diet of DIETS) {
+      for (let set = 0; set < 2 ** ALLERGENS.length; set++) {
+        const allergens = ALLERGENS.filter((_, i) => set & (1 << i));
+        const { dishes } = plateFor({ diet, allergens });
+        for (const name of dishes) if (name) expect(isSafe(ON_SHOW.find((d) => d.name === name)!, { diet, allergens })).toBe(true);
+        expect(dishes.filter(Boolean).length).toBeGreaterThanOrEqual(4);
+        expect(new Set(dishes.filter(Boolean)).size).toBe(dishes.filter(Boolean).length);
+      }
+    }
+  });
 });

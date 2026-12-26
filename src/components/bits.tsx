@@ -25,9 +25,8 @@ export function Spice({ level }: { level: number }) {
 export function Logo() {
   return (
     <span className="logo">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M4 20c0-7 6-13 15-14 5-.6 8-2 9-3 1 9-3 20-14 22-3 .5-6 0-8-1l-3 4-2-1.5 4-5c-.7-.5-1-1-1-1.5z" fill="var(--haldi)" />
-        <path d="M7 23c4-6 9-10 16-14" stroke="var(--leaf)" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+        <path d="M14.5 6.2a1.7 1.7 0 0 1 1 3.1c2.1.3 3.8 1.3 4.6 2.9H8.9c.8-1.6 2.5-2.6 4.6-2.9a1.7 1.7 0 0 1 1-3.1zM7.2 13.5h14.3c3.6-.4 4.4-3.7 8.9-4.3-.7 6.2-3.7 10.6-9.2 11.6a10 10 0 0 1-4.2 2.3l2.7 3.3H9.3l2.7-3.3c-2.7-.7-4.8-2.4-5.6-4.7C2.6 18 1.4 16 1.8 14c.4-1.9 2.5-2.6 5-1.6zm-3.6 1c-.2 1 .6 1.8 2.2 2.1-.1-.8 0-1.6.3-2.3-1.3-.6-2.3-.6-2.5.2z" />
       </svg>
       Twiggy Genie
     </span>

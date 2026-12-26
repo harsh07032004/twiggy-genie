@@ -17,10 +17,7 @@ export function CartTicket({ cart, diet, allergens, busy, onQuantity, onOrder }:
 }) {
   if (!cart.items.length) {
     return (
-      <section className="ticket blank" aria-label="Your cart">
-        <h2>Your ticket is blank</h2>
-        <p>Dishes appear here as Genie adds them.</p>
-      </section>
+      <p className="blank">Your plate is empty. Whatever you wish for lands on it.</p>
     );
   }
   const { budget } = cart;

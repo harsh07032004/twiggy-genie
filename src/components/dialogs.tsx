@@ -64,23 +64,23 @@ export function ProfileDialog({ profile, onSaved, onClose, onLogout }: { profile
   );
 }
 
-export function ConnectDialog({ onClose }: { onClose: () => void }) {
+export function ConnectDialog({ onKey, onClose }: { onKey: () => void; onClose: () => void }) {
   const [token, setToken] = useState("");
   const [error, setError] = useState("");
   const url = `${window.location.origin}/mcp`;
   const config = JSON.stringify({ mcpServers: { twiggy: { command: "npx", args: ["-y", "mcp-remote", url, "--header", `Authorization:Bearer ${token}`] } } }, null, 2);
   const cursor = JSON.stringify({ mcpServers: { twiggy: { url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2);
   return (
-    <Dialog title="Use Twiggy in your own assistant" onClose={onClose}>
-      <p>Order from Claude, Cursor or any app that supports MCP. Your diet, allergies and confirmations work the same there.</p>
+    <Dialog title="Order with your own AI" onClose={onClose}>
+      <p>Order from any assistant that supports MCP. Your diet, allergies and confirmations work the same there. Keep this page open, and what it orders lands on your plate here.</p>
       {!token ? (
-        <button type="button" className="primary" onClick={() => api<{ token: string }>("/api/tokens", { method: "POST" }).then((r) => setToken(r.token), (e) => setError(e.message))}>Create my key</button>
+        <button type="button" className="primary" onClick={() => api<{ token: string }>("/api/tokens", { method: "POST" }).then((r) => { setToken(r.token); onKey(); }, (e) => setError(e.message))}>Create my key</button>
       ) : (
         <>
           <p>This key is shown only once. Anyone who has it can order as you, so keep it private.</p>
           <div className="copyrow"><code>{token}</code><Copy text={token} label="Copy key" /></div>
-          <h3>Claude Desktop</h3>
-          <p>Settings, Developer, Edit config:</p>
+          <h3>Desktop assistants</h3>
+          <p>Add this to the app&apos;s MCP config file:</p>
           <pre>{config}</pre><Copy text={config} label="Copy config" />
           <h3>Cursor</h3>
           <p>In <code>.cursor/mcp.json</code>:</p>

@@ -19,7 +19,7 @@ const STEP_WORDS: Record<string, [string, string]> = {
   update_cart_item: ["Changing your ticket", "Changed ticket"],
   view_cart: ["Checking your ticket", "Checked ticket"],
   preview_order: ["Preparing the preview", "Previewed"],
-  place_order: ["Placing the order", "Order step"],
+  place_order: ["Asking the shop", "Asked the shop"],
   track_order: ["Finding your order", "Found order"],
   cancel_order: ["Cancelling", "Cancelled"],
 };
