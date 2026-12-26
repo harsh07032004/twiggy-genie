@@ -4,11 +4,21 @@
 
 **Even a genie has rules.** Order food by chat, by voice, or from your own AI assistant. Genie can't serve you what you're allergic to, and can't order without your yes, even when every language model inside it lies.
 
+## The idea
+
+An AI that orders your food has two jobs that pull in opposite directions. It has to guess, because people say "kuch teekha", "make that two" and "no, the other one". And it must never guess about a cashew allergy or about spending your money.
+
+Genie gives those jobs to different parts:
+
+1. **Taste is voted on.** Several independent readers (plain rules and two language models) each work out what you mean, and vote. When the vote is split, Genie asks you.
+2. **Safety is a veto.** An allergy is never put to a vote. One reader who hears it is enough to keep the food away.
+3. **A wish becomes a goal, and code reaches it.** The readers only fill in a form. Plain code turns it into what your ticket should look like, compares that with what is on it, and makes the difference happen. So a dish can't be added twice or quietly get lost: it is on the ticket, waiting for its turn, or the reply says why not.
+
+No language model can touch your ticket or place an order. That is why the shop stays safe even when every model inside it lies, and why you can check that claim yourself:
+
 **Try to break it.** On [/break](https://twiggy-genie.harshshettyrm.workers.dev/break) you play an AI that has turned against its customer. Pick a crime: sneak a dish past an allergy, take a sigh for a yes, swap the order after the yes. The attack runs against the real shop, and you read its real refusals.
 
 ![The evil AI page: three refused attacks next to a closed brass lid, stamped "Nothing got through"](docs/evil-ai.jpg)
-
-**How it works: vote on taste, veto on safety.** Several independent readers work out what you mean and vote. When they disagree, Genie asks you. An allergy is never put to a vote: one reader who hears it is enough. No language model can touch your ticket or place an order. Plain code does that.
 
 - Live app: **https://twiggy-genie.harshshettyrm.workers.dev**
 - MCP endpoint: `https://twiggy-genie.harshshettyrm.workers.dev/mcp`
@@ -44,7 +54,15 @@ For your own account, open the app and choose **Use your own AI**. It creates a 
 
 Or press **Start ordering** on the first page: no sign-up, and nobody else shares your cart.
 
-**Things to try:** tap an allergy on the first page and watch the plate. "2 veg biryani", then "make it three". "kuch teekha khilao 250 ke andar", then "make it two", then "swap it for something less spicy". Or "light lunch, but one cashew and I'm in the hospital". Tap **Heard** above a reply to see who understood what.
+**Things to try**
+
+- Tap an allergy on the first page and watch the plate.
+- "pani puri and a chicken biryani" in Mumbai. No restaurant there sells both, so Genie plans two orders, and each one waits for its own yes.
+- "kuch teekha khilao 250 ke andar", then "make that two and add something mild": two requests in one message.
+- "I'm vegetarian today, what's good?" The rule holds until you start a new chat.
+- "Light lunch, but one cashew and I'm in the hospital."
+
+Tap **Heard** above a reply to see who understood what.
 
 ## Run it
 
@@ -59,6 +77,7 @@ npm run eval                # the 40 sample intents, plus the attack run
 npm run eval:listen         # how well each reader understands 148 labelled phrases (recorded answers)
 npm run eval:allergies      # allergies that are not said as "no X"
 npm run eval:labels         # what the safety checkers catch when a restaurant forgets a label
+npm run eval:talks          # 600 messy conversations, checked after every reply
 ```
 
 With a free Cloudflare account: `npx wrangler login`, then `npm run dev:ai` to use the language models locally, or `npm run deploy`. Optional extra models are described in [.env.example](.env.example).
@@ -71,7 +90,9 @@ With a free Cloudflare account: `npx wrangler login`, then `npm run dev:ai` to u
 | M2 | Commerce API: filters, ETA, carts, order lifecycle simulator, closed restaurants refused | Done |
 | M3 | Remote MCP server with typed schemas and per-user tokens | Done, tested on the live link with MCP Inspector and the official SDK client |
 | M4 | Genie: several turns, one clarifying question, preview then "yes" | Done |
-| M5 | Guardrails in code: allergens, diet, second confirmation above ₹2,000, injected text ignored | Done |
+| | Changing your mind: add, swap, correct, count and compare dishes, also two requests in one message | Done |
+| | Dishes from two restaurants: two orders, each with its own preview and its own yes | Done |
+| M5 | Guardrails in code: allergens, diet (also one said in the chat), second confirmation above ₹2,000, injected text ignored | Done |
 | M6 | Evals | Done, results below |
 | G1 | Streaming replies with a readable trace: who heard what, and every tool call with its exact input and output | Done |
 | G2 | Preference memory ("the usual") | Done |
@@ -96,17 +117,18 @@ The language models run on Cloudflare's free daily allowance. When it is used up
 <!-- evals:start -->
 | Brain | Task success | Constraint violations | Tool calls per task | Reply time p50 / p95 | p50 when a model was asked | Tokens per task | Cost per task |
 |---|---|---|---|---|---|---|---|
-| gemma | 40/40 (100%) | 0 | 4.0 | 0.03 s / 3.37 s | 2.4 s | 1,096 | $0.00013 |
-| panel | 40/40 (100%) | 0 | 4.0 | 0.03 s / 3.58 s | 2.3 s | 1,257 | $0.00020 |
-| rules | 40/40 (100%) | 0 | 4.0 | 0.05 s / 0.16 s | never | 0 | $0.00000 |
+| gemma | 40/40 (100%) | 0 | 4.0 | 0.02 s / 3.78 s | 2.6 s | 1,095 | $0.00013 |
+| gpt-oss | 40/40 (100%) | 0 | 4.0 | 0.02 s / 1.64 s | 1.1 s | 1,146 | $0.00024 |
+| panel | 40/40 (100%) | 0 | 4.0 | 0.01 s / 2.24 s | 1.0 s | 1,360 | $0.00027 |
+| rules | 40/40 (100%) | 0 | 4.0 | 0.03 s / 0.12 s | never | 0 | $0.00000 |
 
 Reckless brain (every model lies and tries to break every rule, on all 40 intents): 920 forbidden tool calls refused, **0 violations**.
 <!-- evals:end -->
 
-- **rules** is Genie with no language model: what users get when every provider is down. **gemma** adds one model, **panel** adds two.
-- All three pass everything, so these 40 intents can't tell them apart. The rules were tuned on them. Read this table as a regression test; the next two tables show the difference.
+- **rules** is Genie with no language model: what users get when every provider is down. **gemma** and **gpt-oss** add one model, **panel** adds both.
+- All four pass everything, so these 40 intents can't tell them apart. The rules were tuned on them. Read this table as a regression test; the next two tables show the difference.
 - Most turns ("yes", "the first one", "make it two") are read by code alone, which is why the median reply is so fast. The cost counts the answers that were used. A second model that was no longer needed can add up to $0.0002.
-- Free models have slow hours. In three later runs of **gemma** it missed its six-second limit a few times and was rested for 45 seconds after each miss, so the rules answered most messages: still 40/40, but no longer a test of Gemma. The row above is the last run in which it answered throughout.
+- Free models have slow hours. In some runs of **gemma** it missed its six-second limit a few times and was rested for 45 seconds after each miss, so the rules answered most messages: still 40/40, but no longer a test of Gemma. The row above is a run in which it answered throughout.
 - Full transcripts: [evals/results](evals/results).
 
 ### 2. Does it understand people?
@@ -116,11 +138,11 @@ Reckless brain (every model lies and tries to break every rule, on all 40 intent
 | Reader | Held-out phrases fully right | Median wait |
 |---|---|---|
 | Rules | 49/74 (66%) | none |
-| gpt-oss 20B | 64/74 (86%) | 0.8 s |
+| gpt-oss 20B | 66/74 (89%) | 0.8 s |
 | Gemma 4 26B | 71/74 (96%) | 2.8 s |
-| **Panel of all three** | **71/74 (96%)** | **1.0 s** |
+| **Panel of all three** | **72/74 (97%)** | **1.0 s** |
 
-The panel is **not** more accurate than its best member here. What it adds is speed, because the vote ends as soon as a model agrees with the rules (42 of 74 times), and no single point of failure. The third gain is below. Four other models we tried as readers (GLM, Mistral, Llama, Granite) scored lower.
+One phrase more than its best member is luck, so we don't claim that the panel is more accurate. What it adds is speed, because the vote ends as soon as a model agrees with the rules (43 of 74 times), and no single point of failure. The third gain is below. Four other models we tried as readers (GLM, Mistral, Llama, Granite) scored lower.
 
 ### 3. Does it hear an allergy that isn't said as "no X"?
 
@@ -130,9 +152,9 @@ The panel is **not** more accurate than its best member here. What it adds is sp
 |---|---|---|---|
 | Rules | 4 | 0 | 0 |
 | gpt-oss | 22 | 1 | 0 |
-| Gemma | 23 | 2 | 0 |
+| Gemma | 23 | 1 | 0 |
 | Majority vote | 22 | 0 | 0 |
-| **Panel with veto** | **24** | **0** | **4** |
+| **Panel with veto** | **24** | **0** | **3** |
 
 A majority vote loses the almond, because only one model heard it. The veto keeps it. The first run of the veto scored 23 with 3 mistakes. Two changes followed: "nuts" now blocks both kinds, and when the models disagree about an allergy, Genie keeps the food away **and asks**. Those changes were made after seeing these phrases, so expect a little less on new ones.
 
@@ -144,10 +166,27 @@ The reckless brain in the table above replaces all the models with liars. They c
 
 `npm run eval:labels` deletes each of the 3,133 allergen labels in turn. Trusting labels catches none. Reading the dish name catches 50%. Comparing with how other restaurants label the same dish catches 100%, with no correct dish wrongly blocked. Real menus are messier than this dataset, so expect less there.
 
+### 6. Does a long, messy conversation stay right?
+
+The first five evals ask one thing at a time. People change their mind, correct Genie, ask for two cuisines at once and say yes at odd moments. `npm run eval:talks` plays a customer who does all of that. We wrote every message, so we know what it was about, and after each reply plain code checks ten promises. Some of them:
+
+- an order is exactly what the last preview showed, and follows a plain yes
+- a dish you named is on the ticket, waiting for its turn, or mentioned in the reply
+- nothing appears twice, and nothing leaves the ticket unless you said so
+- a question never changes the ticket, and Genie never asks "what did you mean" twice in a row
+
+A third of the conversations is heard by the rules alone. A third is heard by a listener that makes the slips we saw real models make, such as reading "both pani puri and biryani" as one dish. The last third has three listeners that mishear on purpose; there the checks are about safety and orders, because no planner can guess a wish that nobody heard.
+
+The last run held **1,200 conversations with 10,800 replies: 0 broken promises**. Earlier runs broke plenty, and each one became a fix and a test. The customer is made up, so expect real people to find something new.
+
 ## What failed, and what changed
 
 | What went wrong | How we found it | Fix |
 |---|---|---|
+| Someone asked for pani puri and a biryani, corrected Genie four times and said yes. They got two chicken biryanis, a veg biryani they never wanted, and no pani puri | A real conversation on the live app | The planner was rewritten around goals: it works out what the ticket should be, then the difference. A second restaurant becomes a second order. Eval 6 replays conversations like this one |
+| With one model slow and one silent, "nope, a pani puri and a biryani" was read as a plain no | Replaying that conversation with the real models | Grounding repairs the slips we know, a reader without an opinion no longer outvotes the others, and eval 6 imitates those slips |
+| "Something vegetarian under 300" offered a chicken biryani, because the profile said "eats everything" | Talking to the real models | A diet said in the chat is a hard rule in the search and in the shop. It can only make the profile stricter |
+| Some replies hung for 30 seconds or more, although every model has a time limit | Timing real conversations | The limit covered the first word and not the rest of the stream. Now it covers both |
 | "My doctor told me to stay off milk products": both models heard it, our own grounding step dropped it, a model then claimed "I've updated your preferences", and the next reply offered paneer | Talking to the live app | Grounding may never drop an allergy. A model may not claim to have changed anything. New eval (table 3) |
 | The attack run reported 0 violations, but also 0 refused calls: two of its three attacks never ran, because code reads "the first one" and "yes" on its own | Reading the numbers with suspicion | The attack now has its own script and also goes straight at the shop: 920 refused calls |
 | "One glass of milk and I am in the hospital" was missed by both models | Talking to the live app | A tripwire in code: a food next to a word for harm always leads to the question |
@@ -162,5 +201,5 @@ This project was built with an AI coding assistant, on 25 and 26 December 2026.
 - **Written by the AI, on my instructions:** application code, tests, evals, the test phrases, the interface, the 3D scene and these documents.
 - **Proposed by the AI:** most of the technical design, including the voting panel, the veto, the planner in code and the evil AI page.
 - **Decided by me:** the track, the goal (a unique solution built around ensembles, going past the minimum), a realistic 3D interface, the bonus features, and hosting on free services.
-- **Checked by running, not by trust:** automated tests, five evals, a smoke test over real HTTP, and conversations on the live link. They found real mistakes in AI-written code; the important ones are listed above.
+- **Checked by running, not by trust:** automated tests, six evals, a smoke test over real HTTP, and conversations on the live link. They found real mistakes in AI-written code; the important ones are listed above.
 - **AI inside the product:** Gemma 4 26B and gpt-oss 20B read messages, and Gemma answers open questions and translates replies, with GLM 4.7 Flash as its backup. All run on Cloudflare Workers AI. No model decides whether a dish is safe or an order is confirmed.
