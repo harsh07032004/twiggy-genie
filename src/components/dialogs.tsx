@@ -1,5 +1,3 @@
-"use client";
-
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { api, type Group, type Profile } from "./api";
 import { AllergenPicker, CitySelect, DietSelect, type Taste } from "./profile-fields";

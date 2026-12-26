@@ -1,5 +1,3 @@
-"use client";
-
 import { ALLERGENS, type Allergen, type Diet } from "@/domain/diet";
 import { CITIES } from "@/domain/geo";
 

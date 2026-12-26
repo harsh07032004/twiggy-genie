@@ -27,7 +27,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   }).catch(() => {
     throw new Error("Can't reach Twiggy. Check your connection and try again.");
   });
-  const data = await response.json().catch(() => null);
+  const data = (await response.json().catch(() => null)) as any;
   if (!response.ok) throw new Error(data?.error?.message ?? "Something went wrong. Please try again.");
   return data as T;
 }
@@ -36,7 +36,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
 export async function streamChat(message: string, onEvent: (event: GenieEvent) => void): Promise<void> {
   const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message }) });
   if (!response.ok || !response.body) {
-    const data = await response.json().catch(() => null);
+    const data = (await response.json().catch(() => null)) as any;
     throw new Error(data?.error?.message ?? "Genie can't answer right now. Please try again.");
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

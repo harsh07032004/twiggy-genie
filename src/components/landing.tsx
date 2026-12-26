@@ -1,13 +1,9 @@
-"use client";
-
-import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { api } from "./api";
 import { Logo } from "./bits";
 import { AllergenPicker, CitySelect, DietSelect, type Taste } from "./profile-fields";
 
-export function Landing() {
-  const router = useRouter();
+export function Landing({ onEnter }: { onEnter: () => Promise<void> }) {
   const [taste, setTaste] = useState<Taste>({ diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500 });
   const [mode, setMode] = useState<"guest" | "signup" | "login">("guest");
   const [error, setError] = useState("");
@@ -22,7 +18,7 @@ export function Landing() {
       if (mode === "guest") await api("/api/auth/demo", { body: taste });
       else if (mode === "login") await api("/api/auth/login", { body: { email: form.email, password: form.password } });
       else await api("/api/auth/signup", { body: { ...taste, name: form.name, email: form.email, password: form.password, address_line: form.address } });
-      router.refresh();
+      await onEnter();
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -82,7 +78,7 @@ export function Landing() {
       </form>
       <footer>
         <p>Your diet and allergies are checked by the kitchen&apos;s own rules on every dish, whichever assistant you order with.</p>
-        <p>This is a contest demo. No real food is ordered and no money is taken.</p>
+        <p>This is a contest demo. No real food is ordered and no money is taken. Your messages are stored here and read by language models at Cloudflare, so please don&apos;t type anything private.</p>
       </footer>
     </main>
   );

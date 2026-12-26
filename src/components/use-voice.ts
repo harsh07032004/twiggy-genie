@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Speech in and out with the browser's own engines, so there is no extra service, key or cost. */

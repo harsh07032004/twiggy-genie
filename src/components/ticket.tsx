@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import type { Allergen, Diet } from "@/domain/diet";
 import { type Cart, type Order, rupees } from "./api";

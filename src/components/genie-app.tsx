@@ -1,11 +1,8 @@
-"use client";
-
-import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/types";
 import { api, type Cart, type Group, type Order, type Preview, type Profile, rupees, type SearchResult, streamChat } from "./api";
 import { Logo } from "./bits";
-import { type Message, MessageView, optionsIn } from "./chat";
+import { type Message, MessageView, dishesIn } from "./chat";
 import { ConnectDialog, GroupDialog, ProfileDialog } from "./dialogs";
 import { CartTicket, OrderTicket } from "./ticket";
 import { useVoice } from "./use-voice";
@@ -20,8 +17,7 @@ const UPDATES: Record<string, (o: Order) => string> = {
   DELIVERED: () => "Delivered. Enjoy your food!",
 };
 
-export function GenieApp({ initial }: { initial: Initial }) {
-  const router = useRouter();
+export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () => Promise<void> }) {
   const [profile, setProfile] = useState(initial.profile);
   const [cart, setCart] = useState(initial.cart);
   const [order, setOrder] = useState(initial.order);
@@ -41,12 +37,12 @@ export function GenieApp({ initial }: { initial: Initial }) {
 
   const refreshCart = useCallback(() => api<Cart>("/api/cart").then(setCart, () => {}), []);
 
-  const say = useCallback(async (text: string) => {
+  const say = useCallback(async (text: string, shown = text) => {
     if (busy || !text.trim()) return;
     setBusy(true);
     setError("");
     setDraft("");
-    const question: Message = { id: ++lastId.current, role: "user", text };
+    const question: Message = { id: ++lastId.current, role: "user", text: shown };
     const id = ++lastId.current;
     const blank: Genie = { id, role: "genie", text: "", steps: [], working: true };
     setMessages((all) => [...all, question, blank]);
@@ -54,7 +50,11 @@ export function GenieApp({ initial }: { initial: Initial }) {
     let spoken = "";
 
     const onEvent = (e: GenieEvent) => {
-      if (e.type === "text") {
+      if (e.type === "panel") {
+        patch((m) => ({ ...m, panel: e.panel }));
+      } else if (e.type === "choices") {
+        patch((m) => ({ ...m, choices: e.choices }));
+      } else if (e.type === "text") {
         spoken += e.delta;
         patch((m) => ({ ...m, text: m.text + e.delta }));
       } else if (e.type === "replace") {
@@ -68,7 +68,7 @@ export function GenieApp({ initial }: { initial: Initial }) {
         patch((m) => {
           const next: Genie = { ...m, steps: m.steps.map((s) => (s.id === e.id ? { ...s, state: e.ok ? "ok" : "refused", summary: e.summary, result: e.result, ms: e.ms } : s)) };
           if (!e.ok) return next;
-          if (e.name === "search_restaurants") return { ...next, options: optionsIn(e.result as SearchResult) };
+          if (e.name === "search_restaurants") return { ...next, found: dishesIn(e.result as SearchResult) };
           if (e.name === "preview_order") return { ...next, preview: e.result as Preview };
           if (e.name === "place_order") return { ...next, again: (e.result as { status: string }).status === "SECOND_CONFIRMATION_REQUIRED" };
           return next;
@@ -78,7 +78,7 @@ export function GenieApp({ initial }: { initial: Initial }) {
         if (e.name === "place_order" && (e.result as { order: Order | null }).order) setOrder((e.result as { order: Order }).order);
         if (e.name === "cancel_order" || e.name === "track_order") setOrder(e.result as Order);
       } else if (e.type === "done") {
-        patch((m) => ({ ...m, working: false, corrected: e.corrected, meta: `${e.model}, ${e.tool_calls} tool calls, ${(e.ms / 1000).toFixed(1)} s, ${e.usage.input + e.usage.output} tokens. Decision: ${e.gate}` }));
+        patch((m) => ({ ...m, working: false, corrected: e.corrected, meta: `${e.spoken_by === "code" ? "Reply written by code from the shop's data" : `Reply worded by ${e.spoken_by} and checked by code`}. ${e.tool_calls} tool calls, ${(e.ms / 1000).toFixed(1)} s, ${(e.usage.input + e.usage.output).toLocaleString("en-IN")} tokens, $${e.usage.usd.toFixed(5)}.` }));
       } else {
         setError(e.message);
       }
@@ -94,10 +94,9 @@ export function GenieApp({ initial }: { initial: Initial }) {
     void refreshCart();
     if (speaksRef.current && spoken) voice.speak(spoken);
     input.current?.focus({ preventScroll: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [busy, refreshCart]);
 
-  const voice = useVoice(say);
+  const voice = useVoice((text) => void say(text));
   const speaksRef = useRef(false);
   speaksRef.current = voice.speaks;
 
@@ -156,7 +155,7 @@ export function GenieApp({ initial }: { initial: Initial }) {
   }
   async function logout() {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
-    router.refresh();
+    await onLeave();
   }
   const submit = (event: FormEvent) => {
     event.preventDefault();

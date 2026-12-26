@@ -1,5 +1,3 @@
-"use client";
-
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import type { Allergen, Diet } from "@/domain/diet";
 import { api, rupees, type SearchResult } from "./api";
