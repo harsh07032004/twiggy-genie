@@ -104,7 +104,7 @@ export function GuestPage({ groupId }: { groupId: string }) {
               <h2>{view.items.length ? `${view.host}'s order` : "The ticket is blank"}</h2>
               <ul>{view.items.map((i) => <li key={i.dish_id}><span className="dish">{i.quantity} × {i.name}</span><span className="price">{rupees(i.line_total)}</span></li>)}</ul>
               <dl><div className="total"><dt>Total</dt><dd>{rupees(view.total)}</dd></div></dl>
-              <p className="stamp">Only {view.host} can place the order</p>
+              <p className="stamp">Only {view.host === "Your friend" ? "your friend" : view.host} can place the order</p>
             </section>
           </>
         )

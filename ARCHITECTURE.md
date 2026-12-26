@@ -68,11 +68,11 @@ flowchart TB
 
 1. **Listen.** Every reader fills in the same form: what the user wants (`act`), dishes, limits, allergies and so on ([reading.ts](src/agent/reading.ts)). A plain "yes" or "2" is read by code alone and never leaves the building.
 2. **Ground.** Code drops whatever the user did not say. Models like to turn "noodles" into "Veg Hakka Noodles". Allergies are the one thing it may not drop.
-3. **Vote** ([vote.ts](src/agent/vote.ts)). Each field is decided separately. A reader's weight is the log-odds of how often it gets *that field* right, learned from labelled phrases. The result is a probability. Below 80%, if the readers disagree, Genie asks "Which did you mean?" with tappable answers.
+3. **Vote** ([vote.ts](src/agent/vote.ts)). Each field is decided separately. A reader's weight is the log-odds of how often it gets *that field* right, learned from labelled phrases. The result is a probability. Below 80%, if the readers disagree and at least two of the meanings are something Genie could do, it asks "Which did you mean?" with tappable answers.
 4. **Plan** ([plan.ts](src/agent/plan.ts)). A pure function: the reading, the ticket and the results so far go in, the next tool call or the final sentence comes out.
 5. **Speak.** Replies are built from tool results. For Hinglish and Hindi a model translates them, and code compares every number and name with the original. One difference and the original is used.
 
-**Ask or act, in one line:** act when the readers agree or the vote is at least 80% sure; ask when it is split, when there is nothing to act on, or when only one model heard an allergy. Ordering always stops at the preview.
+**Ask or act, in one line:** act when the readers agree, when the vote is at least 80% sure, or when only one of the meanings can be acted on; ask when real alternatives are left, when there is nothing to act on, or when only one model heard an allergy. Ordering always stops at the preview.
 
 ## Where each rule lives
 
@@ -135,4 +135,5 @@ Only hashes of tokens and passwords are stored. Each order keeps the prices, add
 - **The MCP server is stateless.** It can't push messages to clients, so tracking in Claude means asking again.
 - **The yes reader is strict.** "Yes, but make it two" is a change, and an unusual way of saying yes may be asked again. That is the right way to be wrong.
 - **An explicit price limit is hard, the profile budget is soft.** If you say "under 300", nothing above ₹300 is offered. Going over your usual budget only gives a warning, because you may mean it.
+- **An allergy said in the chat lasts until "New chat".** Until then the ticket shows it. Allergies in the profile are permanent. Saving something that serious from one sentence should be the user's own choice.
 - **No embeddings.** With 46 kinds of dishes, counting past orders works better and can be explained.
