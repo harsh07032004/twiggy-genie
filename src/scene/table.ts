@@ -50,9 +50,9 @@ export class Table {
     r.shadowMap.type = THREE.PCFShadowMap;
     r.shadowMap.autoUpdate = false;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 0.98;
-    this.scene.background = new THREE.Color(0x07130e);
-    this.scene.fog = new THREE.Fog(0x07130e, 12, 24);
+    r.toneMappingExposure = 1.02;
+    this.scene.background = new THREE.Color(0x0640b8);
+    this.scene.fog = new THREE.Fog(0x0640b8, 12, 24);
   }
 
   /**
@@ -228,7 +228,7 @@ export class Table {
   /* Building the room */
 
   private light() {
-    // What the brass reflects: a dim warm kitchen with one tall bright window.
+    // What the brass reflects: a warm room with one tall bright window and a blue wall.
     const room = new THREE.Scene();
     const wall = (color: number, power: number, w: number, h: number, x: number, y: number, z: number) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }));
@@ -238,17 +238,19 @@ export class Table {
     };
     room.background = new THREE.Color(0x1a120b);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) wall(0xffe2b4, 13, 1.35, 1.35, -7, 2.2 + j * 1.6, -5.2 + i * 1.6);
-    wall(0xc79a62, 1.15, 13, 13, 0, 9, -1);
+    wall(0xa97b48, 0.62, 13, 13, 0, 9, -1);
+    wall(0xffe3b4, 3.4, 5.5, 0.9, 1.5, 7.5, -3.6);
+    wall(0xffe3b4, 2.6, 1.1, 5, 4.6, 7, 1.5);
     wall(0x5a3a20, 0.8, 14, 5, 0, 3, -9);
-    wall(0x2f4a3c, 0.9, 12, 5, 9, 2.4, 0);
+    wall(0x24458f, 0.9, 12, 5, 9, 2.4, 0);
     wall(0xffc98a, 1.6, 4, 1.2, 4, 5.5, 7);
-    wall(0x7a5426, 0.85, 20, 20, 0, -3, 0);
+    wall(0x7a5a34, 0.8, 20, 20, 0, -3, 0);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(room, 0.035).texture;
     this.scene.environmentIntensity = 0.7;
     pmrem.dispose();
 
-    const sun = new THREE.SpotLight(0xffd9a0, 2000, 0, 0.262, 0.5, 2);
+    const sun = new THREE.SpotLight(0xffecd0, 1450, 0, 0.262, 0.5, 2);
     sun.position.set(-6.4, 9.4, -5.2);
     sun.target.position.set(0.75, 0, 0.1);
     sun.map = jaali();
@@ -261,7 +263,7 @@ export class Table {
     sun.shadow.radius = 4;
     this.scene.add(sun, sun.target);
     // Light bounced off the ceiling, so the shadows keep their colour.
-    this.scene.add(new THREE.HemisphereLight(0xffe6c4, 0x1c3328, 0.5));
+    this.scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x3a4f8c, 1.3));
   }
 
   /** Every other plank, so two calls with different seeds make the table. */
@@ -272,7 +274,7 @@ export class Table {
       const [map, bumpMap] = [look.map.clone(), look.bump.clone()];
       map.offset.x = bumpMap.offset.x = random() * 2;
       map.repeat.x = bumpMap.repeat.x = 3;
-      const board = new THREE.Mesh(new RoundedBoxGeometry(22, 0.2, 1.13, 3, 0.022), new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 3, roughness: 0.62, color: new THREE.Color().setScalar(0.62 + random() * 0.24) }));
+      const board = new THREE.Mesh(new RoundedBoxGeometry(22, 0.2, 1.13, 3, 0.022), new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 3, roughness: 0.62, color: new THREE.Color().setScalar(0.86 + random() * 0.14) }));
       board.position.set(random() - 0.5, -0.1 - random() * 0.012, i * 1.15);
       board.receiveShadow = true;
       this.scene.add(board);

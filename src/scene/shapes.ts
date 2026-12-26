@@ -166,7 +166,7 @@ export const toasted = (dough: number, brown: number, dark: number, patches = 7,
     return [mix(r, r2, spots), mix(g, g2, spots), mix(b, b2, spots)];
   });
 
-/** One old plank with green paint worn through to the wood. */
+/** One plank with cobalt paint, worn through to the wood at the edges. */
 export function plank(seed: number) {
   const [width, height] = [640, 200];
   const grain = new Float32Array(width * height);
@@ -178,9 +178,9 @@ export function plank(seed: number) {
   const map = pixels(width, height, (u, v) => {
     const g = grain[at(u, v)]!;
     const edge = Math.min(v, 1 - v);
-    const worn = clamp((noise(u * 7 + seed * 3, v * 5, seed, 3) + g * 0.4 - 0.5 + clamp(0.05 - edge) * 8) * 3.2);
-    const paint = blend(0x24443a, 0x11261f, clamp(0.45 + g * 1.1));
-    const wood = blend(0x6e5a45, 0x352a20, clamp(0.5 + g * 1.4));
+    const worn = clamp((noise(u * 7 + seed * 3, v * 5, seed, 3) + g * 0.4 - 0.78 + clamp(0.035 - edge) * 9) * 3.2);
+    const paint = blend(0x0062ff, 0x0048d2, clamp(0.4 + g * 1.1));
+    const wood = blend(0xb99a74, 0x6b5238, clamp(0.5 + g * 1.4));
     return [mix(paint[0], wood[0], worn), mix(paint[1], wood[1], worn), mix(paint[2], wood[2], worn)];
   });
   return { map, bump };

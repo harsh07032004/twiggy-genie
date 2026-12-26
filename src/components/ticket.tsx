@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Allergen, Diet } from "@/domain/diet";
-import { type Cart, type Order, rupees } from "./api";
+import { type Cart, type Later, type Order, rupees } from "./api";
 import { VegMark } from "./bits";
 
 const STEPS = [
@@ -58,12 +58,32 @@ export function CartTicket({ cart, diet, allergens, busy, onQuantity, onOrder }:
   );
 }
 
+/** An order from another restaurant that comes after this one. It is a plan, not an order: it still needs its own yes. */
+export function NextTicket({ next, busy, onRemove, onReview }: { next: Later; busy: boolean; onRemove: (name: string) => void; /** Only when nothing comes before it. */ onReview?: () => void }) {
+  return (
+    <section className="ticket next" aria-label={`Next order, from ${next.restaurant}`}>
+      <p className="tag">Next order</p>
+      <h2>{next.restaurant}</h2>
+      <ul>
+        {next.items.map((i) => (
+          <li key={i.dish_id}>
+            <span className="dish">{i.quantity} × {i.name}</span>
+            <button type="button" className="plain small" disabled={busy} aria-label={`Take the ${i.name} off`} onClick={() => onRemove(i.name)}>Take off</button>
+            <span className="price">{rupees(i.quantity * i.price)}</span>
+          </li>
+        ))}
+      </ul>
+      {onReview ? <button type="button" className="primary" disabled={busy} onClick={onReview}>Review order</button> : <p className="small">Another restaurant, so it gets its own preview and its own yes.</p>}
+    </section>
+  );
+}
+
 export function OrderTicket({ order, onCancel }: { order: Order; onCancel: () => void }) {
   const [open, setOpen] = useState(false);
   const reached = STEPS.findIndex(([s]) => s === order.status);
   const cancelled = order.status === "CANCELLED";
   return (
-    <section className="ticket" aria-label="Your order">
+    <section className="ticket" aria-label={`Your order from ${order.restaurant.name}`}>
       <h2>{order.restaurant.name}</h2>
       <p className="eta" aria-live="polite">
         {cancelled ? "Cancelled" : order.status === "DELIVERED" ? "Delivered. Enjoy!" : <><b>{order.minutes_left}</b> min to go</>}

@@ -3,7 +3,7 @@ import { type Plate, plateFor } from "@/domain/thali";
 import { fullPlate } from "@/scene/places";
 import type { Table, View } from "@/scene/table";
 import { api } from "./api";
-import { Logo } from "./bits";
+import { Logo, Stop } from "./bits";
 import { BreakIn, customerFor, type Score } from "./break-in";
 import { AllergenPicker, CitySelect, DietSelect, type Taste } from "./profile-fields";
 import { TableView } from "./table-view";
@@ -92,7 +92,7 @@ export function Landing({ onEnter }: { onEnter: () => Promise<void> }) {
           <BreakIn customer={customerFor(taste)} table={table} score={score} onScore={setScore} onLeave={() => go("home")} />
         ) : (
           <form onSubmit={submit}>
-            <h1>{page === "login" ? "Welcome back." : page === "signup" ? "Keep your rules." : "Even a genie has rules."}</h1>
+            <h1>{page === "login" ? "Welcome back" : page === "signup" ? "Keep your rules" : "Even a genie has rules"}<Stop /></h1>
             {page === "home" && <p className="lead">Wish for any food, in English, Hinglish or Hindi. Genie can&apos;t serve you what you&apos;re allergic to, and can&apos;t order without your yes.</p>}
             {page !== "login" && (
               <>

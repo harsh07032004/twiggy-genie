@@ -1,6 +1,7 @@
-import "@fontsource/rozha-one/400.css";
-import "@fontsource/mukta/400.css";
-import "@fontsource/mukta/600.css";
+import "@fontsource-variable/archivo";
+// Archivo has no Hindi letters, so Mukta writes those.
+import "@fontsource/mukta/devanagari-400.css";
+import "@fontsource/mukta/devanagari-600.css";
 import "@fontsource/spline-sans-mono/400.css";
 import "./styles.css";
 import { StrictMode, useCallback, useEffect, useState } from "react";

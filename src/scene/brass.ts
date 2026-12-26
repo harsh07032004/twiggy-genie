@@ -12,9 +12,9 @@ export function brassKit() {
   fine.repeat.set(3, 3);
   const metal = (color: number, roughness: number, bumpScale: number, map = dents) =>
     new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, bumpMap: map, bumpScale, roughnessMap: fine, side: THREE.DoubleSide, envMapIntensity: 1.15 });
-  const plateMetal = metal(0xecc98a, 0.44, 1.25);
-  const bowlMetal = metal(0xeecb8c, 0.4, 1.6);
-  const polished = metal(0xe9bd70, 0.34, 0.3);
+  const plateMetal = metal(0xecb962, 0.36, 1.5);
+  const bowlMetal = metal(0xecba66, 0.34, 1.6);
+  const polished = metal(0xeab55c, 0.28, 0.3);
 
   const plateShape = spin([[0, 0.02], [0.6, 0.02], [1.2, 0.022], [1.46, 0.03], [1.56, 0.075], [1.63, 0.17], [1.69, 0.205], [1.725, 0.19], [1.7, 0.16], [1.64, 0.12], [1.56, 0.03], [1.4, 0], [0, 0]], 160);
   // Hammer marks are mapped from above, so they stay round all over the plate.
@@ -24,6 +24,15 @@ export function brassKit() {
 
   const bowlShape = spin([[0, 0.02], [0.2, 0.02], [0.3, 0.05], [0.375, 0.14], [0.398, 0.245], [0.412, 0.262], [0.425, 0.25], [0.412, 0.14], [0.335, 0.03], [0.24, 0.0], [0, 0]], 72);
   const lidShape = spin([[0, 1.0], [0.12, 0.995], [0.6, 0.93], [1.1, 0.68], [1.42, 0.34], [1.55, 0.09], [1.6, 0.04], [1.66, 0.045], [1.67, 0.02], [1.6, 0.0], [1.52, 0.06], [1.38, 0.32], [1.06, 0.64], [0.58, 0.88], [0, 0.95]], 128);
+  // Unrolled from the top like the skin of an orange, so the marks don't run together at the knob.
+  const lidUv = lidShape.getAttribute("uv") as THREE.BufferAttribute;
+  const lidAt = lidShape.getAttribute("position") as THREE.BufferAttribute;
+  for (let i = 0; i < lidUv.count; i++) {
+    const [x, y, z] = [lidAt.getX(i), lidAt.getY(i), lidAt.getZ(i)];
+    const across = Math.hypot(x, z) || 1;
+    const down = Math.hypot(across, 1 - y) * 1.08;
+    lidUv.setXY(i, (x / across) * down * 0.5, (z / across) * down * 0.5);
+  }
   const knobShape = spin([[0, 0.3], [0.07, 0.29], [0.13, 0.22], [0.1, 0.13], [0.045, 0.07], [0.09, 0.02], [0.16, 0]], 40);
 
   const solid = (shape: THREE.BufferGeometry, material: THREE.Material) => {
@@ -38,7 +47,7 @@ export function brassKit() {
     return own;
   };
   const bowlDented = scaled(bowlMetal, 5, 1);
-  const lidDented = scaled(plateMetal, 9, 2.2);
+  const lidDented = scaled(plateMetal, 1, 1);
 
   return {
     plate: () => solid(plateShape, plateMetal),

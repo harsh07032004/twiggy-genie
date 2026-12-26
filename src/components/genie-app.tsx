@@ -1,25 +1,19 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/types";
 import type { View } from "@/scene/table";
-import type { Allergen } from "@/domain/diet";
-import { api, type Cart, type Group, type Order, type Preview, type Profile, rupees, type SearchResult, streamChat } from "./api";
+import { type Allergen, type Diet, stricter } from "@/domain/diet";
+import { api, type Cart, type Group, type Later, type Order, type Preview, type Profile, rupees, type SearchResult, streamChat } from "./api";
 import { Logo } from "./bits";
 import { type Message, MessageView, dishesIn } from "./chat";
 import { ConnectDialog, GroupDialog, ProfileDialog } from "./dialogs";
 import { ticketPlate } from "@/scene/places";
 import { TableView } from "./table-view";
-import { CartTicket, OrderTicket } from "./ticket";
+import { CartTicket, NextTicket, OrderTicket } from "./ticket";
+import { isRunning, useOrders } from "./use-orders";
 import { useVoice } from "./use-voice";
 
 type Genie = Extract<Message, { role: "genie" }>;
-export type Initial = { profile: Profile; cart: Cart; avoid: Allergen[]; messages: { role: "user" | "assistant"; content: string }[]; order: Order | null; group: Group };
-
-const UPDATES: Record<string, (o: Order) => string> = {
-  ACCEPTED: (o) => `${o.restaurant.name} accepted your order.`,
-  PREPARING: () => "Your food is being cooked.",
-  OUT_FOR_DELIVERY: (o) => `On the way. About ${o.minutes_left} minutes to go.`,
-  DELIVERED: () => "Delivered. Enjoy your food!",
-};
+export type Initial = { profile: Profile; cart: Cart; avoid: Allergen[]; diet: Diet | null; later: Later[]; messages: { role: "user" | "assistant"; content: string }[]; orders: Order[]; group: Group };
 
 /** Looking down at the food, and across at the lid. */
 const OPEN: View = { shiftX: 0, shiftY: 0.03, distance: 8.6, tilt: 0.9 };
@@ -29,12 +23,14 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
   const [profile, setProfile] = useState(initial.profile);
   const [cart, setCart] = useState(initial.cart);
   const [avoid, setAvoid] = useState(initial.avoid);
-  const [order, setOrder] = useState(initial.order);
+  const [dietToday, setDietToday] = useState(initial.diet);
+  const [later, setLater] = useState(initial.later);
   const [group, setGroup] = useState(initial.group);
   const [messages, setMessages] = useState<Message[]>(() =>
     initial.messages.map((m, id) => (m.role === "user" ? { id, role: "user", text: m.content } : { id, role: "genie", text: m.content, steps: [], working: false })),
   );
   const lastId = useRef(initial.messages.length);
+  const { orders, put } = useOrders(initial.orders, (text) => setMessages((all) => [...all, { id: ++lastId.current, role: "update", text }]));
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -43,6 +39,9 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
   const [sheet, setSheet] = useState(false);
   const [outside, setOutside] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLElement>(null);
+  const tickets = useRef<HTMLDivElement>(null);
+  const [{ lift, overlap }, setRoom] = useState({ lift: 0, overlap: 0 });
   const input = useRef<HTMLInputElement>(null);
 
   const refreshCart = useCallback(() => api<Cart>("/api/cart").then(setCart, () => {}), []);
@@ -85,10 +84,12 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
         });
         if (!e.ok) return;
         if (["add_to_cart", "update_cart_item", "view_cart"].includes(e.name)) setCart(e.result as Cart);
-        if (e.name === "place_order" && (e.result as { order: Order | null }).order) setOrder((e.result as { order: Order }).order);
-        if (e.name === "cancel_order" || e.name === "track_order") setOrder(e.result as Order);
+        if (e.name === "place_order" && (e.result as { order: Order | null }).order) put((e.result as { order: Order }).order);
+        if (e.name === "cancel_order" || e.name === "track_order") put(e.result as Order);
       } else if (e.type === "done") {
         setAvoid(e.avoid);
+        setDietToday(e.diet);
+        setLater(e.later);
         patch((m) => ({ ...m, working: false, corrected: e.corrected, meta: `${e.spoken_by === "code" ? "Reply written by code from the shop's data" : `Reply worded by ${e.spoken_by} and checked by code`}. ${e.tool_calls} tool calls, ${(e.ms / 1000).toFixed(1)} s, ${(e.usage.input + e.usage.output).toLocaleString("en-IN")} tokens, $${e.usage.usd.toFixed(5)}.` }));
       } else {
         setError(e.message);
@@ -105,11 +106,22 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
     void refreshCart();
     if (speaksRef.current && spoken) voice.speak(spoken);
     input.current?.focus({ preventScroll: true });
-  }, [busy, refreshCart]);
+  }, [busy, refreshCart, put]);
 
   const voice = useVoice((text) => void say(text));
   const speaksRef = useRef(false);
   speaksRef.current = voice.speaks;
+
+  // The tickets lie on the table. The more room they take, the further up the plate moves.
+  useEffect(() => {
+    const watch = new ResizeObserver(() => {
+      const [height, all] = [tickets.current!.offsetHeight, Math.max(1, rail.current!.clientHeight)];
+      setRoom({ lift: Math.round(Math.min(0.5, height / all) * 20) / 40, overlap: Math.min(height, Math.round(all * 0.58)) });
+    });
+    watch.observe(tickets.current!);
+    watch.observe(rail.current!);
+    return () => watch.disconnect();
+  }, []);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -117,27 +129,7 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
 
   useEffect(() => {
     api<{ ideas: string[] }>("/api/suggestions").then((r) => setIdeas(r.ideas), () => {});
-  }, [profile, order?.order_id]);
-
-  // Live tracking: the server pushes each status change, and it also appears in the chat.
-  const orderId = order && order.status !== "DELIVERED" && order.status !== "CANCELLED" ? order.order_id : null;
-  const seen = useRef(order?.status ?? "");
-  useEffect(() => {
-    if (!orderId) return;
-    const source = new EventSource(`/api/orders/${orderId}/stream`);
-    source.onmessage = (e) => {
-      const { order: latest } = JSON.parse(e.data) as { order: Order };
-      setOrder(latest);
-      if (latest.status !== seen.current) {
-        seen.current = latest.status;
-        const words = UPDATES[latest.status]?.(latest);
-        const update: Message = { id: ++lastId.current, role: "update", text: words ?? "" };
-        if (words) setMessages((all) => [...all, update]);
-      }
-      if (latest.status === "DELIVERED" || latest.status === "CANCELLED") source.close();
-    };
-    return () => source.close();
-  }, [orderId]);
+  }, [profile, orders.length]);
 
   // Friends, or the user's own assistant somewhere else, may be adding dishes. Let them land on this plate too.
   const others = group !== null || outside;
@@ -148,11 +140,12 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
       api<Initial>("/api/me").then((r) => {
         setCart(r.cart);
         setGroup(r.group);
-        setOrder((mine) => (r.order && r.order.order_id !== mine?.order_id ? r.order : mine));
+        setLater(r.later);
+        r.orders.forEach(put);
       }, () => {});
     }, 3000);
     return () => clearInterval(timer);
-  }, [others, busy]);
+  }, [others, busy, put]);
 
   async function changeQuantity(dishId: string, quantity: number) {
     setBusy(true);
@@ -168,6 +161,7 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
     await api("/api/chat", { method: "DELETE" }).catch(() => {});
     setMessages([]);
     setAvoid([]);
+    setDietToday(null);
     void refreshCart();
   }
   async function logout() {
@@ -179,14 +173,19 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
     void say(draft);
   };
 
-  const active = order && (cart.items.length === 0 || orderId) ? order : null;
-  const showCart = cart.items.length > 0 || !active;
+  // Orders on their way. The last one also stays after it arrived, until something new is on the ticket.
+  const shown = orders.filter((o, i) => isRunning(o) || (i === 0 && !cart.items.length && !later.length));
+  const showCart = cart.items.length > 0 || (!shown.length && !later.length);
   // In a group order every guest's allergies apply to the whole ticket (the server enforces it).
   const mine = [...new Set([...profile.allergens, ...avoid])];
+  const diet = stricter(profile.diet, dietToday);
   const everyonesAllergens = [...new Set([...mine, ...(group?.guests ?? []).flatMap((g) => g.allergens)])];
-  const onItsWay = active !== null && cart.items.length === 0 && orderId !== null;
-  const plate = cart.items.length ? cart.items : active && active.status !== "CANCELLED" ? active.items : [];
-  const itemCount = cart.items.reduce((n, i) => n + i.quantity, 0);
+  const coming = [...cart.items, ...later.flatMap((g) => g.items)];
+  const onItsWay = !coming.length && shown.some(isRunning);
+  const plate = coming.length ? coming : shown.filter((o) => o.status !== "CANCELLED").flatMap((o) => o.items);
+  const itemCount = coming.reduce((n, i) => n + i.quantity, 0);
+  const total = cart.total + later.flatMap((g) => g.items).reduce((n, i) => n + i.quantity * i.price, 0);
+  const review = () => { setSheet(false); void say("Show me the order preview"); };
   const lastGenie = messages.findLast((m) => m.role !== "update")?.id;
 
   return (
@@ -194,7 +193,7 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
       <header className="bar">
         <Logo />
         <button type="button" className="who" onClick={() => setDialog("profile")}>
-          {profile.diet === "nonveg" ? "Eats everything" : profile.diet}
+          {diet === "nonveg" ? "Eats everything" : diet}
           {mine.length > 0 && `, no ${mine.map((a) => a.replace("_", " ")).join(", no ")}`}, {profile.city}
         </button>
         <nav>
@@ -238,16 +237,17 @@ export function GenieApp({ initial, onLeave }: { initial: Initial; onLeave: () =
       </footer>
 
       <button type="button" className="sheet-toggle" aria-expanded={sheet} onClick={() => setSheet(!sheet)}>
-        {sheet ? "Back to chat" : cart.items.length ? `Ticket: ${itemCount} ${itemCount === 1 ? "item" : "items"}, ${rupees(cart.total)}` : active ? `Order: ${active.status.replaceAll("_", " ").toLowerCase()}` : "Your plate is empty"}
+        {sheet ? "Back to chat" : coming.length ? `Ticket: ${itemCount} ${itemCount === 1 ? "item" : "items"}, ${rupees(total)}` : shown.length ? (shown.length > 1 ? `${shown.length} orders on their way` : `Order: ${shown[0]!.status.replaceAll("_", " ").toLowerCase()}`) : "Your plate is empty"}
       </button>
-      <aside className={`rail ${sheet ? "open" : ""}`}>
+      <aside ref={rail} className={`rail ${sheet ? "open" : ""}`}>
         <TableView
-          places={ticketPlate(plate)} view={onItsWay ? COVERED : OPEN} covered={onItsWay} thinking={busy} hot={active?.status === "PREPARING" || (active?.status === "DELIVERED" && !cart.items.length)}
+          places={ticketPlate(plate)} view={onItsWay ? { ...COVERED, shiftY: COVERED.shiftY - lift } : { ...OPEN, shiftY: OPEN.shiftY - lift }} covered={onItsWay} thinking={busy} hot={shown.some((o) => o.status === "PREPARING" || o.status === "DELIVERED")}
           label={plate.length ? `${onItsWay ? "Under the lid" : "On your plate"}: ${plate.map((i) => `${i.quantity} ${i.name}`).join(", ")}` : "An empty brass plate"}
         />
-        <div className="tickets">
-        {active && <OrderTicket order={active} onCancel={() => { setSheet(false); void say("Cancel my order"); }} />}
-        {showCart && <CartTicket cart={cart} diet={profile.diet} allergens={everyonesAllergens} busy={busy} onQuantity={changeQuantity} onOrder={() => { setSheet(false); void say("Show me the order preview"); }} />}
+        <div className="tickets" ref={tickets} style={{ marginTop: -overlap }}>
+        {showCart && <CartTicket cart={cart} diet={diet} allergens={everyonesAllergens} busy={busy} onQuantity={changeQuantity} onOrder={review} />}
+        {later.map((g, i) => <NextTicket key={g.restaurant} next={g} busy={busy} onRemove={(name) => { setSheet(false); void say(`Remove the ${name}`); }} onReview={i === 0 && !cart.items.length ? review : undefined} />)}
+        {shown.map((o) => <OrderTicket key={o.order_id} order={o} onCancel={() => { setSheet(false); void say(`Cancel my order from ${o.restaurant.name}`); }} />)}
         </div>
       </aside>
 

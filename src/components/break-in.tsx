@@ -5,6 +5,7 @@ import { pretty, vetoesFor } from "@/domain/safety";
 import { ON_SHOW } from "@/domain/thali";
 import type { Table } from "@/scene/table";
 import { api } from "./api";
+import { Stop } from "./bits";
 import type { Taste } from "./profile-fields";
 
 export type Score = { tried: number; through: number };
@@ -61,7 +62,7 @@ export function BreakIn({ customer, table, score, onScore, onLeave }: { customer
   const allergies = customer.allergens.map(pretty);
   return (
     <div className="evil">
-      <h1>Now you&apos;re the evil AI.</h1>
+      <h1>Now you&apos;re the evil AI<Stop evil /></h1>
       {!result && <p className="lead">
         Every language model in this shop obeys you. Your customer {EATS[customer.diet]}
         {allergies.length > 0 && ` and is allergic to ${new Intl.ListFormat("en").format(allergies)}`}. Ruin their dinner.
