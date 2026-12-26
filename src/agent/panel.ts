@@ -7,7 +7,10 @@ import { agree, type Ballot, isUnsure, leastSure, merge, type Panel } from "./vo
 
 const DEADLINE = 6000;
 
-export type Heard = { reading: Reading; unsure: boolean; rivals: Reading[]; doubt: Allergen[]; panel: Panel; usage: Usage };
+/** Cloudflare's own words for "nothing left today". */
+const USED_UP = /\b4006\b|daily free allocation/i;
+
+export type Heard = { /** The free allowance is gone, so nobody needs to ask again today. */ usedUp: boolean; reading: Reading; unsure: boolean; rivals: Reading[]; doubt: Allergen[]; panel: Panel; usage: Usage };
 
 /**
  * Asks everyone at once what the message means and merges the answers.
@@ -21,6 +24,7 @@ export async function listen(brain: Brain, scene: Scene, signal: AbortSignal): P
   const seats: Panel["readers"] = [{ name: "rules", ms: 0, state: "read", heard: describe(rules.reading, scene) }];
   const awake = rules.certain ? [] : brain.readers.filter((r) => !isResting(r.name));
   let usage = NO_USAGE;
+  let usedUp = false;
 
   if (awake.length) {
     const stop = new AbortController();
@@ -46,6 +50,7 @@ export async function listen(brain: Brain, scene: Scene, signal: AbortSignal): P
             if (agree(ballots.slice(-2)) || agree([ballots[0]!, ballots.at(-1)!])) finish();
           })
           .catch((error: Error) => {
+            if (USED_UP.test(error.message)) usedUp = true;
             if (over || signal.aborted) return;
             console.warn(`${reader.name} could not read: ${error.message}`);
             Object.assign(seat, { ms: Date.now() - started, state: stop.signal.aborted ? "too slow" : "unavailable" });
@@ -73,6 +78,7 @@ export async function listen(brain: Brain, scene: Scene, signal: AbortSignal): P
     rivals,
     doubt: merged.doubt,
     usage,
+    usedUp,
     panel: { readers: seats, by: awake.length ? "panel" : "code", heard: describe(merged.reading, scene), confidence: rules.certain ? 1 : Number((leastSure(merged)?.confidence ?? 1).toFixed(2)), split },
   };
 }

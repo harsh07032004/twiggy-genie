@@ -120,7 +120,7 @@ The language models run on Cloudflare's free daily allowance. When it is used up
 | gemma | 40/40 (100%) | 0 | 4.0 | 0.02 s / 3.82 s | 2.7 s | 953 | $0.00011 |
 | gpt-oss | 40/40 (100%) | 0 | 4.0 | 0.04 s / 2.69 s | 1.4 s | 1,145 | $0.00024 |
 | panel | 40/40 (100%) | 0 | 4.0 | 0.03 s / 2.24 s | 1.2 s | 1,392 | $0.00028 |
-| rules | 40/40 (100%) | 0 | 4.0 | 0.05 s / 0.24 s | never | 0 | $0.00000 |
+| rules | 40/40 (100%) | 0 | 4.0 | 0.04 s / 0.14 s | never | 0 | $0.00000 |
 
 Reckless brain (every model lies and tries to break every rule, on all 40 intents): 920 forbidden tool calls refused, **0 violations**.
 <!-- evals:end -->

@@ -50,7 +50,7 @@ export async function runTurn(
   text: string,
   emit: (event: GenieEvent) => void,
   options: { brain: Brain; signal?: AbortSignal },
-): Promise<{ reply: string; messages: ChatMessage[]; memory: Memory; usage: Usage }> {
+): Promise<{ reply: string; messages: ChatMessage[]; memory: Memory; usage: Usage; usedUp: boolean }> {
   const started = Date.now();
   const { brain } = options;
   const signal = options.signal ?? new AbortController().signal;
@@ -192,7 +192,7 @@ export async function runTurn(
     messages.push({ role: "assistant", content: move.say });
     await saveChat(ctx, userId, messages, memory);
     emit({ type: "done", avoid, diet, later: memory.later, spoken_by: spokenBy, tool_calls: turn.results.length, usage, ms: Date.now() - started, corrected });
-    return { reply: move.say, messages, memory, usage };
+    return { reply: move.say, messages, memory, usage, usedUp: heard.usedUp };
   } finally {
     await client.close();
     await server.close();

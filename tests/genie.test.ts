@@ -691,6 +691,18 @@ describe("the daily AI budget", () => {
     const health = await handle(shop.ctx, costly, new Request("http://x/api/health"));
     expect(await health.json()).toMatchObject({ models: "resting until midnight UTC" });
   });
+
+  it("stops asking for the day when the provider says the allowance is used up", async () => {
+    const empty: Reader = { name: "empty", read: () => Promise.reject(new Error("4006: you have used up your daily free allocation of 10,000 neurons")) };
+    const turn = (text: string) => shop.user().then((u) => runTurn(shop.ctx, u, text, () => {}, { brain: { readers: [empty], talker: null, dailyUsd: 0.09 } }));
+    expect((await turn("i want a dosa please")).usedUp).toBe(true);
+    expect((await turn("yes")).usedUp).toBe(false);
+  });
+
+  it("does not take small talk for a dish when no model is awake", async () => {
+    for (const text of ["hmm i feel a bit bored today", "kya chal raha hai", "my day was terrible"]) expect((await say(await shop.user(), text)).reply, text).not.toMatch(/makes/);
+    for (const text of ["sushi", "i want sushi", "do you have sushi?"]) expect((await say(await shop.user(), text)).reply, text).toMatch(/makes sushi/);
+  });
 });
 
 describe("the conversation that went wrong", () => {

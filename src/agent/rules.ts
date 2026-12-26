@@ -103,6 +103,8 @@ function readActs(scene: Scene): RulesReading {
   if (SHOW_CART.test(text)) return as({ act: "show_cart" });
   if (CHECKOUT.test(text)) return as({ act: "checkout" }, /^\s*show me the order preview\W*$/i.test(text));
 
+  // "Make it two" with nothing there: two of what?
+  if (!cart.length && !scene.options.length && newQuantity(text) !== null && !food.dishes.length) return as({ act: "find" });
   if (!cart.length && REMOVE.test(text)) return as({ act: "remove" });
   if (cart.length) {
     if (wantsAllGone(text) && !food.dishes.length) return as({ act: "remove" }, true);
@@ -157,6 +159,8 @@ function optionNamed(text: string, options: readonly string[]): number | null {
 
 /** Nothing but names of things, and words for asking: "I want pizza and a coke". */
 const ASKING = /\b(?:i|we|me|us|want|need|get|give|order|add|send|please|some|a|an|the|and|aur|with|plus|mujhe|chahiye|do|ek|one|two|three|four|five|\d+|plates?|of|for)\b/gi;
+/** One word that is on no menu is a dish in "I want sushi", and just a word in "I feel a bit bored today". */
+const WANTS = /\b(?:want|get|order|give|bring|send|add|have|eat|need|like|crav\w*|find|show|serve|sell|chahiye|khana|khila\w*|mangwa\w*|manga\w*|de ?do|do you)\b|चाहिए|खाना/i;
 function onlyDishes(text: string): boolean {
   const words = text.toLowerCase().replace(ASKING, " ").split(/[^\p{L}]+/u).filter(Boolean);
   return words.length > 0 && words.length <= 5 && words.every((w) => dishWords(w).length === 1);
@@ -184,7 +188,7 @@ function readFood(text: string): Reading {
   };
   const dishes = many
     ? pieces.map((p) => ({ name: wordsOf(p).join(" "), quantity: orderQuantity(p) })).filter((d) => d.name)
-    : known.length || (!cravings.length && !cuisine && ((wordsOf(text).length === 1 && wordsOf(text)[0]!.length > 2) || (wordsOf(text).length === 2 && onlyDishes(text))))
+    : known.length || (!cravings.length && !cuisine && ((wordsOf(text).length === 1 && wordsOf(text)[0]!.length > 2 && (onlyDishes(text) || WANTS.test(text) || asksForIdeas(text))) || (wordsOf(text).length === 2 && onlyDishes(text))))
       ? [{ name: wordsOf(text).join(" "), quantity: orderQuantity(text) }].filter((d) => d.name && !named)
       : [];
   return {

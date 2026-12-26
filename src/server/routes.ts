@@ -129,8 +129,8 @@ export const PRIVATE: Record<string, Private> = {
     const affordable = (await spentToday(ctx)) < (brain.dailyUsd ?? Infinity) ? brain : RULES_ONLY;
     return sseResponse<GenieEvent>(request.signal, async (send, signal) => {
       try {
-        const { usage } = await runTurn(ctx, user.id, message, send, { brain: affordable, signal });
-        await addSpend(ctx, usage.usd);
+        const { usage, usedUp } = await runTurn(ctx, user.id, message, send, { brain: affordable, signal });
+        await addSpend(ctx, usedUp ? (brain.dailyUsd ?? 0) : usage.usd);
       } catch (error) {
         if (signal.aborted) return;
         console.error(error);
