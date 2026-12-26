@@ -45,6 +45,8 @@ export type Reading = {
   quantity: number | null;
   /** Set by code, never by a reader: the user already answered how to go about this. */
   settled?: "add" | "new ticket";
+  /** Also set by code: Genie asked about these allergies and the user said they can eat them. */
+  allow?: Allergen[];
 };
 
 export const EMPTY: Reading = {
@@ -88,20 +90,6 @@ export function dishWords(name: string): string[] {
   return parseQuery(name.replace(/\(.*?\)/g, " ")).terms.filter((t) => !VAGUE_WORDS.has(t) && !(CRAVINGS as readonly string[]).includes(t)).map(menuSpelling);
 }
 
-const AVOIDS = /\b(?:no|not|without|bina|avoid|except|allerg\w*|intoleran\w*|free|nahi|mat|don'?t|can'?t|cannot|never)\b/i;
-
-/** Does the user's own text name this allergen as something to avoid? */
-export function saysToAvoid(text: string, allergen: Allergen): boolean {
-  if (!AVOIDS.test(text)) return false;
-  return text.toLowerCase().split(/[^a-z]+/).some((word) => {
-    try {
-      return word.length > 2 && parseAllergens([word]).includes(allergen);
-    } catch {
-      return false;
-    }
-  });
-}
-
 /** Words for a cuisine or a course, which people also write as if they were a dish. */
 const NOT_A_DISH: Record<string, Craving | null> = { dessert: "sweet", mithai: "sweet", chinese: null, seafood: null, north: null, south: null, indian: null, street: null };
 
@@ -109,6 +97,9 @@ const NOT_A_DISH: Record<string, Craving | null> = { dessert: "sweet", mithai: "
  * GROUNDING: code compares every reading with what the user really wrote before it may vote. Language models
  * like to add things: "noodles" becomes "Veg Hakka Noodles", "make it two" gets a dish name. Whatever the user
  * did not say is dropped, so the panel votes on the message and not on a model's imagination.
+ *
+ * Allergies are the one exception: nothing here may drop one. An earlier version did, whenever the message had no
+ * word like "no" or "without", and so it lost "my doctor told me to stay off milk products". The vote decides.
  */
 export function ground(reading: Reading, scene: Scene): Reading {
   const restaurant = reading.restaurant && saidIn(scene.text, reading.restaurant) ? reading.restaurant : null;
@@ -140,7 +131,6 @@ export function ground(reading: Reading, scene: Scene): Reading {
     restaurant,
     max_price: spoken(reading.max_price),
     max_minutes: spoken(reading.max_minutes),
-    avoid: AVOIDS.test(text) ? reading.avoid : [],
     option: reading.option !== null && reading.option <= scene.options.length ? reading.option : null,
     // "Two of the first" is worth saying; "one of the first" is just "the first".
     quantity: reading.act === "choose" && reading.quantity === 1 ? null : reading.quantity,
@@ -179,6 +169,14 @@ export function keyOf(reading: Reading, field: keyof Reading): string {
 
 export const saysSomething = (r: Reading) =>
   r.dishes.length > 0 || r.cuisine !== null || r.restaurant !== null || r.cravings.length > 0 || r.max_price !== null || r.max_minutes !== null || r.avoid.length > 0 || r.usual;
+
+/** Could Genie do something with this reading, without asking what it means? */
+export function isActionable(r: Reading): boolean {
+  if (r.act === "find") return saysSomething(r);
+  if (r.act === "choose") return r.option !== null;
+  if (r.act === "quantity") return r.quantity !== null;
+  return r.act !== "chat" || r.avoid.length > 0;
+}
 
 const list = (words: readonly string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 

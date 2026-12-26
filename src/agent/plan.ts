@@ -1,4 +1,4 @@
-import { baseDishName } from "@/domain/diet";
+import { type Allergen, baseDishName } from "@/domain/diet";
 import { isMenuWord } from "@/domain/menu";
 import type { CartView } from "@/services/cart";
 import type { OrderView, placeOrder, previewOrder } from "@/services/orders";
@@ -33,6 +33,7 @@ const EMPTY_TICKET = "Your ticket is empty. What would you like to eat?";
 
 /** Turns "the second one" or "yes" into the thing it stands for. */
 export function resolve(reading: Reading, memory: Memory): Reading {
+  if (reading.act === "decline") return memory.meanings.find((m) => /^(?:No|Keep)\b/.test(m.label))?.reading ?? reading;
   const picked = reading.act === "choose" ? reading.option : reading.act === "confirm" && !memory.confirmation ? 1 : null;
   if (!picked) return reading;
   const meaning = memory.meanings[picked - 1];
@@ -65,8 +66,21 @@ export function plan(t: Turn): Move {
 
 /** The panel was split, so the user decides. Each answer carries its complete reading, so nothing is guessed twice. */
 export function askWhichMeaning(rivals: readonly Reading[], scene: Scene): Say {
-  const meanings = rivals.slice(0, 3).map((reading) => ({ label: describe(reading, scene), reading: { ...reading, settled: reading.settled ?? ("add" as const) } }));
+  const meanings: Meaning[] = rivals.slice(0, 3).map((reading) => ({ label: describe(reading, scene), reading: { ...reading, settled: reading.settled ?? ("add" as const) } }));
+  if (meanings.length === 1) return { say: `I want to get this right. ${meanings[0]!.label}, is that what you mean?`, meanings: [...meanings, { label: "No, something else", reading: { ...EMPTY, act: "decline" } }] };
   return { say: `I want to get this right. Which did you mean?\n${meanings.map((m, i) => `${i + 1}. ${m.label}`).join("\n")}`, meanings };
+}
+
+/** Readers disagree about an allergy. It is kept away from now on, and only the user can lift that. */
+export function askAboutAllergy(doubt: readonly Allergen[], reading: Reading): Say {
+  const what = words(doubt);
+  return {
+    say: `Quick check, because it matters: are you allergic to ${what}, or do you avoid it? I'll keep it away until you tell me.`,
+    meanings: [
+      { label: `Yes, keep ${what} away`, reading: { ...reading, avoid: [...new Set([...reading.avoid, ...doubt])], settled: "add" } },
+      { label: `No, I can eat ${what}`, reading: { ...reading, avoid: reading.avoid.filter((a) => !doubt.includes(a)), allow: [...doubt], settled: "add" } },
+    ],
+  };
 }
 
 function problem(t: Turn, error: { code: string; message: string }): Move {
@@ -227,6 +241,10 @@ function swap(t: Turn): Move {
 
 function choose(t: Turn): Move {
   const offer = t.memory.offers[(t.reading.option ?? 0) - 1];
+  // "The second one" with no list on screen. Show what there is instead of guessing.
+  if (!t.scene.options.length) {
+    return t.cart.items.length ? call("preview_order") : { say: "There's no list open right now. What would you like to eat?" };
+  }
   if (offer?.kind !== "dish") return { say: "Which one would you like? You can say the number or the name." , offers: t.memory.offers, meanings: t.memory.meanings };
   if (all(t, "add_to_cart").length) return call("preview_order");
   return call("add_to_cart", { dish_id: offer.dish_id, quantity: t.reading.quantity ?? offer.quantity, replace_cart: offer.new_ticket || undefined });

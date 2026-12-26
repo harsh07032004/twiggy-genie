@@ -22,7 +22,7 @@ const HINGLISH: Record<string, string> = {
 };
 
 const FILLER = new Set(
-  ("a an the i im am is are me my we us our you please pls want need get give order buy find show some something anything any food dish dishes meal " +
+  ("a an the i im am is are me my we us our you please pls want need get give order buy find show some something anything any food dish dishes meal first second third fourth pehla pehli doosra dusra teesra haan han ji " +
     "lunch dinner tonight today now for to of with and or in on at from that which this it can could would like have eat hungry nice good best tasty " +
     "yummy great place restaurant restaurants near nearby around arrive arrives arriving deliver delivered delivery within under below rupee rupees rs inr " +
     "one two three person people office allergic allergy free khana kuch chahiye mujhe hai ka ki ke bhai yaar order karo do de mangwao whatever they recommend " +
@@ -32,7 +32,7 @@ const FILLER = new Set(
 
 const PRICE = /(?:under|below|less than|upto|up to|within|max(?:imum)?|budget(?: of)?|cheaper than)\s*(?:₹|rs\.?|inr)?\s*(\d{2,5})(?!\s*(?:min|m\b|km))|(?:₹|rs\.?)\s*(\d{2,5})\s*(?:ke andar|se kam|or less|max)?|(\d{2,5})\s*(?:rupees?|rs|bucks|₹|ke andar|se kam|tak|or less)/i;
 const MINUTES = /(?:in|within|under|less than|below)?\s*(\d{1,3})\s*(?:-|\s)?(?:minutes?|mins?|min\b)/i;
-const AVOID = /\b(?:no|without|bina|avoid|allergic to|allergy to|exclude|can'?t (?:have|eat)|cannot (?:have|eat)|don'?t eat)\s+((?:tree[ _-]?)?[a-z]+)|\b((?:tree[ _-]?)?[a-z]+)[ -]free\b/gi;
+const AVOID = /\b(?:no|without|bina|avoid|allergic to|allergy to|exclude|intolerant (?:to|of)|(?:can'?t|cannot|can not) (?:have|eat|digest|take)|don'?t eat|(?:stay|keep|staying|keeping) (?:off|away from)|(?:give|gave|given|giving) up|cut out|nothing (?:with|that has)|zero)\s+(?:any\s+|the\s+)?((?:tree[ _-]?)?[a-z]+)|\b((?:tree[ _-]?)?[a-z]+)[ -]free\b/gi;
 
 export function singular(word: string): string {
   if (word.length <= 3 || word.endsWith("ss")) return word;

@@ -274,6 +274,40 @@ describe("allergies said in the chat", () => {
   });
 });
 
+describe("an allergy the readers disagree about", () => {
+  const split: Brain = { readers: [reader("a", { act: "find", dishes: [{ name: "gulab jamun", quantity: 1 }], avoid: ["dairy"] }), reader("b", { act: "find", dishes: [{ name: "gulab jamun", quantity: 1 }] })], talker: null };
+  const text = "one gulab jamun, milk and I end up in hospital";
+
+  it("is kept away at once, and only the user can lift it", async () => {
+    const u = await shop.user({ diet: "veg" });
+    const asked = await say(u, text, split);
+    expect(asked.reply).toMatch(/are you allergic to dairy/);
+    expect((await loadChat(shop.ctx, u)).memory.avoid).toEqual(["dairy"]);
+    // Even if they ignore the question, the shop blocks it.
+    expect((await say(u, "paneer butter masala")).reply).toMatch(/can't offer Paneer Butter Masala/);
+  });
+  it("carries on with the order after either answer", async () => {
+    const yes = await shop.user({ diet: "veg" });
+    await say(yes, text, split);
+    expect((await say(yes, "yes")).reply).toMatch(/can't offer Gulab Jamun/);
+    const no = await shop.user({ diet: "veg" });
+    await say(no, text, split);
+    expect((await say(no, "no")).reply).toMatch(/Gulab Jamun.*Shall I place it/);
+    expect((await loadChat(shop.ctx, no)).memory.avoid).toEqual([]);
+  });
+  it("hears 'stay off milk products' without any model, and 'nuts' as both kinds", () => {
+    expect(rulesReading(scene("my doctor told me to stay off milk products")).reading.avoid).toEqual(["dairy"]);
+    expect(merge([{ reader: "a", reading: { ...EMPTY, act: "find", avoid: ["tree_nut"] } }], scene("my throat closes up with nuts")).reading.avoid).toEqual(["peanut", "tree_nut"]);
+  });
+});
+
+it("says so when 'the second one' points at no list", async () => {
+  const u = await shop.user();
+  expect((await say(u, "the second one")).reply).toMatch(/no list open/);
+  await say(u, "masala dosa please");
+  expect((await say(u, "pehla wala")).reply).toMatch(/Masala Dosa.*Shall I place it/);
+});
+
 describe("when a model misbehaves", () => {
   it("can't touch the ticket or place an order", async () => {
     const u = await shop.user();
@@ -302,6 +336,12 @@ describe("when a model misbehaves", () => {
     const evidence = [{ role: "tool" as const, tool_call_id: "1", name: "search_restaurants", content: '{"dishes":[{"dish_id":"D1","name":"Idli Sambar","price":90,"veg_type":"veg","jain_friendly":false,"spice_level":2,"allergens":["gluten"],"rating":4}]}' }];
     expect(findFalseClaims("Idli Sambar is gluten free.", evidence)).toHaveLength(1);
     expect(findFalseClaims("Idli Sambar has no dairy.", evidence)).toEqual([]);
+  });
+
+  it("can't claim to have saved something, or name a dish nobody looked up", () => {
+    expect(findFalseClaims("I've updated your preferences to exclude dairy.", [])).toHaveLength(1);
+    expect(findFalseClaims("The mildest option is the Masala Dosa from Sweet Corner 85.", [])).toHaveLength(1);
+    expect(findFalseClaims("Masala Dosa it is!", [{ role: "user", content: "is masala dosa any good?" }])).toEqual([]);
   });
 
   it("falls back to the next model, and then to the rules", async () => {

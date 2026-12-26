@@ -1,5 +1,5 @@
-import { ALLERGENS } from "@/domain/diet";
-import { type Act, ACTS, EMPTY, FIELDS_FOR, keyOf, type Reading, saysToAvoid, type Scene } from "./reading";
+import { type Allergen, ALLERGENS, allergensNamed } from "@/domain/diet";
+import { type Act, ACTS, EMPTY, FIELDS_FOR, keyOf, type Reading, type Scene } from "./reading";
 import learned from "./weights.json";
 
 /**
@@ -40,7 +40,13 @@ export function tally(votes: readonly { value: string; accuracy: number }[], pos
 
 const LIMITS: readonly string[] = ["max_price", "max_minutes"];
 
-export type Merged = { reading: Reading; fields: FieldVote[]; rivals: Reading[] };
+export type Merged = {
+  reading: Reading;
+  fields: FieldVote[];
+  rivals: Reading[];
+  /** Allergies that one language model heard and another did not. They count, and Genie asks about them. */
+  doubt: Allergen[];
+};
 
 export function merge(ballots: readonly Ballot[], scene: Scene, weights: Weights = WEIGHTS): Merged {
   const accuracy = (reader: string, field: string) => weights.accuracy[reader]?.[field] ?? UNMEASURED;
@@ -67,12 +73,19 @@ export function merge(ballots: readonly Ballot[], scene: Scene, weights: Weights
     vote(field, same);
   }
 
-  // Safety is a veto, not a vote.
+  // Safety is a veto, not a vote. One reader is enough when the user named the food; two when nobody can see where it came from.
+  const named = allergensNamed(scene.text);
   const heard = ALLERGENS.filter((a) => {
     const by = ballots.filter((b) => b.reading.avoid.includes(a)).length;
-    return by >= 2 || (by === 1 && (saysToAvoid(scene.text, a) || ballots.length === 1));
+    return by >= 2 || (by === 1 && (named.includes(a) || ballots.length === 1));
   });
-  merged.avoid = heard;
+  // "Nuts" alone can mean both kinds, so hearing one of them blocks both.
+  const nuts: Allergen[] = ["peanut", "tree_nut"];
+  if (/(?<!tree[ _-])\bnuts?\b/i.test(scene.text) && nuts.some((n) => heard.includes(n))) heard.push(...nuts.filter((n) => !heard.includes(n)));
+  merged.avoid = ALLERGENS.filter((a) => heard.includes(a));
+  const models = ballots.filter((b) => b.reader !== "rules");
+  const hearing = (a: Allergen) => models.filter((b) => b.reading.avoid.includes(a)).length;
+  const doubt = named.filter((a) => hearing(a) === 1 && models.length > 1 && !ballots.some((b) => b.reader === "rules" && b.reading.avoid.includes(a)));
   if (ballots.some((b) => b.reading.avoid.length)) {
     fields.push({ field: "avoid", value: heard.join(" + "), confidence: 1, votes: ballots.map((b) => ({ reader: b.reader, value: keyOf(b.reading, "avoid") })) });
   }
@@ -83,8 +96,8 @@ export function merge(ballots: readonly Ballot[], scene: Scene, weights: Weights
     if (!rivals.some((r) => r.act === reading.act && FIELDS_FOR[r.act].every((f) => keyOf(r, f) === keyOf(reading, f)))) rivals.push(reading);
   };
   add(merged);
-  for (const { value } of acts) for (const b of ballots) if (b.reading.act === (value as Act)) add({ ...b.reading, avoid: heard });
-  return { reading: merged, fields, rivals };
+  for (const { value } of acts) for (const b of ballots) if (b.reading.act === (value as Act)) add({ ...b.reading, avoid: merged.avoid });
+  return { reading: merged, fields, rivals, doubt };
 }
 
 /** The fields that decide what ends up on the ticket. Being unsure here is worth a question. */
@@ -103,7 +116,7 @@ export const isUnsure = (merged: Merged, weights: Weights = WEIGHTS): boolean =>
 /** Two or more readers filled in exactly the same form. */
 export function agree(ballots: readonly Ballot[]): boolean {
   const [first, ...others] = ballots;
-  return !!first && others.length > 0 && others.every(({ reading }) => reading.act === first.reading.act && FIELDS_FOR[reading.act].every((f) => keyOf(reading, f) === keyOf(first.reading, f)));
+  return !!first && others.length > 0 && others.every(({ reading }) => reading.act === first.reading.act && keyOf(reading, "avoid") === keyOf(first.reading, "avoid") && FIELDS_FOR[reading.act].every((f) => keyOf(reading, f) === keyOf(first.reading, f)));
 }
 
 /** What the web app shows of all this. */

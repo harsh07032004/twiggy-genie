@@ -43,6 +43,8 @@ function readActs(scene: Scene): RulesReading {
     const option = chosenOption(text);
     if (option && option <= scene.options.length) return as({ act: "choose", option, quantity: orderQuantity(text) > 1 && /\b(?:of|plates?)\b/i.test(text) ? orderQuantity(text) : null }, /^\W*(?:the )?\w+(?: one)?(?:,? please)?\W*$/i.test(text));
   }
+  // "The second one" can only mean a list, and there is none.
+  if (!scene.options.length && /^\W*(?:the )?(?:first|second|third|fourth|pehl[aie]|doosr[aie]|dusr[aie]|teesr[aie])(?: (?:one|wal[aie]))?(?:,? please)?\W*$/i.test(text)) return as({ act: "choose" }, true);
   if (scene.orderRunning && wantsCancel(text)) return as({ act: "cancel" }, /^\s*(?:please )?cancel (?:it|(?:my|the) order)\W*$/i.test(text));
   if (scene.orderRunning && TRACK.test(text)) return as({ act: "track" }, /^\s*where is my order\W*$/i.test(text));
   if (SHOW_CART.test(text)) return as({ act: "show_cart" });

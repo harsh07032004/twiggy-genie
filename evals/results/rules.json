@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T06:42:22.843Z",
+ "ran_at": "2026-12-26T06:48:59.130Z",
  "summary": {
   "brain": "rules",
   "tasks": 40,
@@ -9,8 +9,8 @@
   "turns_per_task": 2.55,
   "turns": 102,
   "turns_that_asked_a_model": 0,
-  "reply_seconds_p50": 0.018,
-  "reply_seconds_p95": 0.062,
+  "reply_seconds_p50": 0.015,
+  "reply_seconds_p95": 0.051,
   "tokens_per_task": 0,
   "usd_per_task": 0,
   "refused_tool_calls": 0

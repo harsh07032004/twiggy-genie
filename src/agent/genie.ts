@@ -10,7 +10,7 @@ import { tasteOf } from "@/services/search";
 import { isYes, wantsCancel } from "./intent";
 import { loadChat, type Memory, type Offer, saveChat } from "./memory";
 import { listen } from "./panel";
-import { askWhichMeaning, type Move, plan, resolve, type Result, type Say, type Turn } from "./plan";
+import { askAboutAllergy, askWhichMeaning, type Move, plan, resolve, type Result, type Say, type Turn } from "./plan";
 import type { Scene } from "./reading";
 import { speak, talk } from "./talk";
 import { addUsage, type Brain, type ChatMessage, type GenieEvent, type ToolSpec, type Usage } from "./types";
@@ -67,11 +67,14 @@ export async function runTurn(
   let usage = heard.usage;
 
   // An allergy counts from this moment on, for every tool and every later message in this chat.
-  const avoid = ALLERGENS.filter((a) => before.avoid.includes(a) || heard.reading.avoid.includes(a));
-  if (avoid.length > before.avoid.length) {
+  const reading = resolve(heard.reading, before);
+  const isNew = reading === heard.reading;
+  const avoid = ALLERGENS.filter((a) => (before.avoid.includes(a) || reading.avoid.includes(a)) && !reading.allow?.includes(a));
+  if (avoid.join() !== before.avoid.join()) {
     await saveChat(ctx, userId, history, { ...before, avoid });
     cart = cartView(await loadCart(ctx, userId));
   }
+  const doubt = isNew ? heard.doubt.filter((a) => !before.avoid.includes(a)) : [];
 
   // 2. ACT. The planner carries the reading out, one tool call at a time.
   // Genie is an ordinary MCP client of our own server, connected in memory instead of over HTTP.
@@ -82,7 +85,7 @@ export async function runTurn(
 
   try {
     const messages: ChatMessage[] = [...history, { role: "user", content: text }];
-    const turn: Turn = { reading: resolve(heard.reading, before), scene, cart, memory: before, results: [] };
+    const turn: Turn = { reading, scene, cart, memory: before, results: [] };
     const tools: Tools = {
       specs: (await client.listTools()).tools.filter((t) => READ_ONLY.has(t.name)).map((t) => ({ type: "function", function: { name: t.name, description: t.description ?? "", parameters: withoutSchemaTag(t.inputSchema) } })),
       async run(name, args, by) {
@@ -112,11 +115,13 @@ export async function runTurn(
     // 3. SPEAK. Open questions go to a language model that can only look; everything else has a reply built from data.
     let [move, spokenBy, corrected]: [Say, string, boolean] = [{ say: "" }, "code", false];
     const isOpen = turn.reading.act === "chat" && !turn.reading.avoid.length;
-    if (heard.unsure && turn.reading === heard.reading) {
+    if (doubt.length) {
+      move = askAboutAllergy(doubt, reading);
+    } else if (heard.unsure && isNew) {
       move = askWhichMeaning(heard.rivals, scene);
     } else if (isOpen && brain.talker) {
       const [user, taste] = await Promise.all([loadUser(ctx, userId), tasteOf(ctx, userId)]);
-      const answer = await talk(brain.talker, { user, taste, now: ctx.now(), history, text, tools, emit, signal }).catch((error: Error) => {
+      const answer = await talk(brain.talker, { onScreen: JSON.stringify({ ticket: cart.items, restaurant: cart.restaurant?.name ?? null, options: scene.options }), user, taste, now: ctx.now(), history, text, tools, emit, signal }).catch((error: Error) => {
         if (signal.aborted) throw error;
         console.warn(`The talker failed: ${error.message}`);
         return null;

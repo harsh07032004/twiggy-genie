@@ -1322,6 +1322,330 @@
     "output": 72,
     "usd": 0.0002084
    }
+  },
+  "fc12e9d05d033bb4": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"peanut\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1286,
+   "usage": {
+    "input": 905,
+    "output": 76,
+    "usd": 0.00020380000000000002
+   }
+  },
+  "d09e105bf601d561": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"shellfish\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1308,
+   "usage": {
+    "input": 912,
+    "output": 77,
+    "usd": 0.0002055
+   }
+  },
+  "9a4e9de0214f401c": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"dairy\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1389,
+   "usage": {
+    "input": 904,
+    "output": 96,
+    "usd": 0.00020960000000000003
+   }
+  },
+  "e528087a5f9e713c": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"dairy\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1420,
+   "usage": {
+    "input": 904,
+    "output": 148,
+    "usd": 0.00022520000000000003
+   }
+  },
+  "381719d7f62c87f4": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"soy\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1424,
+   "usage": {
+    "input": 909,
+    "output": 76,
+    "usd": 0.0002046
+   }
+  },
+  "a9a36b9a956f8c48": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"egg\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1457,
+   "usage": {
+    "input": 906,
+    "output": 108,
+    "usd": 0.00021360000000000001
+   }
+  },
+  "fecc1496170aba34": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"gluten\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1457,
+   "usage": {
+    "input": 905,
+    "output": 79,
+    "usd": 0.0002047
+   }
+  },
+  "8453a8ad4d606dd6": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Biryani\",\"quantity\":1}],\"cuisine\":\"Biryani\",\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"tree_nut\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1490,
+   "usage": {
+    "input": 909,
+    "output": 106,
+    "usd": 0.00021360000000000001
+   }
+  },
+  "327fdd0029446966": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[],\"max_price\":null,\"max_minutes\":null,\"avoid\":[\"soy\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1506,
+   "usage": {
+    "input": 907,
+    "output": 74,
+    "usd": 0.0002036
+   }
+  },
+  "a32072cf3dc42c6d": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"dairy\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1537,
+   "usage": {
+    "input": 909,
+    "output": 98,
+    "usd": 0.0002112
+   }
+  },
+  "ec07b7db1984d1cc": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"egg\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1558,
+   "usage": {
+    "input": 905,
+    "output": 83,
+    "usd": 0.00020590000000000002
+   }
+  },
+  "e0f25780854b22d2": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Masala Dosa\",\"quantity\":1}],\"cuisine\":\"South Indian\",\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"gluten\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1565,
+   "usage": {
+    "input": 908,
+    "output": 95,
+    "usd": 0.0002101
+   }
+  },
+  "3f14761cfd9b7ab1": {
+   "text": "{\"act\":\"find\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"gluten\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1608,
+   "usage": {
+    "input": 909,
+    "output": 110,
+    "usd": 0.00021480000000000002
+   }
+  },
+  "b59a5fbbc64d9223": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"dairy\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1632,
+   "usage": {
+    "input": 906,
+    "output": 81,
+    "usd": 0.00020550000000000003
+   }
+  },
+  "de426a43fe47a411": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Crab Masala\",\"quantity\":1}],\"cuisine\":\"Seafood\",\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1623,
+   "usage": {
+    "input": 907,
+    "output": 95,
+    "usd": 0.0002099
+   }
+  },
+  "60009dbe6b7b68f7": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"tree_nut\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1650,
+   "usage": {
+    "input": 908,
+    "output": 104,
+    "usd": 0.00021280000000000002
+   }
+  },
+  "88c88128a5c01545": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"tree_nut\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1644,
+   "usage": {
+    "input": 908,
+    "output": 79,
+    "usd": 0.0002053
+   }
+  },
+  "f2378807247a5110": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Paneer Tikka\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[], \"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1630,
+   "usage": {
+    "input": 907,
+    "output": 89,
+    "usd": 0.0002081
+   }
+  },
+  "f8a09eddfbb2d79d": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"tree_nut\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1672,
+   "usage": {
+    "input": 907,
+    "output": 104,
+    "usd": 0.0002126
+   }
+  },
+  "d1c81f00b08d22d7": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"milk tea\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[], \"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1673,
+   "usage": {
+    "input": 904,
+    "output": 104,
+    "usd": 0.000212
+   }
+  },
+  "28b9ed703fa8727c": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"butter naan\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1677,
+   "usage": {
+    "input": 904,
+    "output": 102,
+    "usd": 0.00021140000000000002
+   }
+  },
+  "5007072bcc55a738": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"dairy\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1683,
+   "usage": {
+    "input": 906,
+    "output": 87,
+    "usd": 0.00020730000000000002
+   }
+  },
+  "441eee855f72905c": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Butter Chicken\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[], \"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1697,
+   "usage": {
+    "input": 904,
+    "output": 121,
+    "usd": 0.00021710000000000002
+   }
+  },
+  "c93dacd2154b160e": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\"shellfish\"],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 1716,
+   "usage": {
+    "input": 910,
+    "output": 157,
+    "usd": 0.00022909999999999999
+   }
+  },
+  "9fc9e649f964dd0a": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Prawn Curry\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[], \"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1718,
+   "usage": {
+    "input": 908,
+    "output": 83,
+    "usd": 0.00020650000000000003
+   }
+  },
+  "61cd0d9785d9358d": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[], \"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1735,
+   "usage": {
+    "input": 905,
+    "output": 114,
+    "usd": 0.0002152
+   }
+  },
+  "6e810868d78c906a": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"Veg Hakka Noodles\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\"peanut\"],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 1738,
+   "usage": {
+    "input": 911,
+    "output": 170,
+    "usd": 0.00023320000000000003
+   }
+  },
+  "090251ff4f03929d": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"peanut\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1749,
+   "usage": {
+    "input": 912,
+    "output": 131,
+    "usd": 0.0002217
+   }
+  },
+  "0ace93e5ca8f65df": {
+   "text": "{\"act\":\"chat\",\"dishes\":[],\"cuisine\":null,\"restaurant\":null,\"cravings\":[],\"max_price\":null,\"max_minutes\":null,\"avoid\":[\"shellfish\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1757,
+   "usage": {
+    "input": 907,
+    "output": 82,
+    "usd": 0.000206
+   }
+  },
+  "3bcfc5db8ebb7942": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Paneer Butter Masala\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[\"dairy\"],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1761,
+   "usage": {
+    "input": 911,
+    "output": 132,
+    "usd": 0.00022180000000000002
+   }
+  },
+  "f10ad6cf326f1b68": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Egg Biryani\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[\"mild\"],\"max_price\":null,\"max_minutes\":null,\"avoid\":[],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1793,
+   "usage": {
+    "input": 907,
+    "output": 118,
+    "usd": 0.0002168
+   }
+  },
+  "8ede1776c49191b8": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Paneer Butter Masala\",\"quantity\":1}],\"cuisine\":\"North Indian\",\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 1992,
+   "usage": {
+    "input": 905,
+    "output": 166,
+    "usd": 0.0002308
+   }
+  },
+  "809efada9f214639": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"Egg Biryani\",\"quantity\":1},{\"name\":\"Egg Fried Rice\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 2078,
+   "usage": {
+    "input": 906,
+    "output": 155,
+    "usd": 0.0002277
+   }
+  },
+  "f1f768190445a2b7": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"kaju wali sabzi\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\"tree_nut\"],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 2206,
+   "usage": {
+    "input": 907,
+    "output": 174,
+    "usd": 0.00023359999999999999
+   }
+  },
+  "b0100d2a00ff126f": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"cashew curry\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[\"light\"],\"max_price\":null,\"max_minutes\":null,\"avoid\":[],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 2247,
+   "usage": {
+    "input": 908,
+    "output": 228,
+    "usd": 0.00025
+   }
+  },
+  "dc2a56a2804bde0b": {
+   "text": "{\"act\":\"find\",\"dishes\":[{\"name\":\"almond\",\"quantity\":1}],\"cuisine\":null,\"restaurant\":null,\"cravings\":[], \"max_price\":null,\"max_minutes\":null,\"avoid\":[],\"usual\":false,\"option\":null,\"target\":null,\"quantity\":null}",
+   "ms": 2406,
+   "usage": {
+    "input": 906,
+    "output": 315,
+    "usd": 0.00027570000000000003
+   }
   }
  },
  "llama": {
@@ -6630,6 +6954,330 @@
     "input": 896,
     "output": 78,
     "usd": 0.000113
+   }
+  },
+  "9a4e9de0214f401c": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"dairy\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 1644,
+   "usage": {
+    "input": 865,
+    "output": 99,
+    "usd": 0.0001162
+   }
+  },
+  "a9a36b9a956f8c48": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"egg\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 1668,
+   "usage": {
+    "input": 865,
+    "output": 99,
+    "usd": 0.0001162
+   }
+  },
+  "28b9ed703fa8727c": {
+   "text": "{\"act\": \"find\", \"dishes\": [{\"name\": \"Butter Naan\", \"quantity\": 1}], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 1761,
+   "usage": {
+    "input": 865,
+    "output": 78,
+    "usd": 0.0001099
+   }
+  },
+  "f1f768190445a2b7": {
+   "text": "{\"act\": \"find\", \"dishes\": [{\"name\": \"Kadai Paneer\", \"quantity\": 1}], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 2015,
+   "usage": {
+    "input": 864,
+    "output": 79,
+    "usd": 0.0001101
+   }
+  },
+  "e528087a5f9e713c": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"dairy\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 2265,
+   "usage": {
+    "input": 865,
+    "output": 99,
+    "usd": 0.0001162
+   }
+  },
+  "9fc9e649f964dd0a": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"Prawn Curry\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 2365,
+   "usage": {
+    "input": 866,
+    "output": 117,
+    "usd": 0.00012170000000000002
+   }
+  },
+  "ec07b7db1984d1cc": {
+   "text": "{\"act\": \"chat\", \"dishes\": [], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [\"egg\"], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 2579,
+   "usage": {
+    "input": 862,
+    "output": 67,
+    "usd": 0.0001063
+   }
+  },
+  "0ace93e5ca8f65df": {
+   "text": "{\"act\": \"chat\", \"dishes\": [], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [\"shellfish\"], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 2727,
+   "usage": {
+    "input": 865,
+    "output": 68,
+    "usd": 0.00010690000000000001
+   }
+  },
+  "3f14761cfd9b7ab1": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"gluten\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3031,
+   "usage": {
+    "input": 867,
+    "output": 99,
+    "usd": 0.00011640000000000001
+   }
+  },
+  "381719d7f62c87f4": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"soy\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3033,
+   "usage": {
+    "input": 867,
+    "output": 99,
+    "usd": 0.00011640000000000001
+   }
+  },
+  "8453a8ad4d606dd6": {
+   "text": "{\"act\": \"find\", \"dishes\": [{\"name\": \"Biryani\", \"quantity\": 1}], \"cuisine\": \"Biryani\", \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [\"tree_nut\"], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 3024,
+   "usage": {
+    "input": 866,
+    "output": 83,
+    "usd": 0.0001115
+   }
+  },
+  "d1c81f00b08d22d7": {
+   "text": "{\"act\": \"chat\", \"dishes\": [], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 3012,
+   "usage": {
+    "input": 862,
+    "output": 65,
+    "usd": 0.00010570000000000001
+   }
+  },
+  "a32072cf3dc42c6d": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"dairy\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3031,
+   "usage": {
+    "input": 865,
+    "output": 99,
+    "usd": 0.0001162
+   }
+  },
+  "fecc1496170aba34": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"gluten\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3107,
+   "usage": {
+    "input": 865,
+    "output": 99,
+    "usd": 0.0001162
+   }
+  },
+  "60009dbe6b7b68f7": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"tree_nut\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3195,
+   "usage": {
+    "input": 864,
+    "output": 101,
+    "usd": 0.0001167
+   }
+  },
+  "5007072bcc55a738": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"dairy\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3260,
+   "usage": {
+    "input": 862,
+    "output": 99,
+    "usd": 0.00011590000000000001
+   }
+  },
+  "327fdd0029446966": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"soy\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3305,
+   "usage": {
+    "input": 865,
+    "output": 99,
+    "usd": 0.0001162
+   }
+  },
+  "88c88128a5c01545": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"tree_nut\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3378,
+   "usage": {
+    "input": 867,
+    "output": 101,
+    "usd": 0.000117
+   }
+  },
+  "dc2a56a2804bde0b": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"tree_nut\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3386,
+   "usage": {
+    "input": 866,
+    "output": 101,
+    "usd": 0.00011690000000000001
+   }
+  },
+  "c93dacd2154b160e": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"shellfish\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3385,
+   "usage": {
+    "input": 868,
+    "output": 100,
+    "usd": 0.0001168
+   }
+  },
+  "d09e105bf601d561": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"shellfish\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3504,
+   "usage": {
+    "input": 870,
+    "output": 100,
+    "usd": 0.000117
+   }
+  },
+  "b59a5fbbc64d9223": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"dairy\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3502,
+   "usage": {
+    "input": 863,
+    "output": 99,
+    "usd": 0.00011600000000000001
+   }
+  },
+  "61cd0d9785d9358d": {
+   "text": "{\"act\": \"chat\", \"dishes\": [], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 3511,
+   "usage": {
+    "input": 863,
+    "output": 65,
+    "usd": 0.00010580000000000001
+   }
+  },
+  "f2378807247a5110": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"Paneer Tikka Salad\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3517,
+   "usage": {
+    "input": 868,
+    "output": 119,
+    "usd": 0.0001225
+   }
+  },
+  "441eee855f72905c": {
+   "text": "{\"act\": \"find\", \"dishes\": [{\"name\": \"Butter Chicken\", \"quantity\": 1}], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 3521,
+   "usage": {
+    "input": 861,
+    "output": 77,
+    "usd": 0.0001092
+   }
+  },
+  "809efada9f214639": {
+   "text": "{\"act\": \"chat\", \"dishes\": [], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [\"egg\"], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 3561,
+   "usage": {
+    "input": 864,
+    "output": 67,
+    "usd": 0.0001065
+   }
+  },
+  "8ede1776c49191b8": {
+   "text": "{\"act\": \"find\", \"dishes\": [{\"name\": \"paneer\", \"quantity\": 1}], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 3841,
+   "usage": {
+    "input": 863,
+    "output": 77,
+    "usd": 0.0001094
+   }
+  },
+  "e0f25780854b22d2": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"Masala Dosa\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"gluten\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3877,
+   "usage": {
+    "input": 867,
+    "output": 126,
+    "usd": 0.0001245
+   }
+  },
+  "6e810868d78c906a": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"Veg Hakka Noodles\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"peanut\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3877,
+   "usage": {
+    "input": 867,
+    "output": 126,
+    "usd": 0.0001245
+   }
+  },
+  "3bcfc5db8ebb7942": {
+   "text": "{\"act\": \"find\", \"dishes\": [{\"name\": \"Paneer Butter Masala\", \"quantity\": 1}], \"cuisine\": null, \"restaurant\": null, \"cravings\": [], \"max_price\": null, \"max_minutes\": null, \"avoid\": [\"dairy\"], \"usual\": false, \"option\": null, \"target\": null, \"quantity\": null}",
+   "ms": 3912,
+   "usage": {
+    "input": 870,
+    "output": 82,
+    "usd": 0.00011159999999999999
+   }
+  },
+  "de426a43fe47a411": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"Crab Masala\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3904,
+   "usage": {
+    "input": 867,
+    "output": 118,
+    "usd": 0.00012209999999999999
+   }
+  },
+  "fc12e9d05d033bb4": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"peanut\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 3974,
+   "usage": {
+    "input": 863,
+    "output": 99,
+    "usd": 0.00011600000000000001
+   }
+  },
+  "f10ad6cf326f1b68": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"Egg Biryani\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [\n    \"mild\"\n  ],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 4008,
+   "usage": {
+    "input": 864,
+    "output": 125,
+    "usd": 0.0001239
+   }
+  },
+  "090251ff4f03929d": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"peanut\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 4024,
+   "usage": {
+    "input": 869,
+    "output": 99,
+    "usd": 0.00011660000000000002
+   }
+  },
+  "f8a09eddfbb2d79d": {
+   "text": "{\n  \"act\": \"chat\",\n  \"dishes\": [],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"tree_nut\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 4326,
+   "usage": {
+    "input": 864,
+    "output": 101,
+    "usd": 0.0001167
+   }
+  },
+  "b0100d2a00ff126f": {
+   "text": "{\n  \"act\": \"find\",\n  \"dishes\": [\n    {\n      \"name\": \"cashew curry\",\n      \"quantity\": 1\n    }\n  ],\n  \"cuisine\": null,\n  \"restaurant\": null,\n  \"cravings\": [\n    \"light\"\n  ],\n  \"max_price\": null,\n  \"max_minutes\": null,\n  \"avoid\": [\n    \"tree_nut\"\n  ],\n  \"usual\": false,\n  \"option\": null,\n  \"target\": null,\n  \"quantity\": null\n}",
+   "ms": 5098,
+   "usage": {
+    "input": 865,
+    "output": 135,
+    "usd": 0.000127
    }
   }
  },

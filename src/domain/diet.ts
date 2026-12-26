@@ -13,14 +13,15 @@ export type Allergen = (typeof ALLERGENS)[number];
 /** Everyday words → allergens we track. "nuts" is ambiguous, so it means both kinds: safer to over-block. */
 const ALLERGEN_ALIASES: Record<string, Allergen[]> = {
   dairy: ["dairy"], milk: ["dairy"], lactose: ["dairy"], cheese: ["dairy"], paneer: ["dairy"], butter: ["dairy"], ghee: ["dairy"], doodh: ["dairy"],
-  gluten: ["gluten"], wheat: ["gluten"], maida: ["gluten"], atta: ["gluten"],
+  curd: ["dairy"], dahi: ["dairy"], cream: ["dairy"], malai: ["dairy"], yogurt: ["dairy"], दूध: ["dairy"], पनीर: ["dairy"], दही: ["dairy"], घी: ["dairy"],
+  gluten: ["gluten"], wheat: ["gluten"], maida: ["gluten"], atta: ["gluten"], celiac: ["gluten"], coeliac: ["gluten"], गेहूं: ["gluten"], मैदा: ["gluten"],
   soy: ["soy"], soya: ["soy"], soybean: ["soy"],
-  peanut: ["peanut"], groundnut: ["peanut"], mungfali: ["peanut"], moongfali: ["peanut"],
+  peanut: ["peanut"], groundnut: ["peanut"], mungfali: ["peanut"], moongfali: ["peanut"], मूंगफली: ["peanut"],
   tree_nut: ["tree_nut"], cashew: ["tree_nut"], kaju: ["tree_nut"], almond: ["tree_nut"], badam: ["tree_nut"],
-  walnut: ["tree_nut"], pistachio: ["tree_nut"], pista: ["tree_nut"], hazelnut: ["tree_nut"],
+  walnut: ["tree_nut"], pistachio: ["tree_nut"], pista: ["tree_nut"], hazelnut: ["tree_nut"], काजू: ["tree_nut"], बादाम: ["tree_nut"],
   nut: ["peanut", "tree_nut"],
-  egg: ["egg"], anda: ["egg"],
-  shellfish: ["shellfish"], prawn: ["shellfish"], shrimp: ["shellfish"], crab: ["shellfish"], lobster: ["shellfish"], jhinga: ["shellfish"],
+  egg: ["egg"], anda: ["egg"], ande: ["egg"], अंडा: ["egg"], अंडे: ["egg"],
+  shellfish: ["shellfish"], prawn: ["shellfish"], shrimp: ["shellfish"], crab: ["shellfish"], lobster: ["shellfish"], jhinga: ["shellfish"], झींगा: ["shellfish"],
 };
 
 const DIET_ALIASES: Record<string, Diet> = {
@@ -60,6 +61,12 @@ export function parseAllergens(values: readonly string[]): Allergen[] {
     match.forEach((a) => found.add(a));
   }
   return ALLERGENS.filter((a) => found.has(a));
+}
+
+/** The allergens a piece of text names in any way: "paneer" and "doodh" both name dairy. */
+export function allergensNamed(text: string): Allergen[] {
+  const words = text.toLowerCase().split(/[^\p{L}\p{M}]+/u);
+  return ALLERGENS.filter((a) => words.some((w) => (ALLERGEN_ALIASES[w] ?? ALLERGEN_ALIASES[w.replace(/s$/, "")])?.includes(a)));
 }
 
 /** "Masala Dosa (Large)" and "Masala Dosa" are the same dish. */

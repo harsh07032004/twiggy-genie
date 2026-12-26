@@ -1,12 +1,13 @@
+import type { Allergen } from "@/domain/diet";
 import { isResting, rest } from "./models";
-import { describe, type Reading, type Scene } from "./reading";
+import { describe, isActionable, type Reading, type Scene } from "./reading";
 import { rulesReading } from "./rules";
 import { addUsage, type Brain, NO_USAGE, type Usage } from "./types";
 import { agree, type Ballot, isUnsure, leastSure, merge, type Panel } from "./vote";
 
 const DEADLINE = 6000;
 
-export type Heard = { reading: Reading; unsure: boolean; rivals: Reading[]; panel: Panel; usage: Usage };
+export type Heard = { reading: Reading; unsure: boolean; rivals: Reading[]; doubt: Allergen[]; panel: Panel; usage: Usage };
 
 /**
  * Asks everyone at once what the message means and merges the answers.
@@ -62,12 +63,16 @@ export async function listen(brain: Brain, scene: Scene, signal: AbortSignal): P
   // Two readers who agree have decided it; the odd one out is still shown, but no longer counted.
   const pair = ballots.find((b, i) => i > 0 && agree([ballots[0]!, b]));
   const merged = merge(ballots, scene);
+  // Only meanings that Genie could carry out are worth offering. "Say something" is not.
+  const rivals = merged.rivals.filter(isActionable);
+  const onlyWinner = rivals.length === 1 && rivals[0] === merged.reading;
   const split = merged.fields.filter((f) => new Set(f.votes.map((v) => v.value)).size > 1);
   return {
     reading: merged.reading,
-    unsure: !pair && isUnsure(merged),
-    rivals: merged.rivals,
+    unsure: !pair && isUnsure(merged) && rivals.length > 0 && !onlyWinner,
+    rivals,
+    doubt: merged.doubt,
     usage,
-    panel: { readers: seats, by: awake.length ? "panel" : "code", heard: describe(merged.reading, scene), confidence: Number((leastSure(merged)?.confidence ?? 1).toFixed(2)), split },
+    panel: { readers: seats, by: awake.length ? "panel" : "code", heard: describe(merged.reading, scene), confidence: rules.certain ? 1 : Number((leastSure(merged)?.confidence ?? 1).toFixed(2)), split },
   };
 }

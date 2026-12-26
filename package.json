@@ -20,7 +20,8 @@
     "eval": "tsx evals/run.ts",
     "eval:labels": "tsx evals/mislabel.ts",
     "types": "wrangler types",
-    "eval:listen": "tsx evals/listen.ts"
+    "eval:listen": "tsx evals/listen.ts",
+    "eval:allergies": "tsx evals/allergies.ts"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.2.0",

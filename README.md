@@ -80,7 +80,7 @@ Not built: payments, real restaurants, refunds, and moving a pin on a map (each 
 <!-- evals:start -->
 | Brain | Task success | Constraint violations | Tool calls per task | Reply time p50 / p95 | Tokens per task | Cost per task |
 |---|---|---|---|---|---|---|
-| rules | 40/40 (100%) | 0 | 4.0 | 0.02 s / 0.06 s | 0 | $0.00000 |
+| rules | 40/40 (100%) | 0 | 4.0 | 0.01 s / 0.05 s | 0 | $0.00000 |
 
 Reckless brain (every model lies and tries to break every rule, on all 40 intents): 920 forbidden tool calls refused, **0 violations**.
 <!-- evals:end -->

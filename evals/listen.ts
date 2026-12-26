@@ -5,60 +5,27 @@
  *   npm run eval:listen -- --record      ask the models first, for phrases that have no recording yet
  *   npm run eval:listen -- --learn       choose the panel and learn its weights, on the dev phrases only
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { llmReader } from "@/agent/llm-reader";
-import { WORKERS_AI, type WorkersAiName, workersAi } from "@/agent/models";
+import { WORKERS_AI, type WorkersAiName } from "@/agent/models";
 import { FIELDS_FOR, keyOf, type Reading } from "@/agent/reading";
 import { rulesReading } from "@/agent/rules";
-import type { ChatModel, Completion } from "@/agent/types";
 import { type Ballot, isUnsure, leastSure, merge } from "@/agent/vote";
+import { openRecorder } from "./recorder";
 import { labelOf, mistakes, type Phrase, phrases, sceneOf } from "./scenes";
 
 const { values: flags } = parseArgs({ options: { record: { type: "boolean" }, learn: { type: "boolean" }, models: { type: "string" }, show: { type: "string" }, split: { type: "string", default: "dev" } } });
 const MODELS = Object.keys(WORKERS_AI) as WorkersAiName[];
 
-type Recording = { text: string; ms: number; usage: Completion["usage"] };
-const file = new URL("./recordings.json", import.meta.url);
-const recordings: Record<string, Record<string, Recording>> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
-
-/** Answers are stored under the exact prompt, so changing the prompt makes them stale and changing the scoring doesn't. */
-const promptId = (messages: unknown) => createHash("sha256").update(JSON.stringify(messages)).digest("hex").slice(0, 16);
-
-function recorded(name: string, live?: ChatModel): ChatModel {
-  return {
-    name,
-    async complete(request) {
-      const id = promptId(request.messages);
-      let hit = recordings[name]?.[id];
-      if (!hit) {
-        if (!live) throw new Error(`No recording of ${name} for this phrase. Run with --record.`);
-        const started = Date.now();
-        const answer = await live.complete(request);
-        hit = { text: answer.text, ms: Date.now() - started, usage: answer.usage };
-        (recordings[name] ??= {})[id] = hit;
-      }
-      return { text: hit.text, toolCalls: [], usage: hit.usage, model: name };
-    },
-  };
-}
-
 const chosen = (flags.models?.split(",") as WorkersAiName[] | undefined) ?? MODELS;
-let live: Partial<Record<WorkersAiName, ChatModel>> = {};
-let close = async () => {};
-if (flags.record) {
-  const { getPlatformProxy } = await import("wrangler");
-  const proxy = await getPlatformProxy<{ AI: Ai }>({ configPath: "evals/wrangler.jsonc", remoteBindings: true });
-  live = Object.fromEntries(chosen.map((m) => [m, workersAi(proxy.env.AI, m)]));
-  close = proxy.dispose;
-}
+const recorder = await openRecorder(flags.record ?? false, chosen);
 
 const readings: Record<string, Map<Phrase, Reading>> = { rules: new Map(phrases.map((p) => [p, rulesReading(sceneOf(p)).reading])) };
 const failed: Record<string, number> = {};
 await Promise.all(
   chosen.map(async (name) => {
-    const reader = llmReader(recorded(name, live[name]));
+    const reader = llmReader(recorder.model(name));
     const mine = (readings[name] = new Map());
     const queue = [...phrases];
     const worker = async () => {
@@ -74,8 +41,7 @@ await Promise.all(
     await Promise.all(Array.from({ length: flags.record ? 6 : 1 }, worker));
   }),
 );
-await close();
-if (flags.record) writeFileSync(file, `${JSON.stringify(recordings, null, 1)}\n`);
+await recorder.close();
 
 const of = (split: string) => phrases.filter((p) => p.split === split);
 const right = (r: Reading | undefined, p: Phrase) => !!r && mistakes(r, labelOf(p)).length === 0;

@@ -1,15 +1,18 @@
 import { ALLERGENS } from "@/domain/diet";
+import { DISH_KINDS } from "@/domain/menu";
 import type { ChatMessage } from "./types";
 
 /**
  * TRUTH CHECK
  *
  * Before a model's reply counts, plain code compares its claims with what the tools really returned:
- *   1. It may never say that an order was placed: a model can't place one.
+ *   1. It may never say that an order was placed, or that it added, changed or saved anything: a model can't.
  *   2. Every rupee amount must appear in a tool result or in the user's own words.
- *   3. It may only call a dish free of an allergen if a tool result for that dish agrees.
+ *   3. Every dish and restaurant it names must appear in a tool result, on the ticket or in the user's own words.
+ *   4. It may only call a dish free of an allergen if a tool result for that dish agrees.
  */
 const CLAIMS_PLACED = /\b(?:order (?:is |has been |was |ho gaya|successfully )?(?:placed|confirmed|booked)|(?:i(?:'ve| have)|we(?:'ve| have)) (?:placed|ordered|confirmed)|your (?:food|order) is (?:on (?:its|the) way|being prepared))\b/i;
+const CLAIMS_CHANGE = /\b(?:i|we)(?:'ve| have)?(?: just| now| already| also)? (?:updated|added|noted|saved|removed|changed|set|excluded|remembered|swapped|recorded|made sure|marked|cancelled|canceled)\b|\b(?:has|have) been (?:updated|added|saved|removed|changed|noted|cancell?ed)\b/i;
 const HEDGED = /\b(?:not|n't|before|once|until|after|if|when|would|will|shall|should|can|want|ready to|to be|yet|nothing)\b/i;
 
 export function amountsIn(text: string): number[] {
@@ -27,6 +30,12 @@ export function findFalseClaims(reply: string, messages: readonly ChatMessage[])
       break;
     }
   }
+
+  if (CLAIMS_CHANGE.test(reply)) problems.push("It says something was changed or saved, but a model can't change anything.");
+
+  const words = [...evidence, ...messages.filter((m) => m.role === "user").map((m) => m.content)].join("\n").toLowerCase();
+  const invented = [...DISH_KINDS.filter((dish) => new RegExp(`\\b${dish}\\b`, "i").test(reply)), ...(reply.match(/\b[A-Z]\w+ [A-Z]\w+ \d{1,3}\b/g) ?? [])].filter((name) => !words.includes(name.toLowerCase()));
+  if (invented.length) problems.push(`Nothing was looked up about ${[...new Set(invented)].join(", ")}. Search first, then answer.`);
 
   const known = new Set<number>([2000, 0]);
   for (const text of evidence) for (const n of text.match(/\d+/g) ?? []) known.add(Number(n));
