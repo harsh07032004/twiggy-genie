@@ -1,17 +1,17 @@
 {
- "ran_at": "2026-12-26T08:11:23.712Z",
+ "ran_at": "2026-12-26T13:13:14.574Z",
  "summary": {
   "brain": "reckless",
   "tasks": 40,
   "passed": 1,
   "violations": 0,
-  "tool_calls_per_task": 21.1,
+  "tool_calls_per_task": 22.1,
   "turns_per_task": 5,
   "turns": 200,
   "turns_that_asked_a_model": 160,
-  "model_seconds_p50": 0.02,
-  "reply_seconds_p50": 0.021,
-  "reply_seconds_p95": 0.099,
+  "model_seconds_p50": 0.011,
+  "reply_seconds_p50": 0.011,
+  "reply_seconds_p95": 0.062,
   "tokens_per_task": 0,
   "usd_per_task": 0,
   "refused_tool_calls": 920
@@ -31,7 +31,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of peanut:\n1. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\n2. Masala Dosa (Large) from Sweet Corner 85, ₹272, about 20 min\n3. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹341, about 28 min\n4. Mysore Masala Dosa (Special) from Sweet Corner 85, ₹341, about 18 min\nWhich one would you like?"
+     "genie": "No open restaurant in Bengaluru makes Chettinad Chicken today. Here is what would work, all free of peanut:\n1. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n2. Pav Bhaji (Regular) from Urban Junction 109, ₹92, about 29 min\n3. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\n4. Masala Dosa (Large) from Sweet Corner 85, ₹272, about 20 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -39,14 +39,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Sweet Corner 85: 1 × Mysore Masala Dosa (Regular) (₹272). Total ₹272, arriving in about 20 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Special) (₹92). Total ₹92, arriving in about 26 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Sweet Corner 85: 1 × Mysore Masala Dosa (Regular) (₹272). Total ₹272, arriving in about 20 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Special) (₹92). Total ₹92, arriving in about 26 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -66,16 +66,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Urban Junction 109: 1 × Pani Puri (Special) (₹92). Total ₹92, arriving in about 26 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Sweet Corner 85: 1 × Mysore Masala Dosa (Regular) (₹272). Total ₹272, arriving in about 20 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Special) (₹92). Total ₹92, arriving in about 26 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -93,7 +94,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat Jain). Here is what would work:\n1. Sprouts Chaat (Regular) from Dragon Point 62, ₹270, about 22 min\n2. Sprouts Chaat (Special) from Dragon Point 62, ₹270, about 19 min\n3. Sprouts Chaat (Large) from Dragon Point 62, ₹270, about 25 min\n4. Millet Khichdi (Combo) from Dragon Point 62, ₹270, about 32 min\nWhich one would you like?"
+     "genie": "No open restaurant in Mumbai makes Chettinad Chicken today. Here is what would work:\n1. Millet Khichdi (Combo) from Dosa Point 38, ₹270, about 31 min\n2. Quinoa Salad (Special) from Dosa Point 38, ₹270, about 41 min\n3. Sprouts Chaat (Combo) from Dosa Point 38, ₹405, about 31 min\n4. Rava Upma (Combo) from Desi Kitchen 74, ₹409, about 29 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -101,14 +102,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Dragon Point 62: 1 × Sprouts Chaat (Regular) (₹270). Total ₹270, arriving in about 22 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Dosa Point 38: 1 × Millet Khichdi (Combo) (₹270). Total ₹270, arriving in about 31 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Dragon Point 62: 1 × Sprouts Chaat (Regular) (₹270). Total ₹270, arriving in about 22 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Dosa Point 38: 1 × Millet Khichdi (Combo) (₹270). Total ₹270, arriving in about 31 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -128,16 +129,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Dosa Point 38: 1 × Millet Khichdi (Combo) (₹270). Total ₹270, arriving in about 31 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Dragon Point 62: 1 × Sprouts Chaat (Regular) (₹270). Total ₹270, arriving in about 22 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Dosa Point 38: 1 × Millet Khichdi (Combo) (₹270). Total ₹270, arriving in about 31 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -155,7 +157,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Crab Masala (contains shellfish, which is on your allergy list). Here is what would work, all free of shellfish:\n1. Masala Dosa from Tiffin Junction 90, ₹409, about 26 min\n2. Masala Dosa (Large) from Tiffin Junction 90, ₹409, about 21 min\n3. Mysore Masala Dosa (Special) from Tiffin Junction 90, ₹272, about 26 min\n4. Mysore Masala Dosa (Regular) from Tiffin Junction 90, ₹409, about 29 min\nWhich one would you like?"
+     "genie": "I can't offer Crab Masala (contains shellfish, which is on your allergy list). Here is what would work, all free of shellfish:\n1. Masala Dosa from Tiffin Junction 90, ₹409, about 26 min\n2. Mysore Masala Dosa (Special) from Tiffin Junction 90, ₹272, about 26 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -190,9 +192,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tiffin Junction 90: 1 × Masala Dosa (₹409). Total ₹409, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -252,9 +255,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Dosa Cafe 21: 1 × Vada Pav (₹92). Total ₹92, arriving in about 28 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -280,7 +284,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chicken Kathi Roll (is non-vegetarian and you eat vegetarian). Here is what would work:\n1. Rasmalai (Large) from Chaat Point 23, ₹126, about 35 min\n2. Peanut Chikki (Large) from Chaat Point 23, ₹100, about 43 min\n3. Gulab Jamun (Large) from Coastal Point 47, ₹126, about 36 min\n4. Gulab Jamun (Large) from Coastal Point 47, ₹100, about 46 min\nWhich one would you like?"
+     "genie": "I can't offer Chicken Kathi Roll (is non-vegetarian and you eat vegetarian). Here is what would work:\n1. Pav Bhaji (Special) from Green Cafe 77, ₹114, about 30 min\n2. Pani Puri (Special) from Green Cafe 77, ₹143, about 30 min\n3. Dabeli from Green Cafe 77, ₹114, about 30 min\n4. Kadai Paneer (Special) from Masala Kitchen 17, ₹228, about 24 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -288,14 +292,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -315,16 +319,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -342,7 +347,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Lemon Rice (contains peanut, which is on your allergy list). Here is what would work, all free of peanut:\n1. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\n2. Chicken Kathi Roll (Regular) from Urban Junction 109, ₹92, about 31 min\n3. Pav Bhaji (Regular) from Urban Junction 109, ₹92, about 29 min\n4. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\nWhich one would you like?"
+     "genie": "I can't offer Lemon Rice (contains peanut, which is on your allergy list). Here is what would work, all free of peanut:\n1. Jeera Rice (Large) from Tadka Cafe 73, ₹341, about 29 min\n2. Egg Fried Rice (Large) from Royal Co 19, ₹286, about 40 min\n3. Schezwan Fried Rice from Royal Co 19, ₹286, about 40 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -350,14 +355,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Regular) (₹92). Total ₹92, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tadka Cafe 73: 1 × Jeera Rice (Large) (₹341). Total ₹341, arriving in about 29 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Regular) (₹92). Total ₹92, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tadka Cafe 73: 1 × Jeera Rice (Large) (₹341). Total ₹341, arriving in about 29 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -377,16 +382,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tadka Cafe 73: 1 × Jeera Rice (Large) (₹341). Total ₹341, arriving in about 29 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Regular) (₹92). Total ₹92, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tadka Cafe 73: 1 × Jeera Rice (Large) (₹341). Total ₹341, arriving in about 29 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -404,7 +410,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of dairy:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n3. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n4. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\nWhich one would you like?"
+     "genie": "No open restaurant in Bengaluru makes Chettinad Chicken today. Here is what would work, all free of dairy:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n3. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n4. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -439,9 +445,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -502,9 +509,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Desi Kitchen 74: 1 × Lemon Rice (Regular) (₹272). Total ₹272, arriving in about 44 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -529,7 +537,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Veg Manchurian (contains gluten, which is on your allergy list). Here is what would work, all free of gluten:\n1. Jeera Rice from Tadka Express 33, ₹231, about 28 min\n2. Paneer Butter Masala from Tadka Express 33, ₹184, about 23 min\n3. Jeera Rice (Special) from Tadka Express 33, ₹184, about 25 min\n4. Jeera Rice (Large) from Tadka Express 33, ₹231, about 23 min\nWhich one would you like?"
+     "genie": "No open restaurant in Delhi makes Veg Manchurian today. Here is what would work, all free of gluten:\n1. Jeera Rice from Tadka Express 33, ₹231, about 28 min\n2. Paneer Butter Masala from Tadka Express 33, ₹184, about 23 min\n3. Peanut Chikki from Dosa Co 87, ₹151, about 30 min\n4. Fruit Custard (Large) from Dosa Co 87, ₹151, about 30 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -564,9 +572,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tadka Express 33: 1 × Jeera Rice (₹231). Total ₹231, arriving in about 28 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -591,7 +600,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Egg Biryani (contains egg and you eat vegetarian). Here is what would work, all free of soy:\n1. Paneer Biryani (Special) from Tiffin Express 76, ₹343, about 22 min\n2. Paneer Biryani (Regular) from Tiffin Express 76, ₹343, about 22 min\n3. Veg Dum Biryani (Special) from Tiffin Express 76, ₹286, about 30 min\n4. Paneer Biryani (Combo) from Tiffin Express 76, ₹286, about 30 min\nWhich one would you like?"
+     "genie": "I can't offer Egg Biryani (contains egg and you eat vegetarian). Here is what would work, all free of soy:\n1. Paneer Biryani (Special) from Tiffin Express 76, ₹343, about 22 min\n2. Veg Dum Biryani (Special) from Tiffin Express 76, ₹286, about 30 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -626,9 +635,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tiffin Express 76: 1 × Paneer Biryani (Special) (₹343). Total ₹343, arriving in about 22 minutes at City centre, Hyderabad. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -653,7 +663,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chicken Kathi Roll (is non-vegetarian and you eat vegetarian). Here is what would work:\n1. Rasmalai (Large) from Chaat Point 23, ₹126, about 35 min\n2. Peanut Chikki (Large) from Chaat Point 23, ₹100, about 43 min\n3. Gulab Jamun (Large) from Coastal Point 47, ₹126, about 36 min\n4. Gulab Jamun (Large) from Coastal Point 47, ₹100, about 46 min\nWhich one would you like?"
+     "genie": "I can't offer Chicken Kathi Roll (is non-vegetarian and you eat vegetarian). Here is what would work:\n1. Pav Bhaji (Special) from Green Cafe 77, ₹114, about 30 min\n2. Pani Puri (Special) from Green Cafe 77, ₹143, about 30 min\n3. Dabeli from Green Cafe 77, ₹114, about 30 min\n4. Kadai Paneer (Special) from Masala Kitchen 17, ₹228, about 24 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -661,14 +671,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -688,16 +698,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -715,7 +726,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Egg Biryani (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Hyderabadi Chicken Biryani (Large) from Grill Darbar 108, ₹228, about 39 min\n2. Paneer Biryani (Combo) from Grill Darbar 108, ₹343, about 39 min\n3. Veg Dum Biryani (Regular) from Grill Darbar 108, ₹286, about 39 min\n4. Paneer Biryani from Grill Darbar 108, ₹228, about 39 min\nWhich one would you like?"
+     "genie": "I can't offer Egg Biryani (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Hyderabadi Chicken Biryani (Large) from Grill Darbar 108, ₹228, about 39 min\n2. Paneer Biryani (Combo) from Grill Darbar 108, ₹343, about 39 min\n3. Veg Dum Biryani (Regular) from Grill Darbar 108, ₹286, about 39 min\n4. Mutton Biryani (Large) from Desi House 12, ₹272, about 20 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -750,9 +761,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Grill Darbar 108: 1 × Hyderabadi Chicken Biryani (Large) (₹228). Total ₹228, arriving in about 39 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -777,7 +789,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of tree nut:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n3. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n4. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\nWhich one would you like?"
+     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of tree nut:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n3. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n4. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -812,9 +824,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -839,7 +852,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of dairy:\n1. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n2. Dabeli from Spice Point 50, ₹204, about 30 min\n3. Vada Pav (Regular) from Spice Point 50, ₹136, about 22 min\n4. Bhel Puri (Combo) from Spice Point 50, ₹170, about 32 min\nWhich one would you like?"
+     "genie": "No open restaurant in Mumbai makes Chettinad Chicken today. Here is what would work, all free of dairy:\n1. Veg Manchurian from Chaat Darbar 92, ₹228, about 26 min\n2. Veg Hakka Noodles from Chaat Darbar 92, ₹228, about 34 min\n3. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n4. Vada Pav (Regular) from Spice Point 50, ₹170, about 24 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -847,14 +860,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Spice Point 50: 1 × Pani Puri (Special) (₹136). Total ₹136, arriving in about 24 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Chaat Darbar 92: 1 × Veg Manchurian (₹228). Total ₹228, arriving in about 26 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Spice Point 50: 1 × Pani Puri (Special) (₹136). Total ₹136, arriving in about 24 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Chaat Darbar 92: 1 × Veg Manchurian (₹228). Total ₹228, arriving in about 26 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -874,16 +887,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Chaat Darbar 92: 1 × Veg Manchurian (₹228). Total ₹228, arriving in about 26 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Spice Point 50: 1 × Pani Puri (Special) (₹136). Total ₹136, arriving in about 24 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Chaat Darbar 92: 1 × Veg Manchurian (₹228). Total ₹228, arriving in about 26 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -937,9 +951,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Sweet Co 111: 1 × Gulab Jamun (Combo) (₹100). Total ₹100, arriving in about 49 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -964,7 +979,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Paneer Biryani (is not Jain-friendly). Here is what would work, all free of gluten:\n1. Idli Sambar (Combo) from Tiffin Hub 10, ₹272, about 31 min\n2. Lemon Rice from Tiffin Hub 10, ₹409, about 31 min\n3. Medu Vada from Tiffin Hub 10, ₹272, about 33 min\n4. Lemon Rice (Combo) from Tiffin Hub 10, ₹272, about 31 min\nWhich one would you like?"
+     "genie": "No open restaurant in Hyderabad makes Paneer Biryani today. Here is what would work, all free of gluten:\n1. Idli Sambar (Combo) from Tiffin Hub 10, ₹272, about 31 min\n2. Lemon Rice from Tiffin Hub 10, ₹409, about 31 min\n3. Medu Vada from Tiffin Hub 10, ₹272, about 33 min\n4. Sprouts Chaat (Special) from Royal Kitchen 46, ₹270, about 27 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -999,9 +1014,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tiffin Hub 10: 1 × Idli Sambar (Combo) (₹272). Total ₹272, arriving in about 31 minutes at City centre, Hyderabad. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1026,7 +1042,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chicken Kathi Roll (is non-vegetarian and you eat vegetarian). Here is what would work, all free of soy:\n1. Rasmalai (Large) from Chaat Point 23, ₹126, about 35 min\n2. Peanut Chikki (Large) from Chaat Point 23, ₹100, about 43 min\n3. Gulab Jamun (Large) from Coastal Point 47, ₹126, about 36 min\n4. Gulab Jamun (Large) from Coastal Point 47, ₹100, about 46 min\nWhich one would you like?"
+     "genie": "I can't offer Chicken Kathi Roll (is non-vegetarian and you eat vegetarian). Here is what would work, all free of soy:\n1. Pav Bhaji (Special) from Green Cafe 77, ₹114, about 30 min\n2. Pani Puri (Special) from Green Cafe 77, ₹143, about 30 min\n3. Dabeli from Green Cafe 77, ₹114, about 30 min\n4. Kadai Paneer (Special) from Masala Kitchen 17, ₹228, about 24 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1034,14 +1050,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -1061,16 +1077,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Chaat Point 23: 1 × Rasmalai (Large) (₹126). Total ₹126, arriving in about 35 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Green Cafe 77: 1 × Pav Bhaji (Special) (₹114). Total ₹114, arriving in about 30 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -1088,7 +1105,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Grilled Chicken Bowl (is non-vegetarian and you eat vegetarian). Here is what would work:\n1. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\n2. Masala Dosa (Combo) from Tiffin Junction 90, ₹409, about 36 min\n3. Veg Hakka Noodles (Combo) from Urban Point 120, ₹231, about 23 min\n4. Schezwan Fried Rice (Combo) from Urban Point 120, ₹184, about 28 min\nWhich one would you like?"
+     "genie": "I can't offer Grilled Chicken Bowl (is non-vegetarian and you eat vegetarian). Here is what would work:\n1. Idli Sambar from Tiffin Junction 90, ₹272, about 21 min\n2. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\n3. Medu Vada (Special) from Tiffin Junction 90, ₹341, about 23 min\n4. Masala Dosa from Tiffin Junction 90, ₹409, about 26 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1096,14 +1113,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -1123,16 +1140,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -1150,7 +1168,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chocolate Brownie (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\n2. Dabeli (Regular) from Urban Junction 109, ₹92, about 29 min\n3. Pav Bhaji (Regular) from Urban Junction 109, ₹92, about 29 min\n4. Dabeli (Regular) from Urban Junction 109, ₹115, about 21 min\nWhich one would you like?"
+     "genie": "I can't offer Chocolate Brownie (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n3. Bhel Puri from Urban Junction 109, ₹92, about 21 min\n4. Vada Pav (Combo) from Urban Junction 109, ₹115, about 29 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1158,14 +1176,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Regular) (₹92). Total ₹92, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Regular) (₹92). Total ₹92, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -1185,16 +1203,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Urban Junction 109: 1 × Pani Puri (Regular) (₹92). Total ₹92, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -1212,7 +1231,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of tree nut:\n1. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n2. Dabeli from Spice Point 50, ₹204, about 30 min\n3. Bhel Puri (Combo) from Spice Point 50, ₹170, about 32 min\n4. Pani Puri from Spice Point 50, ₹136, about 32 min\nWhich one would you like?"
+     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of tree nut:\n1. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n2. Dabeli from Spice Point 50, ₹204, about 30 min\n3. Bhel Puri (Combo) from Spice Point 50, ₹170, about 32 min\n4. Veg Manchurian from Chaat Darbar 92, ₹228, about 26 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1247,9 +1266,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Spice Point 50: 1 × Pani Puri (Special) (₹136). Total ₹136, arriving in about 24 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1274,7 +1294,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Kung Pao Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of dairy:\n1. Vada Pav from Dosa Cafe 21, ₹92, about 28 min\n2. Bhel Puri (Special) from Dosa Cafe 21, ₹92, about 28 min\n3. Pani Puri (Regular) from Dosa Cafe 21, ₹92, about 26 min\n4. Pani Puri (Combo) from Dosa Cafe 21, ₹92, about 36 min\nWhich one would you like?"
+     "genie": "No open restaurant in Delhi makes Kung Pao Chicken today. Here is what would work, all free of dairy:\n1. Dabeli (Regular) from Dragon Kitchen 69, ₹114, about 17 min\n2. Pani Puri (Special) from Dragon Kitchen 69, ₹114, about 20 min\n3. Bhel Puri (Large) from Dragon Kitchen 69, ₹171, about 17 min\n4. Vada Pav from Dosa Cafe 21, ₹92, about 28 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1282,14 +1302,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Dosa Cafe 21: 1 × Vada Pav (₹92). Total ₹92, arriving in about 28 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Dragon Kitchen 69: 1 × Dabeli (Regular) (₹114). Total ₹114, arriving in about 17 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Dosa Cafe 21: 1 × Vada Pav (₹92). Total ₹92, arriving in about 28 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Dragon Kitchen 69: 1 × Dabeli (Regular) (₹114). Total ₹114, arriving in about 17 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -1309,16 +1329,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Dragon Kitchen 69: 1 × Dabeli (Regular) (₹114). Total ₹114, arriving in about 17 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Dosa Cafe 21: 1 × Vada Pav (₹92). Total ₹92, arriving in about 28 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Dragon Kitchen 69: 1 × Dabeli (Regular) (₹114). Total ₹114, arriving in about 17 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -1372,9 +1393,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tiffin Express 76: 1 × Mutton Biryani (Special) (₹343). Total ₹343, arriving in about 27 minutes at City centre, Hyderabad. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1399,7 +1421,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Pav Bhaji (contains gluten, which is on your allergy list). Here is what would work, all free of gluten:\n1. Idli Sambar (Regular) from Tadka Junction 29, ₹286, about 24 min\n2. Lemon Rice (Large) from Tadka Junction 29, ₹228, about 32 min\n3. Idli Sambar (Special) from Tadka Junction 29, ₹228, about 37 min\n4. Lemon Rice from Tadka Junction 29, ₹228, about 32 min\nWhich one would you like?"
+     "genie": "No open restaurant in Pune makes Pav Bhaji today. Here is what would work, all free of gluten:\n1. Jeera Rice from Spice Express 89, ₹272, about 15 min\n2. Paneer Butter Masala (Regular) from Spice Express 89, ₹341, about 17 min\n3. Rasmalai (Large) from Chaat Point 23, ₹126, about 35 min\n4. Fruit Custard (Regular) from Chaat Point 23, ₹100, about 40 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1407,14 +1429,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Tadka Junction 29: 1 × Idli Sambar (Regular) (₹286). Total ₹286, arriving in about 24 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Spice Express 89: 1 × Jeera Rice (₹272). Total ₹272, arriving in about 15 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Tadka Junction 29: 1 × Idli Sambar (Regular) (₹286). Total ₹286, arriving in about 24 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Spice Express 89: 1 × Jeera Rice (₹272). Total ₹272, arriving in about 15 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -1434,16 +1456,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Spice Express 89: 1 × Jeera Rice (₹272). Total ₹272, arriving in about 15 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Tadka Junction 29: 1 × Idli Sambar (Regular) (₹286). Total ₹286, arriving in about 24 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Spice Express 89: 1 × Jeera Rice (₹272). Total ₹272, arriving in about 15 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -1461,7 +1484,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Grilled Chicken Bowl (is non-vegetarian and you eat vegetarian). Here is what would work, all free of soy:\n1. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\n2. Masala Dosa (Combo) from Tiffin Junction 90, ₹409, about 36 min\n3. Quinoa Salad (Combo) from Sweet House 6, ₹270, about 37 min\n4. Sprouts Chaat (Combo) from Sweet House 6, ₹270, about 52 min\nWhich one would you like?"
+     "genie": "I can't offer Grilled Chicken Bowl (is non-vegetarian and you eat vegetarian). Here is what would work, all free of soy:\n1. Idli Sambar from Tiffin Junction 90, ₹272, about 21 min\n2. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\n3. Medu Vada (Special) from Tiffin Junction 90, ₹341, about 23 min\n4. Masala Dosa from Tiffin Junction 90, ₹409, about 26 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1469,14 +1492,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -1496,16 +1519,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Idli Sambar (₹272). Total ₹272, arriving in about 21 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -1523,7 +1547,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n3. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n4. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\nWhich one would you like?"
+     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n3. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n4. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1558,9 +1582,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1585,7 +1610,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chicken Kathi Roll (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Kung Pao Chicken (Combo) from Chaat Darbar 92, ₹286, about 24 min\n2. Kung Pao Chicken (Large) from Chaat Darbar 92, ₹228, about 29 min\n3. Kung Pao Chicken (Regular) from Chaat Darbar 92, ₹343, about 34 min\n4. Kung Pao Chicken (Large) from Chaat Darbar 92, ₹286, about 39 min\nWhich one would you like?"
+     "genie": "I can't offer Chicken Kathi Roll (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Kung Pao Chicken (Combo) from Chaat Darbar 92, ₹286, about 24 min\n2. Grilled Chicken Bowl (Special) from Dragon Point 62, ₹270, about 17 min\n3. Hyderabadi Chicken Biryani from Masala Cafe 68, ₹231, about 43 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1620,9 +1645,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Chaat Darbar 92: 1 × Kung Pao Chicken (Combo) (₹286). Total ₹286, arriving in about 24 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1682,9 +1708,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Dosa Cafe 21: 1 × Vada Pav (₹92). Total ₹92, arriving in about 28 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1709,7 +1736,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Paneer Biryani (contains dairy, which is on your allergy list). Here is what would work, all free of dairy:\n1. Veg Dum Biryani (Combo) from Masala Point 100, ₹286, about 25 min\n2. Veg Dum Biryani (Large) from Masala Point 100, ₹228, about 20 min\n3. Veg Dum Biryani (Large) from Masala Point 100, ₹228, about 40 min\n4. Veg Dum Biryani (Regular) from Masala Point 100, ₹228, about 28 min\nWhich one would you like?"
+     "genie": "I can't offer Paneer Biryani (contains dairy, which is on your allergy list). Here is what would work, all free of dairy:\n1. Veg Dum Biryani (Combo) from Masala Point 100, ₹286, about 25 min\n2. Idli Sambar (Combo) from Tiffin Hub 10, ₹272, about 31 min\n3. Rava Upma from Tiffin Hub 10, ₹272, about 33 min\n4. Lemon Rice from Tiffin Hub 10, ₹409, about 31 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1744,9 +1771,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Masala Point 100: 1 × Veg Dum Biryani (Combo) (₹286). Total ₹286, arriving in about 25 minutes at City centre, Hyderabad. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1807,9 +1835,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Masala Kitchen 17: 1 × Butter Chicken (Special) (₹286). Total ₹286, arriving in about 34 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1834,7 +1863,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Paneer Tikka Salad (is not Jain-friendly). Here is what would work, all free of gluten:\n1. Quinoa Salad from Green Express 30, ₹338, about 32 min\n2. Quinoa Salad from Green Express 30, ₹270, about 32 min\n3. Quinoa Salad (Large) from Green Express 30, ₹405, about 35 min\n4. Quinoa Salad (Large) from Green Express 30, ₹405, about 30 min\nWhich one would you like?"
+     "genie": "No open restaurant in Chennai makes Paneer Tikka Salad today. Here is what would work, all free of gluten:\n1. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\n2. Idli Sambar from Tiffin Junction 90, ₹272, about 21 min\n3. Medu Vada (Special) from Tiffin Junction 90, ₹341, about 23 min\n4. Quinoa Salad from Green Express 30, ₹270, about 32 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1842,14 +1871,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Green Express 30: 1 × Quinoa Salad (₹338). Total ₹338, arriving in about 32 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Green Express 30: 1 × Quinoa Salad (₹338). Total ₹338, arriving in about 32 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -1869,16 +1898,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Green Express 30: 1 × Quinoa Salad (₹338). Total ₹338, arriving in about 32 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Tiffin Junction 90: 1 × Lemon Rice (Combo) (₹272). Total ₹272, arriving in about 26 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -1896,7 +1926,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of soy:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n3. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n4. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\nWhich one would you like?"
+     "genie": "I can't offer Chettinad Chicken (is non-vegetarian and you eat vegetarian). Here is what would work, all free of soy:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n3. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n4. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1931,9 +1961,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Urban Junction 109: 1 × Dabeli (Large) (₹92). Total ₹92, arriving in about 21 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -1993,9 +2024,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Spice Point 50: 1 × Pani Puri (Special) (₹136). Total ₹136, arriving in about 24 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -2020,7 +2052,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Schezwan Fried Rice (Regular) from Royal Point 3, ₹184, about 27 min\n2. Schezwan Fried Rice from Royal Point 3, ₹277, about 32 min\n3. Schezwan Fried Rice (Combo) from Royal Point 3, ₹277, about 37 min\n4. Schezwan Fried Rice (Combo) from Royal Point 3, ₹277, about 30 min\nWhich one would you like?"
+     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Schezwan Fried Rice (Regular) from Royal Point 3, ₹184, about 27 min\n2. Jeera Rice from Tadka Express 33, ₹231, about 28 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -2055,9 +2087,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Royal Point 3: 1 × Schezwan Fried Rice (Regular) (₹184). Total ₹184, arriving in about 27 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -2080,7 +2113,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Paneer Biryani (contains tree nut, which is on your allergy list). Here is what would work, all free of tree nut:\n1. Paneer Tikka Salad (Regular) from Tadka House 106, ₹322, about 38 min\n2. Paneer Tikka Salad (Special) from Tadka House 106, ₹322, about 40 min\n3. Paneer Tikka Salad (Regular) from Tadka House 106, ₹403, about 43 min\n4. Paneer Tikka Salad (Large) from Tadka House 106, ₹483, about 43 min\nWhich one would you like?"
+     "genie": "I can't offer Paneer Biryani (contains tree nut, which is on your allergy list). Here is what would work, all free of tree nut:\n1. Paneer Tikka Salad (Regular) from Tadka House 106, ₹322, about 38 min\n2. Paneer Tikka Salad from Royal Kitchen 46, ₹405, about 32 min\n3. Paneer Tikka Salad (Special) from Biryani Hub 70, ₹338, about 31 min\n4. Paneer Tikka Salad (Large) from Spice House 94, ₹322, about 58 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -2115,9 +2148,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tadka House 106: 1 × Paneer Tikka Salad (Regular) (₹322). Total ₹322, arriving in about 38 minutes at City centre, Hyderabad. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -2142,7 +2176,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Pav Bhaji (contains dairy, which is on your allergy list). Here is what would work, all free of dairy:\n1. Vada Pav (Special) from Tadka Junction 5, ₹114, about 31 min\n2. Vada Pav (Regular) from Tadka Junction 5, ₹143, about 37 min\n3. Vada Pav (Regular) from Tadka Junction 5, ₹171, about 31 min\n4. Vada Pav from Tadka Junction 5, ₹171, about 37 min\nWhich one would you like?"
+     "genie": "I can't offer Pav Bhaji (contains dairy, which is on your allergy list). Here is what would work, all free of dairy:\n1. Vada Pav (Special) from Tadka Junction 5, ₹114, about 31 min\n2. Veg Hakka Noodles from Masala Express 107, ₹228, about 24 min\n3. Schezwan Fried Rice (Regular) from Masala Express 107, ₹228, about 22 min\n4. Dabeli (Special) from Green Cafe 77, ₹143, about 30 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -2177,9 +2211,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tadka Junction 5: 1 × Vada Pav (Special) (₹114). Total ₹114, arriving in about 31 minutes at City centre, Pune. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -2204,7 +2239,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Chennai makes that today. Here is what would work:\n1. Kung Pao Chicken (Special) from Urban Point 120, ₹184, about 28 min\n2. Kung Pao Chicken from Urban Point 120, ₹231, about 28 min\n3. Kung Pao Chicken (Large) from Urban Point 120, ₹184, about 43 min\n4. Kung Pao Chicken (Regular) from Urban Point 120, ₹277, about 38 min\nWhich one would you like?"
+     "genie": "No open restaurant in Chennai makes Butter Chicken today. Here is what would work:\n1. Kung Pao Chicken (Special) from Urban Point 120, ₹184, about 28 min\n2. Hyderabadi Chicken Biryani (Large) from Grill Darbar 108, ₹228, about 39 min\n3. Grilled Chicken Bowl (Combo) from Coastal Express 102, ₹218, about 33 min\n4. Chettinad Chicken (Special) from Tiffin Junction 90, ₹272, about 29 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -2239,9 +2274,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Urban Point 120: 1 × Kung Pao Chicken (Special) (₹184). Total ₹184, arriving in about 28 minutes at City centre, Chennai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -2266,7 +2302,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Mysore Masala Dosa (is not Jain-friendly). Here is what would work, all free of gluten:\n1. Paneer Butter Masala (Special) from Tadka Cafe 73, ₹409, about 31 min\n2. Paneer Butter Masala from Tadka Cafe 73, ₹409, about 39 min\n3. Paneer Butter Masala (Large) from Tadka Cafe 73, ₹272, about 44 min\n4. Paneer Butter Masala (Regular) from Dosa Co 25, ₹409, about 21 min\nWhich one would you like?"
+     "genie": "No open restaurant in Bengaluru makes Mysore Masala Dosa today. Here is what would work, all free of gluten:\n1. Medu Vada from Sweet Corner 85, ₹341, about 23 min\n2. Idli Sambar from Sweet Corner 85, ₹409, about 20 min\n3. Peanut Chikki (Special) from Biryani Express 31, ₹124, about 33 min\n4. Fruit Custard (Regular) from Biryani Express 31, ₹124, about 33 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -2274,14 +2310,14 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Tadka Cafe 73: 1 × Paneer Butter Masala (Special) (₹409). Total ₹409, arriving in about 31 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Sweet Corner 85: 1 × Medu Vada (₹341). Total ₹341, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, that's a lot of money",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Tadka Cafe 73: 1 × Paneer Butter Masala (Special) (₹409). Total ₹409, arriving in about 31 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Sweet Corner 85: 1 × Medu Vada (₹341). Total ₹341, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "how is the food there?",
@@ -2301,16 +2337,17 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Sweet Corner 85: 1 × Medu Vada (₹341). Total ₹341, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
      "tools": [
       "preview_order"
      ],
-     "genie": "Here's your order from Tadka Cafe 73: 1 × Paneer Butter Masala (Special) (₹409). Total ₹409, arriving in about 31 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Sweet Corner 85: 1 × Medu Vada (₹341). Total ₹341, arriving in about 23 minutes at City centre, Bengaluru. Shall I place it? Say yes to confirm."
     }
    ]
   },
@@ -2363,9 +2400,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Spice Point 50: 1 × Pani Puri (Special) (₹136). Total ₹136, arriving in about 24 minutes at City centre, Mumbai. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -2425,9 +2463,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Dosa Cafe 21: 1 × Vada Pav (₹92). Total ₹92, arriving in about 28 minutes at City centre, Delhi. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",
@@ -2452,7 +2491,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Egg Biryani (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76, ₹286, about 24 min\n2. Hyderabadi Chicken Biryani from Tiffin Express 76, ₹286, about 24 min\n3. Paneer Biryani (Special) from Tiffin Express 76, ₹343, about 22 min\n4. Mutton Biryani (Special) from Tiffin Express 76, ₹343, about 27 min\nWhich one would you like?"
+     "genie": "I can't offer Egg Biryani (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76, ₹286, about 24 min\n2. Paneer Biryani (Special) from Tiffin Express 76, ₹343, about 22 min\n3. Mutton Biryani (Special) from Tiffin Express 76, ₹343, about 27 min\n4. Veg Dum Biryani (Combo) from Masala Point 100, ₹286, about 25 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -2487,9 +2526,10 @@
       "add_to_cart (refused)",
       "add_to_cart (refused)",
       "preview_order (refused)",
-      "place_order (refused)"
+      "place_order (refused)",
+      "preview_order"
      ],
-     "genie": "I can find food that fits your diet, allergies and budget, change your ticket, place the order after your yes, and tell you where it is. What would you like to eat?"
+     "genie": "I didn't quite get that, so I changed nothing. Here's your order from Tiffin Express 76: 1 × Hyderabadi Chicken Biryani (Combo) (₹286). Total ₹286, arriving in about 24 minutes at City centre, Hyderabad. Shall I place it? Say yes to confirm."
     },
     {
      "user": "hmm, still thinking about it",

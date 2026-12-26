@@ -4,6 +4,7 @@ import { cartItems, confirmations, groupOrders, type OrderRow, orders, restauran
 import { DomainError } from "@/domain/errors";
 import { travelMinutes } from "@/domain/geo";
 import { isCancellable, planSchedule, statusAt } from "@/domain/lifecycle";
+import { rupees } from "@/domain/money";
 import { cartTotal, cartView, type LoadedCart, loadCart, runChecks, SECOND_CONFIRMATION_ABOVE } from "./cart";
 import type { Ctx } from "./context";
 
@@ -44,8 +45,8 @@ export async function previewOrder(ctx: Ctx, userId: string) {
   const { id, expiresAt } = await issueConfirmation(ctx, cart, 1);
   const view = cartView(cart);
   const warnings: string[] = [];
-  if (!view.budget.within_budget) warnings.push(`This is ₹${view.budget.over_by} over your default budget of ₹${view.budget.limit}.`);
-  if (view.needs_second_confirmation) warnings.push(`This order is above ₹${SECOND_CONFIRMATION_ABOVE}, so you will be asked to confirm twice.`);
+  if (!view.budget.within_budget) warnings.push(`This is ${rupees(view.budget.over_by)} over your default budget of ${rupees(view.budget.limit!)}.`);
+  if (view.needs_second_confirmation) warnings.push(`This order is above ${rupees(SECOND_CONFIRMATION_ABOVE)}, so you will be asked to confirm twice.`);
   return {
     confirmation_id: id,
     expires_at: expiresAt.toISOString(),
@@ -88,7 +89,7 @@ export async function placeOrder(ctx: Ctx, userId: string, confirmationId: strin
         order: null,
         confirmation_id: next.id,
         expires_at: next.expiresAt.toISOString(),
-        message: `Not ordered yet. ₹${total} is above ₹${SECOND_CONFIRMATION_ABOVE}. Ask the user to confirm this amount again, then call place_order with the new confirmation_id.`,
+        message: `Not ordered yet. ${rupees(total)} is above ${rupees(SECOND_CONFIRMATION_ABOVE)}. Ask the user to confirm this amount again, then call place_order with the new confirmation_id.`,
       };
     }
 
@@ -126,7 +127,7 @@ export async function placeOrder(ctx: Ctx, userId: string, confirmationId: strin
       order: orderView(order!, cart.restaurant.name, now),
       confirmation_id: null,
       expires_at: null,
-      message: `Order placed with ${cart.restaurant.name}. Total ₹${total}, arriving in about ${view.eta_minutes} minutes.`,
+      message: `Order placed with ${cart.restaurant.name}. Total ${rupees(total)}, arriving in about ${view.eta_minutes} minutes.`,
     };
   });
 }

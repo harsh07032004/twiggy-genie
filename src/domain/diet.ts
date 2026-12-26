@@ -69,6 +69,24 @@ export function allergensNamed(text: string): Allergen[] {
   return ALLERGENS.filter((a) => words.some((w) => (ALLERGEN_ALIASES[w] ?? ALLERGEN_ALIASES[w.replace(/s$/, "")])?.includes(a)));
 }
 
+const STRICTNESS: Record<Diet, number> = { nonveg: 0, eggetarian: 1, veg: 2, jain: 3 };
+/** A message can make a diet stricter than the profile, never looser. */
+export const stricter = (a: Diet, b: Diet | null | undefined): Diet => (b && STRICTNESS[b] > STRICTNESS[a] ? b : a);
+
+/** Vegan has no label in the data, so it means vegetarian without dairy and egg. */
+export type DietSaid = { diet: Diet; word: "Jain" | "vegan" | "vegetarian" | "eggetarian"; avoid: Allergen[] };
+const NO_MEAT = /\b(?:no|without|bina|(?:don'?t|do not|can'?t|cannot|never|not) (?:eat|have|want))(?: any)? (?:meat|animals?|non[ -]?veg\w*)\b/gi;
+const MEAT_WANTED = /\b(?:non[ -]?veg\w*|meat|chicken|murgh?|mutton|gosht|lamb|fish|machh?li|prawns?|shrimps?|jhinga|crab|keema)\b/i;
+/** "Something veg", "jain food": how this message wants its food, or null. With meat in the same sentence it is no rule for all of it. */
+export function dietSaid(text: string): DietSaid | null {
+  const rest = text.replace(NO_MEAT, " vegetarian ").replace(/\b(?:not|no) (?:a )?veg\w*/gi, " ");
+  if (MEAT_WANTED.test(rest)) return null;
+  if (/\bjains?\b|\b(?:no|without|bina) onions?\b/i.test(rest)) return { diet: "jain", word: "Jain", avoid: [] };
+  if (/\bvegans?\b|\bplant[ -]based\b/i.test(rest)) return { diet: "veg", word: "vegan", avoid: ["dairy", "egg"] };
+  if (/\begg?[ei]tarians?\b/i.test(rest)) return { diet: "eggetarian", word: "eggetarian", avoid: [] };
+  return /\b(?:veg(?:gie)?|veg[ei]tarians?|shakahari)\b|शाकाहारी|वेज/i.test(rest) ? { diet: "veg", word: "vegetarian", avoid: [] } : null;
+}
+
 /** "Masala Dosa (Large)" and "Masala Dosa" are the same dish. */
 export function baseDishName(name: string): string {
   return name.replace(/\s*\((Special|Combo|Large|Regular)\)$/i, "");

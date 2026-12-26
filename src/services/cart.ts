@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { cartItems, carts, type DishRow, dishes, type RestaurantRow, restaurants, type UserRow } from "@/db/schema";
 import { DomainError } from "@/domain/errors";
 import { etaMinutes, travelMinutes } from "@/domain/geo";
@@ -25,7 +25,8 @@ export async function loadCart(ctx: Ctx, userId: string): Promise<LoadedCart> {
     .innerJoin(dishes, eq(dishes.id, cartItems.dishId))
     .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId))
     .where(eq(cartItems.userId, userId))
-    .orderBy(asc(cartItems.addedAt), asc(cartItems.dishId));
+    // Two dishes from one message share a timestamp, so the row number decides.
+    .orderBy(asc(cartItems.addedAt), sql`${cartItems}.rowid`);
   return { user, restaurant: rows[0]?.restaurant ?? null, lines: rows.map(({ dish, quantity }) => ({ dish, quantity })) };
 }
 

@@ -101,7 +101,7 @@ function learn(panel: string[], from: Phrase[]): Weights {
 }
 
 function ballotsOf(panel: string[], p: Phrase): Ballot[] {
-  return panel.flatMap((reader) => (readings[reader]!.get(p) ? [{ reader, reading: readings[reader]!.get(p)! }] : []));
+  return panel.flatMap((reader) => (readings[reader]!.get(p) ? [{ reader, reading: readings[reader]!.get(p)!, silent: reader === "rules" && rulesReading(sceneOf(p)).silent }] : []));
 }
 function outcome(panel: string[], p: Phrase, weights: Weights): "right" | "asked" | "wrong" {
   const ballots = ballotsOf(panel, p);

@@ -16,7 +16,7 @@ import learned from "./weights.json";
  *
  * When no answer to an important field gets past ASK_BELOW, Genie asks instead of acting.
  */
-export type Ballot = { reader: string; reading: Reading };
+export type Ballot = { reader: string; reading: Reading; /** Had no opinion. Counts only when nobody else has one. */ silent?: boolean };
 export type FieldVote = { field: string; value: string; confidence: number; votes: { reader: string; value: string }[] };
 
 type Weights = { ask_below: number; accuracy: Record<string, Partial<Record<string, number>>> };
@@ -50,7 +50,8 @@ export type Merged = {
   doubt: Allergen[];
 };
 
-export function merge(ballots: readonly Ballot[], scene: Scene, weights: Weights = WEIGHTS): Merged {
+export function merge(all: readonly Ballot[], scene: Scene, weights: Weights = WEIGHTS): Merged {
+  const ballots = all.some((b) => !b.silent) ? all.filter((b) => !b.silent) : all;
   const accuracy = (reader: string, field: string) => weights.accuracy[reader]?.[field] ?? UNMEASURED;
   const merged: Reading = { ...EMPTY };
   const fields: FieldVote[] = [];

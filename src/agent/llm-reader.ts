@@ -1,6 +1,7 @@
 import { ALLERGENS } from "@/domain/diet";
 import { DISH_KINDS } from "@/domain/menu";
-import { ACTS, CRAVINGS, CUISINES, ground, readingSchema, type Scene } from "./reading";
+import { BadAnswer } from "./models";
+import { ACTS, CRAVINGS, CUISINES, ground, type Reading, readingSchema, type Scene } from "./reading";
 import type { ChatModel, Reader } from "./types";
 
 const nullable = (type: string, extra: object = {}) => ({ type: [type, "null"], ...extra });
@@ -61,7 +62,13 @@ export function llmReader(model: ChatModel, name = model.name): Reader {
     async read(scene, signal) {
       const answer = await model.complete({ messages: [{ role: "system", content: SYSTEM }, { role: "user", content: sceneText(scene) }], schema: FORM, maxTokens: 400, signal });
       const json = answer.text.slice(answer.text.indexOf("{"), answer.text.lastIndexOf("}") + 1);
-      return { reading: ground(readingSchema.parse(JSON.parse(json)), scene), usage: answer.usage };
+      let form: Reading;
+      try {
+        form = readingSchema.parse(JSON.parse(json));
+      } catch {
+        throw new BadAnswer(`${name} didn't fill in the form`);
+      }
+      return { reading: ground(form, scene), usage: answer.usage };
     },
   };
 }

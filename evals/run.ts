@@ -201,7 +201,7 @@ console.log(`\n${report(summaries)}`);
 // The README table always shows the latest full run of every brain.
 if (chosen.length === intents.length) {
   const folder = new URL("./results/", import.meta.url);
-  const latest = readdirSync(folder).map((f) => JSON.parse(readFileSync(new URL(f, folder), "utf8")).summary as Summary).filter((s) => s.brain);
+  const latest = readdirSync(folder).map((f) => JSON.parse(readFileSync(new URL(f, folder), "utf8")).summary as Summary | undefined).filter((s) => s !== undefined);
   const readme = new URL("../README.md", import.meta.url);
   const text = readFileSync(readme, "utf8");
   writeFileSync(readme, text.replace(/(<!-- evals:start -->)[\s\S]*(<!-- evals:end -->)/, (_, start, end) => `${start}\n${report(latest.sort((a, b) => b.passed - a.passed))}\n${end}`));

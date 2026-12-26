@@ -20,7 +20,7 @@ const heard = new Map<string, Ballot[]>();
 await Promise.all(
   phrases.map(async ({ text }) => {
     const answers = await Promise.all(READERS.map((name) => llmReader(recorder.model(name), name).read(sceneOf(text), AbortSignal.timeout(30_000)).then((r): Ballot => ({ reader: name, reading: r.reading }), () => null)));
-    heard.set(text, [{ reader: "rules", reading: rulesReading(sceneOf(text)).reading }, ...answers.filter((a) => a !== null)]);
+    heard.set(text, [{ reader: "rules", ...rulesReading(sceneOf(text)) }, ...answers.filter((a) => a !== null)]);
   }),
 );
 await recorder.close();

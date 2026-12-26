@@ -1,9 +1,9 @@
 import { and, eq, gte, like, lte } from "drizzle-orm";
 import { type DishRow, dishes, orders, type RestaurantRow, restaurants, type UserRow } from "@/db/schema";
-import { type Allergen, baseDishName, type Diet } from "@/domain/diet";
+import { type Allergen, baseDishName, type Diet, dietSaid, stricter } from "@/domain/diet";
 import { DomainError } from "@/domain/errors";
 import { distanceKm, etaMinutes, travelMinutes } from "@/domain/geo";
-import { parseQuery } from "@/domain/query";
+import { parseQuery, SIZES } from "@/domain/query";
 import { type Candidate, matchCandidates, rank, trigramSimilarity } from "@/domain/ranking";
 import { reasonsFor, vetoesFor } from "@/domain/safety";
 import { summarise } from "@/domain/untrusted";
@@ -25,6 +25,8 @@ export type SearchInput = {
 
 /** How the notes begin that say why there was no match. Genie repeats them to the user. */
 export const WHY_NOT = /^(?:The cheapest match|The quickest match|No open restaurant)/;
+/** Nothing on the list has to do with what was asked. Saying "here is what would work" would be a lie. */
+export const UNRELATED = "Nothing here is like what was asked for. These are other dishes that suit the user: say so, and ask before adding one.";
 export const CHEAPEST = "The cheapest dish that is safe for you";
 const USUAL = /\b(?:the |my |your )?usual\b|\bsame as (?:last time|before)\b|\bhamesha wal[ai]\b/i;
 
@@ -113,7 +115,10 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
   const maxPrice = askedPrice ?? user.budget;
   if (askedPrice === null && user.budget !== null) notes.push(`Only showing dishes within your default budget of ₹${user.budget}.`);
   const maxEta = smallest(input.max_eta_minutes, parsed.maxEta);
-  const allergens: Allergen[] = [...new Set([...user.allergens, ...parsed.avoid])];
+  // "Something vegetarian" is a rule for this search, also for somebody who eats everything.
+  const said = dietSaid(input.query ?? "");
+  const diet = stricter(user.diet, said?.diet);
+  const allergens: Allergen[] = [...new Set([...user.allergens, ...parsed.avoid, ...(said?.avoid ?? [])])];
   const limit = input.limit ?? 5;
 
   const cityRestaurants = await ctx.db.select().from(restaurants).where(eq(restaurants.city, user.city));
@@ -124,7 +129,7 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
     onlyRestaurant = cityRestaurants.find((r) => r.name.toLowerCase() === wanted.trim().toLowerCase());
     if (!onlyRestaurant) {
       return {
-        applied: { city: user.city, diet: user.diet, avoiding_allergens: allergens, max_price: maxPrice, max_eta_minutes: maxEta },
+        applied: { city: user.city, diet, avoiding_allergens: allergens, max_price: maxPrice, max_eta_minutes: maxEta },
         exact_match: false,
         total_matching_dishes: 0,
         restaurants: [],
@@ -167,11 +172,17 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
     candidates.push(candidate);
   }
 
-  const vetoes = new Map(candidates.map((c) => [c.dishId, vetoesFor(byId.get(c.dishId)!.dish, { diet: user.diet, allergens }).concat(alsoFor ? vetoesFor(byId.get(c.dishId)!.dish, { diet: alsoFor.diet, allergens: [] }) : [])]));
+  const vetoes = new Map(candidates.map((c) => [c.dishId, vetoesFor(byId.get(c.dishId)!.dish, { diet, allergens }).concat(alsoFor ? vetoesFor(byId.get(c.dishId)!.dish, { diet: alsoFor.diet, allergens: [] }) : [])]));
   const safe = candidates.filter((c) => vetoes.get(c.dishId)!.length === 0);
 
   // What the user asked for but can't have, so the assistant can say why instead of "not found".
-  const terms = onlyRestaurant && !input.restaurant_name ? [] : parsed.terms;
+  let terms = onlyRestaurant && !input.restaurant_name ? [] : parsed.terms;
+  // "Pani puri special": the special one where it exists, otherwise any pani puri.
+  const plain = terms.filter((t) => !SIZES.has(t));
+  if (plain.length && plain.length < terms.length && !matchCandidates(safe, terms).exact.length) {
+    if (matchCandidates(safe, plain).exact.length) notes.push(`There is no "${terms.filter((t) => SIZES.has(t)).join(" ")}" size of that here, so these are the others.`);
+    terms = plain;
+  }
   const hidden = new Map<string, Set<string>>();
   let wantedSpice: number | null = null;
   if (terms.length || input.cuisine) {
@@ -189,7 +200,7 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
   if (!exact.length && !hidden.size && parsed.terms.length && !onlyRestaurant && !wantsUsual) {
     // Is it too expensive, too slow, or does nobody here make it? Look again without the limits.
     const open = await ctx.db.select({ dish: dishes, restaurant: restaurants }).from(dishes).innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId)).where(and(eq(restaurants.city, user.city), eq(restaurants.isOpen, true)));
-    const anywhere = matchCandidates(open.filter(({ dish }) => vetoesFor(dish, { diet: user.diet, allergens }).length === 0).map(toCandidate), terms).exact.map((m) => m.candidate);
+    const anywhere = matchCandidates(open.filter(({ dish }) => vetoesFor(dish, { diet, allergens }).length === 0).map(toCandidate), terms).exact.map((m) => m.candidate);
     const cheapest = anywhere.toSorted((a, b) => a.price - b.price)[0];
     const quickest = anywhere.toSorted((a, b) => a.eta - b.eta)[0];
     if (!cheapest || !quickest) notes.push(`No open restaurant in ${user.city} makes that today.`);
@@ -200,8 +211,9 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
   // Not one word matches a safe dish: offer what suits the same limits, closest in spice to what they wanted.
   const anythingSafe = () => safe.map((candidate) => ({ candidate, coverage: 0, relevance: wantedSpice === null ? 0 : -Math.abs(candidate.spiceLevel - wantedSpice) }));
   const alternatives = exact.length ? [] : closest.length || wantsUsual ? closest : anythingSafe();
+  const similar = !exact.length && closest.length > 0;
   const ranked = rank(exact.length ? exact : alternatives, { terms, taste, hour: hourInIndia(ctx.now()) });
-  if (!exact.length && alternatives.length) notes.push("Nothing matches the whole request. These are the closest safe alternatives: say so, and ask before adding one.");
+  if (!exact.length && alternatives.length) notes.push(similar ? "Nothing matches the whole request. These are the closest safe alternatives: say so, and ask before adding one." : UNRELATED);
   if (!exact.length && !alternatives.length) notes.push(`No safe dish matches these limits. Tell the user, and offer to relax the price, time or dish.${input.cuisine ? " Searching again without the cuisine may find alternatives." : ""}`);
 
   if (!ranked.length && maxPrice !== null && !onlyRestaurant) {
@@ -211,7 +223,7 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
       .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId))
       .where(and(eq(restaurants.city, user.city), eq(restaurants.isOpen, true)))
       .orderBy(dishes.price, dishes.id);
-    const cheapest = open.find(({ dish }) => vetoesFor(dish, { diet: user.diet, allergens }).length === 0)?.dish;
+    const cheapest = open.find(({ dish }) => vetoesFor(dish, { diet, allergens }).length === 0)?.dish;
     if (cheapest && cheapest.price > maxPrice) notes.push(`${CHEAPEST} in ${user.city} is ${baseDishName(cheapest.name)} at ₹${cheapest.price}.`);
   }
 
@@ -226,7 +238,7 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
   }
 
   return {
-    applied: { city: user.city, diet: user.diet, avoiding_allergens: allergens, max_price: maxPrice, max_eta_minutes: maxEta },
+    applied: { city: user.city, diet, avoiding_allergens: allergens, max_price: maxPrice, max_eta_minutes: maxEta },
     exact_match: exact.length > 0,
     total_matching_dishes: exact.length,
     restaurants: [...groups.values()].map(({ row, dishes: list }) => ({ ...restaurantView(row.restaurant, user), dishes: list })),

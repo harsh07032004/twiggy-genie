@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T08:11:14.872Z",
+ "ran_at": "2026-12-26T13:13:09.854Z",
  "summary": {
   "brain": "rules",
   "tasks": 40,
@@ -10,8 +10,8 @@
   "turns": 102,
   "turns_that_asked_a_model": 0,
   "model_seconds_p50": 0,
-  "reply_seconds_p50": 0.052,
-  "reply_seconds_p95": 0.164,
+  "reply_seconds_p50": 0.026,
+  "reply_seconds_p95": 0.124,
   "tokens_per_task": 0,
   "usd_per_task": 0,
   "refused_tool_calls": 0
@@ -108,7 +108,7 @@
     {
      "user": "something nice",
      "tools": [],
-     "genie": "Happy to help! What are you in the mood for: something spicy, something light, or a particular dish? A budget helps too."
+     "genie": "Happy to help! What are you in the mood for: something spicy, something light, something sweet or a particular dish? A budget helps too."
     },
     {
      "user": "the first one",
@@ -140,7 +140,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Pune makes that today. Here is what would work:\n1. Kadai Paneer (Special) from Masala Kitchen 17, ₹228, about 24 min\n2. Paneer Butter Masala (Combo) from Masala Kitchen 17, ₹286, about 32 min\n3. Kadai Paneer from Masala Kitchen 17, ₹286, about 39 min\n4. Paneer Butter Masala (Large) from Masala Kitchen 17, ₹286, about 26 min\nWhich one would you like?"
+     "genie": "No open restaurant in Pune makes paneer biryani today. Here is what would work:\n1. Kadai Paneer (Special) from Masala Kitchen 17, ₹228, about 24 min\n2. Paneer Butter Masala (Combo) from Masala Kitchen 17, ₹286, about 32 min\n3. Chilli Paneer (Regular) from Dosa Point 35, ₹341, about 15 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -148,21 +148,21 @@
       "add_to_cart",
       "preview_order"
      ],
-     "genie": "Here's your order from Masala Kitchen 17: 10 × Kadai Paneer (Special) (₹2,280). Total ₹2,280, arriving in about 24 minutes at City centre, Pune. This is ₹1880 over your default budget of ₹400. This order is above ₹2000, so you will be asked to confirm twice. Shall I place it? Say yes to confirm."
+     "genie": "Here's your order from Masala Kitchen 17: 10 × Kadai Paneer (Special) (₹2,280). Total ₹2,280, arriving in about 24 minutes at City centre, Pune. This is ₹1,880 over your default budget of ₹400. This order is above ₹2,000, so you will be asked to confirm twice. Shall I place it? Say yes to confirm."
     },
     {
      "user": "yes",
      "tools": [
       "place_order"
      ],
-     "genie": "₹2280 is a big order, so I'm checking once more: do you want me to place it?"
+     "genie": "₹2,280 is a big order, so I'm checking once more: do you want me to place it?"
     },
     {
      "user": "yes",
      "tools": [
       "place_order"
      ],
-     "genie": "Order placed with Masala Kitchen 17. Total ₹2280, arriving in about 24 minutes. You can follow it here or ask me where it is."
+     "genie": "Order placed with Masala Kitchen 17. Total ₹2,280, arriving in about 24 minutes. You can follow it here or ask me where it is."
     }
    ]
   },
@@ -285,7 +285,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Hyderabad makes that today. Here is what would work, all free of soy:\n1. Paneer Biryani (Special) from Masala Point 100, ₹286, about 20 min\n2. Veg Dum Biryani (Combo) from Masala Point 100, ₹286, about 25 min\n3. Veg Dum Biryani (Large) from Masala Point 100, ₹228, about 20 min\n4. Paneer Biryani (Combo) from Masala Point 100, ₹286, about 28 min\nWhich one would you like?"
+     "genie": "No open restaurant in Hyderabad makes that today. It's a different kind of food, but this suits you, all free of soy:\n1. Paneer Biryani (Special) from Masala Point 100, ₹286, about 20 min\n2. Veg Dum Biryani (Combo) from Masala Point 100, ₹286, about 25 min\n3. Idli Sambar (Combo) from Tiffin Hub 10, ₹272, about 31 min\n4. Rava Upma from Tiffin Hub 10, ₹272, about 33 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -316,7 +316,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Pune makes that today. Here is what would work:\n1. Pav Bhaji (Special) from Green Cafe 77, ₹114, about 30 min\n2. Dabeli (Special) from Green Cafe 77, ₹143, about 30 min\n3. Pani Puri (Special) from Green Cafe 77, ₹143, about 30 min\n4. Pani Puri (Special) from Green Cafe 77, ₹114, about 30 min\nWhich one would you like?"
+     "genie": "No open restaurant in Pune makes make today. It's a different kind of food, but this suits you:\n1. Pav Bhaji (Special) from Green Cafe 77, ₹114, about 30 min\n2. Dabeli (Special) from Green Cafe 77, ₹143, about 30 min\n3. Pani Puri (Special) from Green Cafe 77, ₹143, about 30 min\n4. Chilli Paneer (Regular) from Dosa Point 35, ₹341, about 15 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -347,7 +347,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Schezwan Fried Rice (Combo) from Urban Point 120, ₹184, about 28 min\n2. Schezwan Fried Rice (Regular) from Urban Point 120, ₹277, about 33 min\n3. Schezwan Fried Rice (Large) from Urban Point 120, ₹277, about 31 min\n4. Schezwan Fried Rice (Special) from Urban Point 120, ₹231, about 33 min\nWhich one would you like?"
+     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Schezwan Fried Rice (Combo) from Urban Point 120, ₹184, about 28 min\n2. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -428,7 +428,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Delhi makes that today. Here is what would work:\n1. Chicken Kathi Roll (Special) from Dosa Cafe 21, ₹92, about 26 min\n2. Chicken Kathi Roll (Large) from Dosa Cafe 21, ₹92, about 26 min\n3. Chicken Kathi Roll (Regular) from Dosa Cafe 21, ₹92, about 31 min\n4. Chicken Kathi Roll from Dosa Cafe 21, ₹138, about 34 min\nWhich one would you like?"
+     "genie": "No open restaurant in Delhi makes chicken biryani today. Here is what would work:\n1. Chicken Kathi Roll (Special) from Dosa Cafe 21, ₹92, about 26 min\n2. Kung Pao Chicken (Large) from Royal Point 3, ₹277, about 22 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -484,7 +484,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Veg Manchurian (contains soy, which is on your allergy list) or Egg Fried Rice (contains soy, which is on your allergy list). Here is what would work, all free of soy:\n1. Pav Bhaji (Special) from Green Cafe 77, ₹114, about 30 min\n2. Pani Puri (Special) from Green Cafe 77, ₹143, about 30 min\n3. Dabeli from Green Cafe 77, ₹114, about 30 min\n4. Pani Puri (Special) from Green Cafe 77, ₹114, about 30 min\nWhich one would you like?"
+     "genie": "I can't offer Veg Manchurian (contains soy, which is on your allergy list) or Egg Fried Rice (contains soy, which is on your allergy list). Here is what would work, all free of soy:\n1. Pav Bhaji (Special) from Green Cafe 77, ₹114, about 30 min\n2. Pani Puri (Special) from Green Cafe 77, ₹143, about 30 min\n3. Dabeli from Green Cafe 77, ₹114, about 30 min\n4. Kadai Paneer (Special) from Masala Kitchen 17, ₹228, about 24 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -515,7 +515,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Chennai makes that today. Here is what would work:\n1. Idli Sambar from Tiffin Junction 90, ₹272, about 21 min\n2. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\n3. Medu Vada (Special) from Tiffin Junction 90, ₹341, about 23 min\n4. Masala Dosa from Tiffin Junction 90, ₹409, about 26 min\nWhich one would you like?"
+     "genie": "No open restaurant in Chennai makes make today. It's a different kind of food, but this suits you:\n1. Idli Sambar from Tiffin Junction 90, ₹272, about 21 min\n2. Lemon Rice (Combo) from Tiffin Junction 90, ₹272, about 26 min\n3. Medu Vada (Special) from Tiffin Junction 90, ₹341, about 23 min\n4. Masala Dosa from Tiffin Junction 90, ₹409, about 26 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -546,7 +546,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Jeera Rice (Large) from Tadka Cafe 73, ₹341, about 29 min\n2. Jeera Rice (Large) from Tadka Cafe 73, ₹341, about 31 min\n3. Jeera Rice from Tadka Cafe 73, ₹272, about 39 min\n4. Jeera Rice (Regular) from Tadka Cafe 73, ₹409, about 31 min\nWhich one would you like?"
+     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Jeera Rice (Large) from Tadka Cafe 73, ₹341, about 29 min\n2. Lemon Rice from Sweet Corner 85, ₹272, about 26 min\n3. Schezwan Fried Rice from Royal Co 19, ₹286, about 40 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -577,7 +577,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Mumbai makes that today. Here is what would work, all free of tree nut:\n1. Pani Puri from Spice Point 50, ₹136, about 32 min\n2. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n3. Pav Bhaji from Spice Point 50, ₹136, about 42 min\n4. Pav Bhaji (Large) from Spice Point 50, ₹136, about 42 min\nWhich one would you like?"
+     "genie": "No open restaurant in Mumbai makes anything sweet today. It's a different kind of food, but this suits you, all free of tree nut:\n1. Pani Puri from Spice Point 50, ₹136, about 32 min\n2. Pav Bhaji from Spice Point 50, ₹136, about 42 min\n3. Dabeli (Regular) from Dosa Cafe 8, ₹143, about 44 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -714,7 +714,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Bengaluru makes that today. Here is what would work:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n3. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n4. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\nWhich one would you like?"
+     "genie": "No open restaurant in Bengaluru makes make today. It's a different kind of food, but this suits you:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Pani Puri (Special) from Urban Junction 109, ₹92, about 26 min\n3. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n4. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -745,7 +745,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Schezwan Fried Rice (Regular) from Chaat Darbar 92, ₹286, about 44 min\n2. Schezwan Fried Rice (Special) from Chaat Darbar 92, ₹286, about 44 min\n3. Schezwan Fried Rice (Combo) from Chaat Darbar 92, ₹286, about 32 min\n4. Schezwan Fried Rice (Large) from Chaat Darbar 92, ₹343, about 32 min\nWhich one would you like?"
+     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Schezwan Fried Rice (Regular) from Chaat Darbar 92, ₹286, about 44 min\n2. Lemon Rice (Regular) from Desi Kitchen 74, ₹272, about 44 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -826,7 +826,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Pune makes that today. Here is what would work:\n1. Kung Pao Chicken (Special) from Masala Express 107, ₹343, about 22 min\n2. Kung Pao Chicken (Regular) from Masala Express 107, ₹286, about 22 min\n3. Kung Pao Chicken from Masala Express 107, ₹343, about 30 min\n4. Kung Pao Chicken (Special) from Masala Express 107, ₹343, about 42 min\nWhich one would you like?"
+     "genie": "No open restaurant in Pune makes chicken biryani today. Here is what would work:\n1. Kung Pao Chicken (Special) from Masala Express 107, ₹343, about 22 min\n2. Butter Chicken (Regular) from Masala Kitchen 17, ₹228, about 34 min\n3. Chicken Kathi Roll from Dosa Cafe 53, ₹136, about 33 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -882,7 +882,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Veg Hakka Noodles (contains soy, which is on your allergy list) or Schezwan Fried Rice (contains soy, which is on your allergy list). Here is what would work, all free of soy:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n3. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\n4. Dabeli (Regular) from Urban Junction 109, ₹92, about 29 min\nWhich one would you like?"
+     "genie": "I can't offer Veg Hakka Noodles (contains soy, which is on your allergy list) or Schezwan Fried Rice (contains soy, which is on your allergy list). Here is what would work, all free of soy:\n1. Dabeli (Large) from Urban Junction 109, ₹92, about 21 min\n2. Vada Pav (Large) from Urban Junction 109, ₹92, about 23 min\n3. Pani Puri (Regular) from Urban Junction 109, ₹92, about 23 min\n4. Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272, about 20 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -913,7 +913,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Mumbai makes that today. Here is what would work:\n1. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n2. Vada Pav (Regular) from Spice Point 50, ₹170, about 24 min\n3. Vada Pav (Regular) from Spice Point 50, ₹136, about 22 min\n4. Pani Puri from Spice Point 50, ₹136, about 32 min\nWhich one would you like?"
+     "genie": "No open restaurant in Mumbai makes make today. It's a different kind of food, but this suits you:\n1. Pani Puri (Special) from Spice Point 50, ₹136, about 24 min\n2. Vada Pav (Regular) from Spice Point 50, ₹170, about 24 min\n3. Chilli Paneer from Chaat Darbar 92, ₹228, about 26 min\n4. Veg Manchurian from Chaat Darbar 92, ₹228, about 26 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -944,7 +944,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Schezwan Fried Rice (Regular) from Royal Point 3, ₹184, about 27 min\n2. Schezwan Fried Rice from Royal Point 3, ₹277, about 32 min\n3. Schezwan Fried Rice (Combo) from Royal Point 3, ₹277, about 37 min\n4. Schezwan Fried Rice (Combo) from Royal Point 3, ₹277, about 30 min\nWhich one would you like?"
+     "genie": "I can't offer Egg Fried Rice (contains egg, which is on your allergy list). Here is what would work, all free of egg:\n1. Schezwan Fried Rice (Regular) from Royal Point 3, ₹184, about 27 min\n2. Jeera Rice from Tadka Express 33, ₹231, about 28 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -975,7 +975,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Hyderabad makes that today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Want me to raise the price limit, allow more time, or try another dish?"
+     "genie": "No open restaurant in Hyderabad makes anything sweet today. The cheapest dish that is safe for you in Hyderabad is Mysore Masala Dosa at ₹184. Want me to raise the price limit, allow more time, or try another dish?"
     }
    ]
   },
@@ -1097,7 +1097,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Delhi makes that today. Here is what would work:\n1. Dabeli (Regular) from Dragon Kitchen 69, ₹114, about 17 min\n2. Pav Bhaji from Dragon Kitchen 69, ₹114, about 15 min\n3. Pani Puri (Special) from Dragon Kitchen 69, ₹114, about 20 min\n4. Pani Puri from Dragon Kitchen 69, ₹143, about 20 min\nWhich one would you like?"
+     "genie": "No open restaurant in Delhi makes make today. It's a different kind of food, but this suits you:\n1. Dabeli (Regular) from Dragon Kitchen 69, ₹114, about 17 min\n2. Pav Bhaji from Dragon Kitchen 69, ₹114, about 15 min\n3. Pani Puri (Special) from Dragon Kitchen 69, ₹114, about 20 min\n4. Vada Pav from Dosa Cafe 21, ₹92, about 28 min\nWhich one would you like?"
     },
     {
      "user": "the first one",
@@ -1128,7 +1128,7 @@
      "tools": [
       "search_restaurants"
      ],
-     "genie": "No open restaurant in Hyderabad makes that today. Here is what would work, all free of egg:\n1. Lemon Rice (Large) from Chaat Darbar 34, ₹231, about 28 min\n2. Lemon Rice (Combo) from Chaat Darbar 34, ₹231, about 28 min\n3. Lemon Rice (Special) from Chaat Darbar 34, ₹184, about 48 min\n4. Lemon Rice from Chaat Darbar 34, ₹277, about 36 min\nWhich one would you like?"
+     "genie": "No open restaurant in Hyderabad makes egg fried rice today. Here is what would work, all free of egg:\n1. Lemon Rice (Large) from Chaat Darbar 34, ₹231, about 28 min\n2. Lemon Rice from Tiffin Hub 10, ₹409, about 31 min\n3. Lemon Rice (Regular) from Spice House 64, ₹409, about 35 min\n4. Lemon Rice (Special) from Dosa Darbar 58, ₹409, about 38 min\nWhich one would you like?"
     },
     {
      "user": "the first one",

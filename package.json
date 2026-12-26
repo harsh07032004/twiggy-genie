@@ -21,13 +21,14 @@
     "eval": "tsx evals/run.ts",
     "eval:labels": "tsx evals/mislabel.ts",
     "types": "wrangler types",
+    "eval:talks": "tsx evals/talks.ts",
     "eval:listen": "tsx evals/listen.ts",
     "eval:allergies": "tsx evals/allergies.ts"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.2.0",
+    "@fontsource-variable/archivo": "^6.0.0",
     "@fontsource/mukta": "^6.0.0",
-    "@fontsource/rozha-one": "^6.0.0",
     "@fontsource/spline-sans-mono": "^6.0.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "drizzle-orm": "^0.45.4",

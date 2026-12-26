@@ -1,17 +1,21 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
-import { type Allergen, ALLERGENS } from "@/domain/diet";
+import { type Allergen, ALLERGENS, type Diet, dietSaid, stricter } from "@/domain/diet";
+import { isMenuWord } from "@/domain/menu";
 import { buildMcpServer } from "@/mcp/server";
 import { type CartView, cartView, loadCart } from "@/services/cart";
 import { type Ctx, loadUser } from "@/services/context";
 import { listOrders } from "@/services/orders";
 import { tasteOf } from "@/services/search";
-import { isYes, wantsCancel } from "./intent";
-import { loadChat, type Memory, type Offer, saveChat } from "./memory";
+import { cravingsServed } from "@/services/suggestions";
+import { hasFact } from "./facts";
+import { aboutSomebody, asksWhatIsInIt, comparedIn, isYes, mannerOf, wantsCancel, wantsOthers } from "./intent";
+import { type Later, loadChat, type Memory, type Offer, saveChat } from "./memory";
 import { listen } from "./panel";
-import { askAboutAllergy, askWhichMeaning, type Move, plan, resolve, type Result, type Say, type Turn } from "./plan";
-import type { Scene } from "./reading";
+import { askAboutAllergy, askWhichMeaning, meaningsOf, type Move, plan, resolve, type Result, type Say, type Turn } from "./plan";
+import { describe, DIET_WORDS, dishWords, EMPTY, type Reading, saysSomething, type Scene } from "./reading";
+import { type Steps, twoSteps } from "./rules";
 import { speak, talk } from "./talk";
 import { addUsage, type Brain, type ChatMessage, type GenieEvent, type ToolSpec, type Usage } from "./types";
 
@@ -50,28 +54,42 @@ export async function runTurn(
   const started = Date.now();
   const { brain } = options;
   const signal = options.signal ?? new AbortController().signal;
-  const [{ messages: history, memory: before }, orders] = await Promise.all([loadChat(ctx, userId), listOrders(ctx, userId, 1)]);
+  const [{ messages: history, memory: before }, orders] = await Promise.all([loadChat(ctx, userId), listOrders(ctx, userId, 5)]);
+  const running = orders.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELLED");
   let cart = cartView(await loadCart(ctx, userId));
 
   // 1. LISTEN. The panel votes on what the message means.
   const scene: Scene = {
     text,
     lastReply: history.findLast((m) => m.role === "assistant" && !m.tool_calls)?.content ?? null,
-    cart: cart.items.map(({ name, quantity }) => ({ name, quantity })),
+    cart: [...cart.items, ...before.later.flatMap((g) => g.items)].map(({ name, quantity }) => ({ name, quantity })),
     options: before.meanings.length ? before.meanings.map((m) => m.label) : before.offers.map((o) => o.label),
     awaitingYes: before.confirmation !== null || before.meanings.length > 0 || before.offers.length > 0,
-    orderRunning: !!orders[0] && orders[0].status !== "DELIVERED" && orders[0].status !== "CANCELLED",
+    orderRunning: running.length > 0,
+    more: before.more !== null,
   };
-  const heard = await listen(brain, scene, signal);
-  emit({ type: "panel", panel: heard.panel });
+  // "Make that two and add something mild": the first half is plain, so the panel only hears the second.
+  const steps = twoSteps(scene);
+  const heard = await listen(brain, steps ? { ...scene, text: steps.wishText } : scene, signal);
   let usage = heard.usage;
 
   // An allergy counts from this moment on, for every tool and every later message in this chat.
-  const reading = resolve(heard.reading, before);
-  const isNew = reading === heard.reading;
-  const avoid = ALLERGENS.filter((a) => (before.avoid.includes(a) || reading.avoid.includes(a)) && !reading.allow?.includes(a));
-  if (avoid.join() !== before.avoid.join()) {
-    await saveChat(ctx, userId, history, { ...before, avoid });
+  const then = steps && { text: steps.wishText, reading: withManner(wishIn(steps, heard.reading), steps.wishText, before) };
+  const resolved = steps ? steps.change : before.more && wantsOthers(text) ? before.more.reading : resolve(heard.reading, before);
+  const isNew = resolved === heard.reading;
+  // A diet works the same way when it is about a person. In "something veg" it is only about this wish.
+  const said = steps ? null : dietSaid(text);
+  const person = said && aboutSomebody(text) ? said : null;
+  const reading = isNew ? withDiet(withManner(resolved, text, before), said?.word, text) : resolved;
+  // "I'm vegetarian today" is heard by code, so it isn't in what the panel says it heard.
+  emit({ type: "panel", panel: steps ? { ...heard.panel, heard: `${describe(steps.change, scene)}, then: ${heard.panel.heard}` } : said && reading.diet ? { ...heard.panel, heard: describe(reading, scene) } : heard.panel });
+  const avoid = ALLERGENS.filter((a) => (before.avoid.includes(a) || reading.avoid.includes(a) || then?.reading.avoid.includes(a) || person?.avoid.includes(a)) && !reading.allow?.includes(a));
+  const diet = person ? stricter(person.diet, before.diet) : before.diet;
+  let noted = "";
+  if (avoid.join() !== before.avoid.join() || diet !== before.diet) {
+    const was = await loadUser(ctx, userId);
+    if (person && (stricter(was.diet, person.diet) !== was.diet || person.avoid.some((a) => !was.allergens.includes(a)))) noted = `Noted: only ${person.word} food until you start a new chat. `;
+    await saveChat(ctx, userId, history, { ...before, avoid, diet });
     cart = cartView(await loadCart(ctx, userId));
   }
   const doubt = isNew ? heard.doubt.filter((a) => !before.avoid.includes(a)) : [];
@@ -85,7 +103,9 @@ export async function runTurn(
 
   try {
     const messages: ChatMessage[] = [...history, { role: "user", content: text }];
-    const turn: Turn = { reading, scene, cart, memory: before, results: [] };
+    const lost = reading.act === "find" && !saysSomething(reading);
+    const user = await loadUser(ctx, userId);
+    const turn: Turn = { reading, ...(then && { then }), scene: steps ? { ...scene, text: steps.changeText } : scene, cart, user, memory: before, results: [], running, served: lost ? await cravingsServed(ctx, userId) : [] };
     const tools: Tools = {
       specs: (await client.listTools()).tools.filter((t) => READ_ONLY.has(t.name)).map((t) => ({ type: "function", function: { name: t.name, description: t.description ?? "", parameters: withoutSchemaTag(t.inputSchema) } })),
       async run(name, args, by) {
@@ -114,14 +134,19 @@ export async function runTurn(
 
     // 3. SPEAK. Open questions go to a language model that can only look; everything else has a reply built from data.
     let [move, spokenBy, corrected]: [Say, string, boolean] = [{ say: "" }, "code", false];
-    const isOpen = turn.reading.act === "chat" && !turn.reading.avoid.length;
+    // Never twice in a row. After one question the likeliest meaning is carried out, and the preview shows the result.
+    const rivals = heard.unsure && isNew && !before.asked ? heard.rivals.map((r) => withDiet(withManner(r, text, before), said?.word, text)) : [];
+    const meanings = meaningsOf(rivals, scene);
+    // With one thing to do there is nothing to ask: Genie does it, and the preview shows the result.
+    if (meanings.length === 1) turn.reading = rivals.find((r) => describe(r, scene) === meanings[0]!.label)!;
+    const isOpen = turn.reading.act === "chat" && !turn.reading.avoid.length && !hasFact(text) && !comparedIn(text).length && !asksWhatIsInIt(text);
     if (doubt.length) {
       move = askAboutAllergy(doubt, reading);
-    } else if (heard.unsure && isNew) {
-      move = askWhichMeaning(heard.rivals, scene);
+    } else if (meanings.length > 1) {
+      move = askWhichMeaning(meanings);
     } else if (isOpen && brain.talker) {
-      const [user, taste] = await Promise.all([loadUser(ctx, userId), tasteOf(ctx, userId)]);
-      const answer = await talk(brain.talker, { onScreen: JSON.stringify({ ticket: cart.items, restaurant: cart.restaurant?.name ?? null, options: scene.options }), user, taste, now: ctx.now(), history, text, tools, emit, signal }).catch((error: Error) => {
+      const taste = await tasteOf(ctx, userId);
+      const answer = await talk(brain.talker, { onScreen: JSON.stringify({ ticket: cart.items, restaurant: cart.restaurant?.name ?? null, next_orders: before.later, options: scene.options }), user, taste, now: ctx.now(), history, text, tools, emit, signal }).catch((error: Error) => {
         if (signal.aborted) throw error;
         console.warn(`The talker failed: ${error.message}`);
         return null;
@@ -138,6 +163,7 @@ export async function runTurn(
     }
     if (!move.say) {
       move = await execute();
+      move = { ...move, say: `${noted}${move.say}` };
       const spoken = await speak(brain.talker, move.say, text, signal);
       usage = addUsage(usage, spoken.usage);
       if (spoken.by) spokenBy = spoken.by;
@@ -150,19 +176,46 @@ export async function runTurn(
       asked_to_cancel: move.asked_to_cancel ?? false,
       offers: move.offers ?? [],
       meanings: move.meanings ?? [],
+      which: move.which ?? false,
+      asked: move.asked ?? false,
+      later: move.later ?? before.later,
+      touched: move.touched ?? before.touched,
+      more: move.more ?? null,
       avoid,
+      diet,
     };
     const choices = memory.meanings.length ? memory.meanings.map((m) => m.label) : memory.offers.map((o) => o.label);
     if (choices.length) emit({ type: "choices", choices: choices.map((label, i) => ({ label, say: `Option ${i + 1}` })) });
 
     messages.push({ role: "assistant", content: move.say });
     await saveChat(ctx, userId, messages, memory);
-    emit({ type: "done", avoid, spoken_by: spokenBy, tool_calls: turn.results.length, usage, ms: Date.now() - started, corrected });
+    emit({ type: "done", avoid, diet, later: memory.later, spoken_by: spokenBy, tool_calls: turn.results.length, usage, ms: Date.now() - started, corrected });
     return { reply: move.say, messages, memory, usage };
   } finally {
     await client.close();
     await server.close();
   }
+}
+
+/** What the panel heard in the second half. It is known to be a wish, so a reader who heard something else is no help. */
+const wishIn = (steps: Steps, heard: Reading): Reading => (heard.act === "find" && saysSomething(heard) ? heard : { ...steps.wish, avoid: ALLERGENS.filter((a) => steps.wish.avoid.includes(a) || heard.avoid.includes(a)) });
+
+/** Next to what is on the ticket, or in its place? Read by code, from the user's own words. */
+function withManner(reading: Reading, text: string, before: Memory): Reading {
+  if (reading.act !== "find" || reading.settled) return reading;
+  const manner = mannerOf(text);
+  // "I only have 200 rupees" is no reason to throw a ticket away.
+  if (!manner || !(reading.dishes.length || reading.cravings.length || reading.cuisine || reading.restaurant)) return reading;
+  return { ...reading, settled: manner === "fix" && !before.touched.length ? "add" : manner };
+}
+
+/** "Something veg": code adds the word, because a form without a dish or a craving looks empty to a reader. */
+function withDiet(reading: Reading, word: Reading["diet"], text: string): Reading {
+  if (!word) return reading;
+  if (reading.act === "find" || reading.act === "swap") return { ...reading, diet: word };
+  // "I'm vegetarian today, what's good?" and "no onion, no garlic" ask for food. "Is the thali vegetarian?" asks about a dish.
+  const aboutDish = !aboutSomebody(text) && dishWords(text).some((w) => isMenuWord(w) && !DIET_WORDS.has(w));
+  return (reading.act === "chat" || reading.act === "decline") && !aboutDish && !hasFact(text) ? { ...EMPTY, act: "find", avoid: reading.avoid, diet: word } : reading;
 }
 
 /** The preview (or second question) that this reply ends on. The next message may answer it; later ones may not. */
@@ -173,19 +226,19 @@ function confirmationIn(results: readonly Result[]): string | null {
 
 /** When a language model names dishes it looked up, they become options too, in the order it named them. */
 function offersIn(reply: string, turn: Turn): Offer[] {
-  const seen = turn.results.filter((r) => r.name === "search_restaurants" && !r.error).flatMap((r) => (r.data as { restaurants: { name: string; dishes: { dish_id: string; name: string; price: number }[] }[] }).restaurants.flatMap((x) => x.dishes.map((d) => ({ ...d, restaurant: x.name }))));
-  const here = turn.cart.restaurant?.name ?? null;
+  const seen = turn.results.filter((r) => r.name === "search_restaurants" && !r.error).flatMap((r) => (r.data as { restaurants: { name: string; dishes: { dish_id: string; name: string; price: number; allergens: Allergen[] }[] }[] }).restaurants.flatMap((x) => x.dishes.map((d) => ({ ...d, restaurant: x.name }))));
   const named = seen.filter((d) => reply.includes(d.name) && reply.includes(d.restaurant)).sort((a, b) => reply.indexOf(a.name) - reply.indexOf(b.name));
-  return named.filter((d, i) => named.findIndex((x) => x.dish_id === d.dish_id) === i).slice(0, 4).map((d) => ({ kind: "dish", label: `${d.name} from ${d.restaurant}, ₹${d.price}`, dish_id: d.dish_id, quantity: 1, new_ticket: here !== null && here !== d.restaurant }));
+  return named.filter((d, i) => named.findIndex((x) => x.dish_id === d.dish_id) === i).slice(0, 4).map((d) => ({ kind: "dish", label: `${d.name} from ${d.restaurant}, ₹${d.price}`, name: d.name, restaurant: d.restaurant, price: d.price, dish_id: d.dish_id, quantity: 1, allergens: [...d.allergens] }));
 }
 
+const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 function summarise(name: string, data: Record<string, any>): string {
   if (data.error) return data.error.message;
   switch (name) {
     case "search_restaurants":
-      return data.did_you_mean.length ? "No restaurant with that name" : `${data.total_matching_dishes} matching dishes${data.hidden_for_safety.length ? `, ${data.hidden_for_safety.length} kinds hidden for your safety` : ""}`;
+      return data.did_you_mean.length ? "No restaurant with that name" : `${counted(data.total_matching_dishes, "matching dish", "matching dishes")}${data.hidden_for_safety.length ? `, ${counted(data.hidden_for_safety.length, "kind", "kinds")} hidden for your safety` : ""}`;
     case "get_menu":
-      return `${data.dishes.length} dishes suit you, ${data.not_suitable_for_you.length} don't`;
+      return `${counted(data.dishes.length, "dish suits", "dishes suit")} you, ${counted(data.not_suitable_for_you.length, "doesn't", "don't")}`;
     case "preview_order":
       return `Total ₹${data.total}. Waiting for your yes`;
     case "place_order":
@@ -194,7 +247,7 @@ function summarise(name: string, data: Record<string, any>): string {
     case "cancel_order":
       return data.status.replaceAll("_", " ").toLowerCase();
     default:
-      return `${data.items.length} item${data.items.length === 1 ? "" : "s"}, ₹${data.total}`;
+      return `${counted(data.items.length, "item", "items")}, ₹${data.total}`;
   }
 }
 
@@ -220,11 +273,13 @@ function withoutSchemaTag(schema: Record<string, unknown>): Record<string, unkno
 }
 
 /** What the web app needs to redraw a conversation after a reload. */
-export async function chatView(ctx: Ctx, userId: string): Promise<{ cart: CartView; avoid: Allergen[]; messages: { role: "user" | "assistant"; content: string }[] }> {
+export async function chatView(ctx: Ctx, userId: string): Promise<{ cart: CartView; avoid: Allergen[]; diet: Diet | null; later: Later[]; messages: { role: "user" | "assistant"; content: string }[] }> {
   const [{ messages, memory }, cart] = await Promise.all([loadChat(ctx, userId), loadCart(ctx, userId)]);
   return {
     cart: cartView(cart),
     avoid: memory.avoid,
+    diet: memory.diet,
+    later: memory.later,
     messages: messages.flatMap((m): { role: "user" | "assistant"; content: string }[] => (m.role === "user" || (m.role === "assistant" && m.content && !m.tool_calls) ? [{ role: m.role, content: m.content }] : [])),
   };
 }

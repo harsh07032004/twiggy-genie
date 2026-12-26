@@ -1,5 +1,5 @@
 import type { Allergen } from "@/domain/diet";
-import { isResting, rest } from "./models";
+import { BadAnswer, isResting, rest } from "./models";
 import { describe, isActionable, type Reading, type Scene } from "./reading";
 import { rulesReading } from "./rules";
 import { addUsage, type Brain, NO_USAGE, type Usage } from "./types";
@@ -17,7 +17,7 @@ export type Heard = { reading: Reading; unsure: boolean; rivals: Reading[]; doub
  */
 export async function listen(brain: Brain, scene: Scene, signal: AbortSignal): Promise<Heard> {
   const rules = rulesReading(scene);
-  const ballots: Ballot[] = [{ reader: "rules", reading: rules.reading }];
+  const ballots: Ballot[] = [{ reader: "rules", reading: rules.reading, silent: rules.silent }];
   const seats: Panel["readers"] = [{ name: "rules", ms: 0, state: "read", heard: describe(rules.reading, scene) }];
   const awake = rules.certain ? [] : brain.readers.filter((r) => !isResting(r.name));
   let usage = NO_USAGE;
@@ -49,7 +49,7 @@ export async function listen(brain: Brain, scene: Scene, signal: AbortSignal): P
             if (over || signal.aborted) return;
             console.warn(`${reader.name} could not read: ${error.message}`);
             Object.assign(seat, { ms: Date.now() - started, state: stop.signal.aborted ? "too slow" : "unavailable" });
-            rest(reader.name);
+            if (!(error instanceof BadAnswer)) rest(reader.name);
           })
           .finally(() => {
             if (--waiting === 0) finish();

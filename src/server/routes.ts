@@ -33,9 +33,9 @@ export const PUBLIC: Record<string, Public> = {
   "GET /api/me": async ({ ctx, request }) => {
     const user = await currentUser(ctx, request);
     if (!user) return { profile: null };
-    const [chat, [latest], group] = await Promise.all([chatView(ctx, user.id), listOrders(ctx, user.id, 1), groupOf(ctx, user.id)]);
-    const running = latest && latest.status !== "DELIVERED" && latest.status !== "CANCELLED" ? latest : null;
-    return { profile: profileView(user), cart: chat.cart, avoid: chat.avoid, messages: chat.messages, order: running, group };
+    const [chat, latest, group] = await Promise.all([chatView(ctx, user.id), listOrders(ctx, user.id, 5), groupOf(ctx, user.id)]);
+    const running = latest.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELLED");
+    return { profile: profileView(user), cart: chat.cart, avoid: chat.avoid, diet: chat.diet, later: chat.later, messages: chat.messages, orders: running, group };
   },
 
   /** Required by the contest: creates a fresh user with this profile and returns their MCP bearer token. */

@@ -13,12 +13,22 @@ export type ParsedQuery = {
   avoid: Allergen[];
 };
 
+/** "Not too spicy" asks for the opposite of "spicy". */
+const MILD = /\b(?:not|less|non|kam|no)(?: (?:too|so|very|that|much|zyada))* (?:spicy|spice|hot|teekha|tikha|teekhi|mirchi)\b|\b(?:teekha|tikha|spicy|mirchi) (?:na|nahi|nahin|mat|kam)\b/g;
+
+/** The same dish is sold in several sizes. A size is a wish, not a condition: without a Large, the plain one will do. */
+export const SIZES: ReadonlySet<string> = new Set(["special", "large", "regular", "combo"]);
+
+/** "Panipuri" and "vadapav" are two words on the menu, "ras malai" is one. */
+const JOINED = /\b(pani|bhel|sev)(puri)\b|\b(vada)(pav|paav)\b|\b(pav|paav)(bhaji)\b|\b(gulab)(jamuns?)\b|\b(kathi)(rolls?)\b/g;
+const apart = (text: string) => text.replace(JOINED, (_, ...parts: (string | undefined)[]) => parts.slice(0, 10).filter((p) => typeof p === "string").join(" ")).replace(/\bras malai\b/g, "rasmalai").replace(/\bpaav\b/g, "pav");
+
 const HINGLISH: Record<string, string> = {
   teekha: "spicy", tikha: "spicy", teekhi: "spicy", mirchi: "spicy", chatpata: "spicy", masaledar: "spicy",
   meetha: "sweet", mithai: "sweet", halka: "light", halki: "light", murg: "chicken", murgh: "chicken", gosht: "mutton",
   anda: "egg", machli: "fish", machhli: "fish", jhinga: "prawn", chawal: "rice", shakahari: "veg", vegetarian: "veg",
   sasta: "cheap", jaldi: "fast", biriyani: "biryani", biriani: "biryani", panner: "paneer", noodle: "noodle", chowmein: "noodle",
-  shrimp: "prawn", potato: "aloo", desert: "dessert", vegan: "vegan",
+  shrimp: "prawn", potato: "aloo", desert: "dessert", vegan: "veg", veggie: "veg", eggetarian: "veg", meat: "nonveg", hot: "spicy", mazedaar: "tasty",
 };
 
 const FILLER = new Set(
@@ -27,10 +37,15 @@ const FILLER = new Set(
     "yummy great place restaurant restaurants near nearby around arrive arrives arriving deliver delivered delivery within under below rupee rupees rs inr " +
     "one two three person people office allergic allergy free khana kuch chahiye mujhe hai ka ki ke bhai yaar order karo do de mangwao whatever they recommend " +
     "khani khane khao khilao mann kar kardo bhejo bhej bring add also too another there each every everyone us be but none these those not then else " +
-    "actually plate portion ek wala wali koi thoda sa abhi aaj mil jayega kya batao").split(" "),
+    "actually plate portion ek wala wali koi thoda sa abhi aaj mil jayega kya batao cheez cheej ho gaya gayi hua dikhao dikha bolo raha rahi " +
+    // Words around a change of mind: "nope, I said both pani puri and biryani".
+    "no nope nah nahi nahin na not wrong galat sorry oops wait both dono together said say meant mean asked wanted only just sirf bas instead okay ok yes please plus bhi saath still hey hmm umm oh ah uh arre arey areh well really forget everything nothing sab leave " +
+    "fine again more cancel cancelled track budget thing stuff most very much lot bit feel feeling mood craving crave starving menu option choice list available similar same repeat last time help know tell night aur what which who how why when never mind scrap start over chhodo chodo chhod rehne jaane compare versus vs difference between better best seller popular famous should pure " +
+    // People at the table: "my friend is vegetarian", "we are all hungry".
+    "all friend friends family mom mum mother dad father brother sister wife husband son daughter kid kids child children guest guests everybody someone somebody").split(" "),
 );
 
-const PRICE = /(?:under|below|less than|upto|up to|within|max(?:imum)?|budget(?: of)?|cheaper than)\s*(?:₹|rs\.?|inr)?\s*(\d{2,5})(?!\s*(?:min|m\b|km))|(?:₹|rs\.?)\s*(\d{2,5})\s*(?:ke andar|se kam|or less|max)?|(\d{2,5})\s*(?:rupees?|rs|bucks|₹|ke andar|se kam|tak|or less)/i;
+const PRICE = /(?:under|below|less than|upto|up to|within|max(?:imum)?|budget(?: of| is)?|cheaper than)\s*(?:₹|rs\.?|inr)?\s*(\d{2,5})(?!\s*(?:min|m\b|km))|(?:₹|rs\.?)\s*(\d{2,5})\s*(?:ke andar|se kam|or less|max)?|(\d{2,5})\s*(?:rupees?|rs|bucks|₹|ke andar|se kam|tak|or less)/i;
 const MINUTES = /(?:in|within|under|less than|below)?\s*(\d{1,3})\s*(?:-|\s)?(?:minutes?|mins?|min\b)/i;
 const AVOID = /\b(?:no|without|bina|avoid|allergic to|allergy to|exclude|intolerant (?:to|of)|(?:can'?t|cannot|can not) (?:have|eat|digest|take)|don'?t eat|(?:stay|keep|staying|keeping) (?:off|away from)|(?:give|gave|given|giving) up|cut out|nothing (?:with|that has)|zero)\s+(?:any\s+|the\s+)?((?:tree[ _-]?)?[a-z]+)|\b((?:tree[ _-]?)?[a-z]+)[ -]free\b/gi;
 
@@ -41,7 +56,7 @@ export function singular(word: string): string {
 }
 
 export function parseQuery(text: string): ParsedQuery {
-  let rest = ` ${withDigits(text.toLowerCase().normalize("NFKC"))} `;
+  let rest = ` ${apart(withDigits(text.toLowerCase().normalize("NFKC")))} `;
 
   const avoid = new Set<Allergen>();
   const note = (word: string): boolean => {
@@ -58,7 +73,7 @@ export function parseQuery(text: string): ParsedQuery {
   for (const list of [/ allergic \s*(?:,|&|and|or|aur|ya)\s*(?:to\s+)?((?:tree[ _-]?)?[a-z]+)/, / without \s*(?:or|nor|ya|,\s*no|and no)\s+((?:tree[ _-]?)?[a-z]+)/]) {
     for (let m = list.exec(rest); m && note(m[1]!); m = list.exec(rest)) rest = rest.replace(m[0], m[0].startsWith(" allergic") ? " allergic " : " without ");
   }
-  rest = rest.replaceAll(" allergic ", " ").replaceAll(" without ", " ");
+  rest = rest.replaceAll(" allergic ", " ").replaceAll(" without ", " ").replace(MILD, " mild ");
 
   const minutes = MINUTES.exec(rest);
   if (minutes) rest = rest.replace(minutes[0], " ");

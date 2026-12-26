@@ -21,6 +21,7 @@ jobs:
           - npm run eval:listen -- --models gemma,gpt-oss
           - npm run eval:allergies
           - npm run eval:labels
+          - npm run eval:talks -- --talks 240
           - npm run smoke:local
     steps:
       - uses: actions/checkout@v4

@@ -11,6 +11,8 @@ type Request = Parameters<ChatModel["complete"]>[0];
 type Price = { input: number; output: number };
 
 export class ModelError extends Error {}
+/** The model is up, it just said nothing useful this once. No reason to leave it out of the next message. */
+export class BadAnswer extends ModelError {}
 
 /** The free models we use. Prices from developers.cloudflare.com/workers-ai/platform/pricing, December 2026. */
 export const WORKERS_AI = {
@@ -90,7 +92,7 @@ function costOf(usage: RawUsage | undefined, price: Price) {
 const newCallId = () => `call_${crypto.randomUUID().slice(0, 8)}`;
 
 function finished(result: Completion): Completion {
-  if (!result.text.trim() && result.toolCalls.length === 0) throw new ModelError(`${result.model} returned an empty answer`);
+  if (!result.text.trim() && result.toolCalls.length === 0) throw new BadAnswer(`${result.model} returned an empty answer`);
   return result;
 }
 
@@ -103,8 +105,7 @@ function fromJson(data: ChatResponse, name: string, price: Price): Completion {
 async function fromStream(body: ReadableStream<Uint8Array>, name: string, price: Price, { onText, signal }: Request): Promise<Completion> {
   const result: Completion = { text: "", toolCalls: [], usage: { input: 0, output: 0, usd: 0 }, model: name };
   const calls: ToolCall[] = [];
-  for await (const data of serverSentEvents(body)) {
-    signal.throwIfAborted();
+  for await (const data of serverSentEvents(body, signal, name)) {
     if (data === "[DONE]") break;
     const chunk = JSON.parse(data);
     if (chunk.error) throw new ModelError(`${name}: ${JSON.stringify(chunk.error).slice(0, 200)}`);
@@ -127,17 +128,25 @@ async function fromStream(body: ReadableStream<Uint8Array>, name: string, price:
   return finished(result);
 }
 
-async function* serverSentEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
+/** Every read has to beat the deadline. A stream that opens and then says nothing would otherwise be waited for. */
+async function* serverSentEvents(body: ReadableStream<Uint8Array>, signal: AbortSignal, name: string): AsyncGenerator<string> {
   let buffer = "";
   const decoder = new TextDecoder();
-  for await (const bytes of body as unknown as AsyncIterable<Uint8Array>) {
-    buffer += decoder.decode(bytes, { stream: true });
-    let end: number;
-    while ((end = buffer.indexOf("\n")) >= 0) {
-      const line = buffer.slice(0, end).trim();
-      buffer = buffer.slice(end + 1);
-      if (line.startsWith("data:")) yield line.slice(5).trim();
+  const reader = body.getReader();
+  try {
+    for (;;) {
+      const { done, value } = await untilAborted(reader.read(), signal, name);
+      if (done) return;
+      buffer += decoder.decode(value, { stream: true });
+      let end: number;
+      while ((end = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, end).trim();
+        buffer = buffer.slice(end + 1);
+        if (line.startsWith("data:")) yield line.slice(5).trim();
+      }
     }
+  } finally {
+    reader.cancel().catch(() => {});
   }
 }
 
@@ -156,6 +165,9 @@ export const isResting = (name: string) => (restingUntil.get(name) ?? 0) > Date.
 /** A model that just failed rests for a while, so the next users don't wait for it again. */
 export const rest = (name: string) => void restingUntil.set(name, Date.now() + COOL_DOWN);
 
+/** How long a model may stay silent while another one is waiting to help. */
+const FIRST_WORD = 4000;
+
 /** Tries each model in turn, within the same reply. */
 export function chain(models: readonly ChatModel[]): ChatModel {
   return {
@@ -164,13 +176,24 @@ export function chain(models: readonly ChatModel[]): ChatModel {
       let problem: unknown = new ModelError("No model is available.");
       for (const model of models) {
         if (isResting(model.name)) continue;
+        const silence = new AbortController();
+        const timer = model === models.at(-1) ? undefined : setTimeout(() => silence.abort(), FIRST_WORD);
+        let begun = false;
+        const onText = request.onText && ((delta: string) => {
+          begun = true;
+          clearTimeout(timer);
+          request.onText!(delta);
+        });
         try {
-          return await model.complete(request);
+          return await model.complete({ ...request, signal: AbortSignal.any([request.signal, silence.signal]), onText });
         } catch (error) {
-          if (request.signal.aborted) throw error;
           console.warn(`Falling back: ${(error as Error).message}`);
           rest(model.name);
+          // Half an answer is on screen already. Starting another one below it would be worse than none.
+          if (request.signal.aborted || begun) throw error;
           problem = error;
+        } finally {
+          clearTimeout(timer);
         }
       }
       throw problem;
