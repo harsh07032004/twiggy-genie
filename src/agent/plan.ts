@@ -2,7 +2,7 @@ import { type Allergen, baseDishName } from "@/domain/diet";
 import { isMenuWord } from "@/domain/menu";
 import type { CartView } from "@/services/cart";
 import type { OrderView, placeOrder, previewOrder } from "@/services/orders";
-import { CHEAPEST, type searchRestaurants } from "@/services/search";
+import { CHEAPEST, type searchRestaurants, WHY_NOT } from "@/services/search";
 import { isYes, wantsCancel } from "./intent";
 import type { Meaning, Memory, Offer } from "./memory";
 import { describe, dishWords, EMPTY, type Reading, type Scene } from "./reading";
@@ -164,9 +164,10 @@ function offerDishes(t: Turn, found: Search, quantity: number, here: string | nu
   const hidden = found.hidden_for_safety.slice(0, 2);
   const elsewhere = here !== null && options.some((d) => d.restaurant !== here);
   const cheapest = found.notes.find((n) => n.startsWith(CHEAPEST));
+  const whyNot = found.notes.find((n) => WHY_NOT.test(n));
   const why = hidden.length
     ? `I can't offer ${hidden.map((h) => `${h.name} (${h.reasons[0]})`).join(" or ")}. `
-    : found.exact_match ? (elsewhere ? `${here} doesn't have that. ` : "") : "I couldn't find exactly that. ";
+    : found.exact_match ? (elsewhere ? `${here} doesn't have that. ` : "") : `${whyNot ?? "I couldn't find exactly that."} `;
   if (!options.length) return { say: `${why || "I couldn't find anything. "}${cheapest ? `${cheapest} ` : ""}Want me to raise the price limit, allow more time, or try another dish?` };
   const lines = options.map((d, i) => `${i + 1}. ${d.name} from ${d.restaurant}, ${rupees(d.price)}, about ${d.eta_minutes} min`);
   return {
