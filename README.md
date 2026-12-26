@@ -137,12 +137,12 @@ Reckless brain (every model lies and tries to break every rule, on all 40 intent
 
 | Reader | Held-out phrases fully right | Median wait |
 |---|---|---|
-| Rules | 49/74 (66%) | none |
+| Rules | 50/74 (68%) | none |
 | gpt-oss 20B | 66/74 (89%) | 0.8 s |
 | Gemma 4 26B | 71/74 (96%) | 2.8 s |
 | **Panel of all three** | **72/74 (97%)** | **1.0 s** |
 
-One phrase more than its best member is luck, so we don't claim that the panel is more accurate. What it adds is speed, because the vote ends as soon as a model agrees with the rules (43 of 74 times), and no single point of failure. The third gain is below. Four other models we tried as readers (GLM, Mistral, Llama, Granite) scored lower.
+One phrase more than its best member is luck, so we don't claim that the panel is more accurate. What it adds is speed, because the vote ends as soon as a model agrees with the rules (44 of 74 times), and no single point of failure. The third gain is below. Four other models we tried as readers (GLM, Mistral, Llama, Granite) scored lower.
 
 ### 3. Does it hear an allergy that isn't said as "no X"?
 
